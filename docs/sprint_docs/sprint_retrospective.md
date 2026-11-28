@@ -1,6 +1,6 @@
 ## Sprint 1 Retrospective: Foundation & Infrastructure
 
-**Overview:**
+### Overview:
 Sprint 1 concluded with successful delivery of core authentication and infrastructure components. The team of 6 members completed 10 story points (F-001: User Authentication - 5 points, F-020: Docker & CI/CD - 5 points), establishing the foundation for Roommate OS. The retrospective identified key learnings about team coordination, technical setup challenges, and process improvements needed for Sprint 2.
 
 ### What Went Well
@@ -26,7 +26,7 @@ The team is better positioned for Sprint 2 with clearer processes, realistic vel
 
 ## Sprint 2 Retrospective: Core Household Management Features
 
-**Overview:**
+### Overview:
 
 Sprint 2 focused on implementing and integrating the core features of Roommate OS. The team successfully merged household management, shared expenses, chores and calendar events, household rules and voting, inventory management, and dashboard integrations.
 
@@ -59,3 +59,56 @@ Sprint 2 focused on implementing and integrating the core features of Roommate O
 
 Sprint 2 resulted in substantial functional progress and successful integration of major features. The team identified deployment, unfinished workflows, and integration planning as the most important areas to address in the next sprint.
  resolving outstanding issues, and preparing Roommate OS for production deployment. The proposed improvements will be finalized following the team's retrospective discussion.
+
+## Sprint 3 Retrospective: Preparing for User Study with MVP
+
+### Overview
+Sprint 3 focused on deploying Roommate OS and bringing every feature to an MVP that could be used in a user study. The team deployed the app publicly, completed the expense, chore and calendar, inventory, and voting workflows, and connected them on the dashboard. The study then surfaced the priorities for Sprint 4.
+
+### What Went Well
+- Deployment: The app was deployed to Heroku with a Procfile that runs migrations on each release, and the Render configuration was kept as a fallback.
+- Core Feature MVP: All core features reached a usable MVP: household creation and invitations, the household dashboard, shared expense management, chores and the shared calendar, inventory and shopping alerts, and house rules and voting.
+- Integration: Independently built modules were merged into one dashboard, with each card showing its feature's real data and linking to the right page.
+- Testing and Quality: Model, controller, service, request, and Cucumber tests were extended alongside each feature. [Add the latest line and branch coverage figures.]
+- Collaboration: Teammates worked on separate features through feature branches and pull requests, and reviews caught missing cases.
+- User Study: The study produced clear, concrete feedback that shaped the Sprint 4 plan.
+
+### Challenges Encountered
+- Deployment Troubleshooting: The first and some subsequent release builds failed due to configuration issues with the email notification feature. This was fixed quickly with proper configuration
+- Single Heroku Account: The Heroku credits belong to one teammate, so only they can deploy unless others are added as collaborators.
+- Integration Conflicts: The dashboard was restructured by one module while other modules were still adding to it, so merging required careful conflict resolution and updates to tests written for the old layout.
+- Test Breakage from Shared Changes: Changes to redirects, form defaults, and shared views broke existing specs, and some problems appeared only when a test exercised that page.
+- Repository Rules: Branch protection blocked direct pushes, so work had to go through pull requests.
+- Hosting Limits: The free hosting tiers can sleep or expire, which matters before each study session.
+- Incomplete Functionality: Password recovery, household search, leaving a household and admin succession, and shared access without manual invitations are still missing.
+
+### Improvements for the Next Sprint
+- Add teammates as Heroku collaborators and document the deploy steps and app URL in the README.
+- Run a fresh-database migration check and the full test suite before each deploy.
+- Agree on who edits shared files, such as the dashboard view and controller, before changing them, to reduce conflicts.
+- Implement the study findings: forgot password, household search, a chores dropdown, full calendar integration, admin leaving, and room management.
+- Keep documentation and automated tests up to date as features change.
+
+### Retrospective Outcome
+Sprint 3 delivered a deployed MVP of all core features and a user study that gave direct, actionable feedback. The main risks going forward are the dependence on one deployment account and the integration effort between independently built modules. The team will take the study findings into Sprint 4.
+
+## Sprint 4 Retrospective: Refinement from User Study
+
+### Overview
+Sprint 4 focused on refining Roommate OS based on the user study. The planned work covered password recovery, household search by name, a predefined chores dropdown, full calendar integration (including academic schedules), admin leaving, and room management.
+
+### What Went Well
+- Study-Driven Scope: Work was prioritized directly from participant feedback.
+- Account Recovery: TBD on sprint completion
+- Chore Entry: TBD on sprint completion
+- Testing and Quality: TBD on sprint completion
+- Collaboration: TBD on sprint completion
+
+### Challenges Encountered
+- TBD on sprint completion
+
+### Improvements for the Next Sprint
+- TBD on sprint completion
+
+### Retrospective Outcome
+- TBD on sprint completion
