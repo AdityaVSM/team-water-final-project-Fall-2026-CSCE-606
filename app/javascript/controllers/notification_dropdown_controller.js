@@ -64,8 +64,8 @@ export default class extends Controller {
       if (list && !list.querySelector(".notification-dropdown-item")) {
         list.innerHTML = `
           <div class="notification-dropdown-empty">
-            <p>You're all caught up! ✨</p>
-            <small>No recent notifications to show.</small>
+            <p>${remaining === 0 ? "You're all caught up! ✨" : "More notifications available 🔔"}</p>
+            <small>${remaining === 0 ? "No unread notifications." : "Refresh the page to see the remaining unread notifications."}</small>
           </div>
         `
       }

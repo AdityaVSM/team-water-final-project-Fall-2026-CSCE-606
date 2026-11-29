@@ -10,7 +10,7 @@
   <% if household %>
     <% notifications = current_user.notifications.where(household_id: household.id) %>
     <% unread_count = notifications.unread.count %>
-    <% recent_notifications = notifications.recent_first.limit(8) %>
+    <% recent_notifications = notifications.unread.recent_first.limit(50) %>
 
     <details id="notification-bell-<%= household.id %>"
              class="notification-dropdown"
