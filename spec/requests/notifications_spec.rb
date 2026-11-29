@@ -18,30 +18,19 @@ RSpec.describe "Notifications", type: :request do
   end
 
   let!(:household) do
-    Household.create!(
-      name: "Test Household",
-      creator: user
-    )
+    Household.create!(name: "Test Household", creator: user)
   end
 
   let!(:other_household) do
-    Household.create!(
-      name: "Other Household",
-      creator: other_user
-    )
+    Household.create!(name: "Other Household", creator: other_user)
   end
 
   before do
     HouseholdMembership.create!(
-      user: user,
-      household: household,
-      role: "admin"
+      user: user, household: household, role: "admin"
     )
-
     HouseholdMembership.create!(
-      user: other_user,
-      household: other_household,
-      role: "admin"
+      user: other_user, household: other_household, role: "admin"
     )
   end
 
@@ -62,14 +51,14 @@ RSpec.describe "Notifications", type: :request do
     )
   end
 
-  describe "GET /notifications" do
-    it "requires login" do
-      get notifications_path
+  describe "household notification dropdown" do
+    it "requires login to view the household dashboard" do
+      get household_dashboard_path(household)
 
       expect(response).to redirect_to(login_path)
     end
 
-    it "shows the user's notifications" do
+    it "shows notifications for the current household" do
       create_notification(
         recipient: user,
         household: household,
@@ -77,13 +66,13 @@ RSpec.describe "Notifications", type: :request do
       )
 
       login
-      get notifications_path
+      get household_dashboard_path(household)
 
       expect(response).to have_http_status(:ok)
       expect(response.body).to include("Clean the kitchen")
     end
 
-    it "does not show another user's notifications" do
+    it "does not show another household's notifications" do
       create_notification(
         recipient: other_user,
         household: other_household,
@@ -91,7 +80,7 @@ RSpec.describe "Notifications", type: :request do
       )
 
       login
-      get notifications_path
+      get household_dashboard_path(household)
 
       expect(response).to have_http_status(:ok)
       expect(response.body).not_to include("Private notification")
@@ -105,28 +94,9 @@ RSpec.describe "Notifications", type: :request do
       )
 
       login
-      get notifications_path
+      get household_dashboard_path(household)
 
-      expect(response.body).to include("1 unread notifications")
-    end
-
-    it "hides notifications from households the user has left" do
-      create_notification(
-        recipient: user,
-        household: household,
-        title: "Old household notification"
-      )
-
-      HouseholdMembership.find_by!(
-        user: user,
-        household: household
-      ).destroy!
-
-      login
-      get notifications_path
-
-      expect(response).to have_http_status(:ok)
-      expect(response.body).not_to include("Old household notification")
+      expect(response.body).to include("1 unread")
     end
   end
 
@@ -144,7 +114,24 @@ RSpec.describe "Notifications", type: :request do
       expect(notification.reload.read_at).to be_nil
     end
 
-    it "marks the user's notification as read" do
+    it "marks a notification as read using JSON without redirecting" do
+      notification = create_notification(
+        recipient: user,
+        household: household,
+        title: "Assignment"
+      )
+
+      login
+
+      patch notification_path(notification),
+            headers: { "ACCEPT" => "application/json" }
+
+      expect(response).to have_http_status(:ok)
+      expect(response.parsed_body["success"]).to eq(true)
+      expect(notification.reload.read_at).not_to be_nil
+    end
+
+    it "redirects HTML requests to the correct household dashboard" do
       notification = create_notification(
         recipient: user,
         household: household,
@@ -154,11 +141,11 @@ RSpec.describe "Notifications", type: :request do
       login
       patch notification_path(notification)
 
-      expect(response).to redirect_to(notifications_path)
+      expect(response).to redirect_to(household_dashboard_path(household))
       expect(notification.reload.read_at).not_to be_nil
     end
 
-    it "prevents users from updating another user's notification" do
+    it "prevents updating another user's notification" do
       notification = create_notification(
         recipient: other_user,
         household: other_household,
@@ -166,11 +153,9 @@ RSpec.describe "Notifications", type: :request do
       )
 
       login
-
       patch notification_path(notification)
 
       expect(response).to have_http_status(:not_found)
-
       expect(notification.reload.read_at).to be_nil
     end
 
@@ -182,16 +167,13 @@ RSpec.describe "Notifications", type: :request do
       )
 
       HouseholdMembership.find_by!(
-        user: user,
-        household: household
+        user: user, household: household
       ).destroy!
 
       login
-
       patch notification_path(notification)
 
       expect(response).to have_http_status(:not_found)
-      
       expect(notification.reload.read_at).to be_nil
     end
   end

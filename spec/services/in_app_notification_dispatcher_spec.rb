@@ -61,12 +61,18 @@ RSpec.describe InAppNotificationDispatcher do
     expect(notification.read_at).to be_nil
   end
 
-  it "does not notify the actor" do
+  it "notifies the actor when assigned to their own chore" do
     chore.chore_assignments.create!(user: creator)
 
     expect {
       described_class.chore_assigned(chore: chore, actor: creator)
-    }.not_to change(Notification, :count)
+    }.to change(Notification, :count).by(1)
+
+    notification = creator.notifications.last
+
+    expect(notification.kind).to eq("chore_assigned")
+    expect(notification.message).to include("Clean the Kitchen")
+    expect(notification.read_at).to be_nil
   end
 
   it "works even when email notifications are disabled" do

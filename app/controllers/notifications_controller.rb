@@ -1,19 +1,17 @@
 class NotificationsController < ApplicationController
   before_action :require_login
 
-  def index
-    @notifications = accessible_notifications
-                       .recent_first
-                       .limit(50)
-
-    @unread_count = accessible_notifications.unread.count
-  end
-
   def update
     notification = accessible_notifications.find(params[:id])
     notification.mark_as_read!
 
-    redirect_to notifications_path, notice: "Notification marked as read."
+    respond_to do |format|
+      format.json { render json: { success: true } }
+      format.html do
+        redirect_to household_dashboard_path(notification.household),
+                    notice: "Notification marked as read."
+      end
+    end
   end
 
   private

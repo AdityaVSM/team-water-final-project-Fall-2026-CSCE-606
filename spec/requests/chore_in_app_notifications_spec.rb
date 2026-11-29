@@ -66,7 +66,7 @@ RSpec.describe "Chore in-app notifications", type: :request do
     expect(notification.read_at).to be_nil
   end
 
-  it "does not notify the creator about their own assignment" do
+  it "notifies the creator when they assign a chore to themselves" do
     expect {
       post household_chores_path(household), params: {
         chore: {
@@ -76,9 +76,15 @@ RSpec.describe "Chore in-app notifications", type: :request do
           assignee_ids: [creator.id.to_s]
         }
       }
-    }.not_to change(Notification, :count)
+    }.to change {
+      creator.notifications.where(kind: "chore_assigned").count
+    }.by(1)
 
     expect(response).to redirect_to(household_chores_path(household))
+
+    notification = creator.notifications.last
+    expect(notification.message).to include("Take out trash")
+    expect(notification.read_at).to be_nil
   end
   it "notifies only newly assigned roommates when editing a chore" do
     chore = Chore.create!(

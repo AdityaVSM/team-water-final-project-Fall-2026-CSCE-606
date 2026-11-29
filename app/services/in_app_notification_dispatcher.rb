@@ -4,7 +4,6 @@ class InAppNotificationDispatcher
     recipients = recipients.where(id: recipient_ids) unless recipient_ids.nil?
 
     recipients.each do |recipient|
-      next if recipient.id == actor.id
       next unless chore.household.users.exists?(id: recipient.id)
 
       Notification.create!(

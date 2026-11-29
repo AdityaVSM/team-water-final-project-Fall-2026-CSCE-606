@@ -1,28 +1,102 @@
 <% if current_user %>
-  <% unread_count = current_user.notifications
-      .where(household_id: current_user.household_memberships.select(:household_id))
-      .unread.count %>
+  <% candidate = local_assigns[:notification_household] ||
+                 (defined?(@household) ? @household : nil) %>
 
-  <%= link_to notifications_path,
-              class: "notification-bell",
-              title: "View notifications",
-              aria: { label: "Notifications, #{unread_count} unread" } do %>
-    <svg viewBox="0 0 24 24"
-         width="22" height="22"
-         fill="none"
-         stroke="currentColor"
-         stroke-width="1.8"
-         stroke-linecap="round"
-         stroke-linejoin="round"
-         aria-hidden="true">
-      <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/>
-      <path d="M10 21h4"/>
-    </svg>
+  <% household = if candidate&.persisted? &&
+                    current_user.households.exists?(id: candidate.id)
+                   candidate
+                 end %>
 
-    <% if unread_count.positive? %>
-      <span class="notification-badge">
-        <%= unread_count > 99 ? "99+" : unread_count %>
-      </span>
+  <% if household %>
+    <% notifications = current_user.notifications.where(household_id: household.id) %>
+    <% unread_count = notifications.unread.count %>
+    <% recent_notifications = notifications.recent_first.limit(8) %>
+
+    <details id="notification-bell-<%= household.id %>"
+             class="notification-dropdown"
+             data-controller="notification-dropdown"
+             data-action="click@window->notification-dropdown#closeOnOutsideClick">
+
+      <summary class="notification-bell"
+               data-unread-count="<%= unread_count %>"
+               aria-label="Notifications, <%= unread_count %> unread"
+               title="Notifications">
+        <svg viewBox="0 0 24 24"
+             width="22" height="22"
+             fill="none"
+             stroke="currentColor"
+             stroke-width="1.8"
+             stroke-linecap="round"
+             stroke-linejoin="round"
+             aria-hidden="true">
+          <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/>
+          <path d="M10 21h4"/>
+        </svg>
+
+        <% if unread_count.positive? %>
+          <span class="notification-badge">
+            <%= unread_count > 99 ? "99+" : unread_count %>
+          </span>
+        <% end %>
+      </summary>
+
+      <div class="notification-dropdown-panel">
+        <div class="notification-dropdown-header">
+          <div>
+            <strong>Notifications</strong>
+            <p><%= household.name %></p>
+          </div>
+          <span class="notification-unread-label">
+            <%= unread_count %> unread
+          </span>
+        </div>
+
+        <div class="notification-dropdown-list">
+          <% if recent_notifications.empty? %>
+            <div class="notification-dropdown-empty">
+              <p>You're all caught up! ✨</p>
+              <small>No notifications for this household yet.</small>
+            </div>
+          <% else %>
+            <% recent_notifications.each do |notification| %>
+              <article class="notification-dropdown-item <%= 'is-unread' unless notification.read? %>">
+                <div class="notification-dropdown-item-body">
+                  <strong><%= notification.title %></strong>
+                  <p><%= notification.message %></p>
+                  <small><%= time_ago_in_words(notification.created_at) %> ago</small>
+
+                  <% unless notification.read? %>
+                    <%= button_to "Mark as read",
+                                  notification_path(notification),
+                                  method: :patch,
+                                  class: "notification-dropdown-read",
+                                  form: {
+                                    data: {
+                                      action: "submit->notification-dropdown#markRead"
+                                    }
+                                  } %>
+                  <% end %>
+                </div>
+                <% unless notification.read? %>
+                  <span class="notification-unread-dot" aria-label="Unread"></span>
+                <% end %>
+              </article>
+            <% end %>
+          <% end %>
+        </div>
+      </div>
+    </details>
+  <% else %>
+    <%= link_to households_path,
+                class: "notification-bell",
+                title: "Open a household to view notifications",
+                aria: { label: "Choose a household to view notifications" } do %>
+      <svg viewBox="0 0 24 24" width="22" height="22"
+           fill="none" stroke="currentColor" stroke-width="1.8"
+           stroke-linecap="round" aria-hidden="true">
+        <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/>
+        <path d="M10 21h4"/>
+      </svg>
     <% end %>
   <% end %>
 <% end %>
