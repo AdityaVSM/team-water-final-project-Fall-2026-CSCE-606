@@ -1,5 +1,14 @@
 # RoomateOS
 
+## Documentation
+
+- [User Guide](docs/user-guide.md)
+- [Technical Setup and Deployment Guide](docs/technical-setup.md)
+- [Architecture Decision Records](docs/adr/README.md)
+- [User Stories](docs/user_stories.md)
+- [Product Backlog](docs/backlog.md)
+- [Sprint Documentation](docs/sprint_docs/)
+
 ## Project Management
 
 - [GitHub Project Board](https://github.com/orgs/tamu-edu-students/projects/203)
