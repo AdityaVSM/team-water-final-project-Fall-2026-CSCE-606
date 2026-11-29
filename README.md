@@ -25,30 +25,36 @@ Implementation note: This README describes the main application and the document
 
 ## Quick Start
 For full installation, troubleshooting, and deployment instructions, see the [Technical Setup and Deployment Guide](docs/technical-setup.md).
-Prerequisites
+
+### Prerequisites
 Before setting up Roommate OS, ensure the following
 are installed:
 - Git
 - Ruby 3.4.10
 - Bundler
 - PostgreSQL
-Clone the Repository
+
+### Clone the Repository
 Clone the project from GitHub:
 git clone https://github.com/tamu-edu-students/team-water-final-project-Fall-2026-CSCE-606.git
 Navigate to the project directory:
 cd team-water-final-project-Fall-2026-CSCE-606
-Install Dependencies
+
+### Install Dependencies
 bundle install
-Database Setup
+
+### Database Setup
 Ensure PostgreSQL is running and the local
 database user has permission to create databases.
 
 Prepare the development database:
 bin/rails db:prepare
-Start the Application
+
+### Start the Application
 bin/rails server
 Open http://localhost:3000 in a browser.
-Run Automated Tests
+
+### Run Automated Tests
 RSpec:
 bundle exec rspec
 Cucumber:
