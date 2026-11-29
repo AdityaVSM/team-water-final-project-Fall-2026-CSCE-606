@@ -95,20 +95,31 @@ Sprint 3 delivered a deployed MVP of all core features and a user study that gav
 ## Sprint 4 Retrospective: Refinement from User Study
 
 ### Overview
-Sprint 4 focused on refining Roommate OS based on the user study. The planned work covered password recovery, household search by name, a predefined chores dropdown, full calendar integration (including academic schedules), admin leaving, and room management.
 
-### What Went Well
-- Study-Driven Scope: Work was prioritized directly from participant feedback.
-- Account Recovery: TBD on sprint completion
-- Chore Entry: TBD on sprint completion
-- Testing and Quality: TBD on sprint completion
-- Collaboration: TBD on sprint completion
+Sprint 4 focused on improving Roommate OS based on user-study feedback. The team prioritized account recovery, household access, chore management, calendar functionality, notifications, and interface improvements.
+
+### Progress and Observations
+
+- **Feature Development:** New functionality was developed across separate feature branches and submitted for review.
+- **Collaboration:** Team members coordinated through group-chat updates, GitHub pull requests, and code reviews.
+- **Testing and Quality:** Expanded acceptance testing on `feature/chore-completion` achieved 94.87% RSpec line coverage, 91.68% Cucumber line coverage, and 97.10% combined line coverage.
+- **Code Review:** Reviews identified integration, security, and maintainability concerns that required changes before merging.
 
 ### Challenges Encountered
-- TBD on sprint completion
 
-### Improvements for the Next Sprint
-- TBD on sprint completion
+- Multiple feature branches required coordination to avoid integration conflicts.
+- Changes to shared controllers, views, and stylesheets introduced merge conflicts.
+- New functionality required additional acceptance tests to maintain the 90% coverage target.
+- Several features were still awaiting integration and production verification.
 
-### Retrospective Outcome
-- TBD on sprint completion
+### Improvements Identified for Discussion
+
+- Coordinate changes to shared files before implementation.
+- Review and merge smaller pull requests more frequently.
+- Run the full automated test suite after integrating feature branches.
+- Verify deployment and production functionality before declaring an Increment complete.
+- Keep documentation synchronized with the current implementation.
+
+### Retrospective Status
+
+This section summarizes documented development and review observations. The team's final Sprint 4 retrospective outcome, agreed action items, and any additional team feedback should be recorded after the retrospective discussion takes place.
