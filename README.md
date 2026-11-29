@@ -4,18 +4,26 @@ Roommate OS is a cloud-hosted Ruby on Rails application for managing shared hous
 Live application: [Roommate OS on Heroku](https://roommate-os-f05137c13f1c.herokuapp.com/)
 
 Implementation note: This README describes the main application and the documentation work in docs/final-submission. The separately committed chore-completion feature is not yet merged or deployed.
-Documentation
+
+## Documentation
+
 - [User Guide](docs/user-guide.md)
 - [Technical Setup and Deployment Guide](docs/technical-setup.md)
+- [Testing, Quality Assurance, and Definition of Done](docs/testing-and-quality.md)
+- [System Design](docs/design.md)
 - [Architecture Decision Records](docs/adr/README.md)
 - [User Stories](docs/user_stories.md)
 - [Product Backlog](docs/backlog.md)
 - [Sprint Documentation](docs/sprint_docs/)
-- [Testing and Quality Assurance](docs/testing-and-quality.md)
-Project Management
-- GitHub Project Board
-- Sprint Insights & Burndown Charts
-Quick Start
+
+## Project Management
+
+- [GitHub Project Board](https://github.com/orgs/tamu-edu-students/projects/203)
+- [Sprint Insights and Burndown Charts](https://github.com/orgs/tamu-edu-students/projects/203/insights)
+- [Pull Requests](https://github.com/tamu-edu-students/team-water-final-project-Fall-2026-CSCE-606/pulls)
+- [GitHub Actions](https://github.com/tamu-edu-students/team-water-final-project-Fall-2026-CSCE-606/actions)
+
+## Quick Start
 For full installation, troubleshooting, and deployment instructions, see the [Technical Setup and Deployment Guide](docs/technical-setup.md).
 Prerequisites
 Before setting up Roommate OS, ensure the following
@@ -47,7 +55,8 @@ Cucumber:
 bundle exec cucumber --publish-quiet
 Combined coverage report:
 bundle exec ruby script/coverage_report.rb
-Architecture
+
+## Architecture
 System Architecture Diagram
 Roommate OS follows the Model-View-Controller (MVC)
 architecture using Ruby on Rails and PostgreSQL.
@@ -292,7 +301,8 @@ classDiagram
     User "1" --> "0..1" NotificationPreference
 ```
 Architecture Decision Records are kept in [docs/adr](docs/adr/). The detailed module design is documented in [design.md](docs/design.md).
-Production Deployment
+
+## Production Deployment
 Status: Deployed on Heroku
 
 Roommate OS is deployed as a cloud-hosted Ruby on Rails application using Heroku and PostgreSQL.
@@ -319,11 +329,20 @@ The following environment variables are used for application URLs and email deli
 - SMTP_PASSWORD — SMTP authentication password.
 - MAIL_FROM — Sender email address for application emails.
 For the complete fresh-clone-to-production workflow, including configuration, deployment verification, and troubleshooting, see [Technical Setup and Deployment Guide](docs/technical-setup.md).
-User Guide
+
+## User Guide
 For step-by-step instructions covering account creation, household invitations, chores, the calendar, expenses, inventory, shopping lists, household rules, and notifications, see the [complete User Guide](docs/user-guide.md).
-Feature Integration Status
-Core household, scheduling, expense, inventory, shopping, and voting features are present in main. Chore completion tracking and history are implemented only in the local feature/chore-completion branch (commit 2109f1e) and are not yet merged into main or deployed to Heroku. Once that branch is merged and deployed, the documentation and architectural diagrams should be updated to include the ChoreCompletion model and completion-aware schedules.
-Current Implementation
+
+## Feature Integration Status
+The core household management, expenses, chores, calendar, inventory, shopping list, and household rules modules are integrated into `main`.
+
+Chore completion tracking, completion history, recurring chore handling, and completion-aware dashboard/calendar updates are implemented and tested in [PR #83](https://github.com/tamu-edu-students/team-water-final-project-Fall-2026-CSCE-606/pull/83).
+
+These changes are awaiting merge and are not yet confirmed as deployed.
+
+After the feature is merged and deployed, the architectural diagrams and user-facing documentation should be updated to include the `ChoreCompletion` model and associated workflows.
+
+## Current Implementation
 Roommate OS is a web-based application designed to help roommates
 manage their shared household responsibilities.
 
@@ -377,7 +396,8 @@ Roommate OS supports two household roles: Admin and Member.
 - Regular members can edit and delete chores they created themselves.
 - All household members can create chores and assign them to household members.
 These role-based chore permissions are part of the calendar and chore management integration.
-Technology Stack
+
+## Technology Stack
 - GitHub and GitHub Projects for source control and Scrum tracking
 - Heroku and Heroku Postgres for production hosting
 - Ruby 3.4.10
@@ -388,14 +408,39 @@ Technology Stack
 - RSpec for automated model and request testing
 - Cucumber for acceptance testing
 - SimpleCov for code coverage
-Current Development Status
+
+## Current Development Status
 The main branch contains household authentication and invitations, role-based permissions, dashboards, expense splitting and payment tracking, recurring chore scheduling, calendars, inventory, shopping lists, rules, voting, and revision history.
 
 The household dashboard presents scoped summaries of members, scheduled chores, bills and balances, inventory alerts, and rule/voting activity. The separate feature/chore-completion branch adds completion records, recent-completion visibility, history, sorting, and calendar/dashboard filtering; those changes are not part of main or the deployed Heroku release.
 
 The application is hosted on Heroku with PostgreSQL. Production functionality and release status should be verified against the deployed application before final submission.
-Quality and Coverage Evidence
-Run RSpec, Cucumber, and the combined coverage report using the commands above. Separate reports are generated at coverage/rspec/index.html and coverage/cucumber/index.html; the combined report is generated by bundle exec ruby script/coverage_report.rb.
+
+## Quality and Coverage Evidence
+
+Roommate OS uses RSpec, Cucumber, SimpleCov, RuboCop, and GitHub Actions to verify application quality.
+
+The latest locally verified results from `feature/chore-completion` on November 29, 2026, are:
+
+| Quality Check | Result |
+|---|---|
+| RSpec | 382 examples, 0 failures |
+| RSpec line coverage | 94.87% |
+| Cucumber | 150 scenarios, 150 passed |
+| Cucumber steps | 744 steps, 744 passed |
+| Cucumber line coverage | 91.68% |
+| Combined line coverage | 97.10% |
+| RuboCop | 168 files inspected, 0 offenses |
+
+All three line coverage measurements exceed the required 90% threshold.
+
+These results were verified locally on the feature branch. They must be rerun and confirmed on the final integrated `main` branch before submission.
+
+The current GitHub Actions workflow automatically executes RSpec and Cucumber. Combined coverage and RuboCop are verified separately.
+
+For detailed test execution instructions, historical results, quality requirements, and the Definition of Done, see [Testing, Quality Assurance, and Definition of Done](docs/testing-and-quality.md).
+
+Additional project evidence is available in the [Sprint Documentation](docs/sprint_docs/), [User Stories](docs/user_stories.md), and [GitHub Project Board](https://github.com/orgs/tamu-edu-students/projects/203).
 
 The final project requires at least 90% RSpec, Cucumber, and combined code coverage, passing tests, relevant RuboCop compliance, and deployed Increments. Do not treat coverage on a local, unmerged feature branch as evidence for the deployed main version. Record verified results from the final submission revision.
 
