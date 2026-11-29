@@ -101,6 +101,7 @@ Sprint 3 delivered a deployed, working MVP of Roommate OS that real users could 
 - Testing and Quality: RSpec and Cucumber coverage was extended for each feature, and migrations were checked against an empty database before deploys.
 - User Study Materials: Seeded demo data, test accounts, a task script, and feedback
 - User Study Results: 6 participants completed the core household tasks, and their feedback was collected and grouped
+- Usability Study Evidence: [Roommate OS Usability Study and Feedback](../user-study.md)
 
 ### Progress Towards Product Goal:
 The sprint moved Roommate OS from separate features to a product people can use. Progress towards the product goal of "reducing confusion, forgotten responsibilities, and conflicts between roommates" includes:
