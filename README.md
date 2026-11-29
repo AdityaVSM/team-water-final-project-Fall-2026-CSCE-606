@@ -15,6 +15,7 @@ Implementation note: This README describes the main application and the document
 - [User Stories](docs/user_stories.md)
 - [Product Backlog](docs/backlog.md)
 - [Sprint Documentation](docs/sprint_docs/)
+- [Usability Study and Feedback](docs/user-study.md)
 
 ## Project Management
 
