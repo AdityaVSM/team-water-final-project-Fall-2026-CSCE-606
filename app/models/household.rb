@@ -1,4 +1,5 @@
 class Household < ApplicationRecord
+  has_many :notifications, dependent: :destroy
   belongs_to :creator, class_name: "User"
 
   has_many :household_memberships, dependent: :destroy

@@ -41,6 +41,10 @@ class ChoresController < ApplicationController
       chore: chore,
       actor: current_user
     )
+    InAppNotificationDispatcher.chore_assigned(
+      chore: chore,
+      actor: current_user
+    )
     saved = save_as_template(chore)
     redirect_to household_chores_path(@household),
                 notice: saved ? "Chore created and saved to your common chores." : "Chore created."
@@ -56,11 +60,22 @@ class ChoresController < ApplicationController
                          alert: "Choose one or more members of this household."
     end
 
+    previous_assignee_ids = @chore.assignee_ids
+
     Chore.transaction do
       @chore.update!(chore_params)
       @chore.chore_assignments.delete_all
       assignee_ids.each { |user_id| @chore.chore_assignments.create!(user_id:) }
     end
+
+    newly_assigned_ids = assignee_ids - previous_assignee_ids
+
+    InAppNotificationDispatcher.chore_assigned(
+      chore: @chore,
+      actor: current_user,
+      recipient_ids: newly_assigned_ids
+    ) if newly_assigned_ids.any?
+
     redirect_to household_chores_path(@household), notice: "Chore updated."
   rescue ActiveRecord::RecordNotFound
     render file: Rails.public_path.join("404.html"), status: :not_found, layout: false
