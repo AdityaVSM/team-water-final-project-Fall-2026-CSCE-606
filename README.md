@@ -11,6 +11,7 @@ Documentation
 - [User Stories](docs/user_stories.md)
 - [Product Backlog](docs/backlog.md)
 - [Sprint Documentation](docs/sprint_docs/)
+- [Testing and Quality Assurance](docs/testing-and-quality.md)
 Project Management
 - GitHub Project Board
 - Sprint Insights & Burndown Charts
