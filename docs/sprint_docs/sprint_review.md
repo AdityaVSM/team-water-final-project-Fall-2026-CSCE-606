@@ -107,7 +107,7 @@ The sprint moved Roommate OS from separate features to a product people can use.
 
 ✅ A public deployment lets roommates reach one shared place for their household
 ✅ All core features are available together, so bills, chores, supplies, and house rules live in one dashboard
-✅ Users completed the core tasks without developer help [confirm against the study results]
+✅ Users completed the core tasks without developer help
 ✅ The study gave concrete evidence of what blocks and slows people down
 
 ### Product Backlog Adjustments Based on the user study and Sprint 3 learnings:
