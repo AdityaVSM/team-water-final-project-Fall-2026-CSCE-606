@@ -50,11 +50,18 @@
 ## US-05: Complete a chore
 **As a** roommate, **so that** everyone knows the task has been handled, **I want to** mark a chore as completed.
 
-**Timeline:** Sprint 3 (planned)
+**Timeline:** Initially planned for Sprint 3; implemented in PR #83 (November 29, 2026).
 
-**Acceptance criteria**
-- Given a chore is assigned to me, when I mark it complete, then its status and completion time are visible to all roommates.
-- Given a recurring chore is completed, when the next cycle starts, then a new open instance is created.
+**Implementation Status:** Implemented and tested on `feature/chore-completion`. Awaiting PR review and merge into `main`.
+
+**Acceptance Criteria:**
+- Given a chore is assigned to me, when I mark its current occurrence as complete, then the completion is recorded and visible in the household's completion history.
+- Given a chore has already been completed for an occurrence, when I attempt to complete it again, then a duplicate completion is prevented.
+- Given a recurring chore occurrence is completed, when a future occurrence becomes due, then the future occurrence remains available.
+- Given I am not authorized to complete a chore, when I attempt to mark it complete, then the action is rejected.
+- Given an occurrence is completed, when I view the household calendar or dashboard, then that completed occurrence is excluded from upcoming responsibilities.
+
+**Implementation:** [PR #83 — Chore Completion Tracking](https://github.com/tamu-edu-students/team-water-final-project-Fall-2026-CSCE-606/pull/83)
 
 ---
 
@@ -90,6 +97,8 @@
 **Acceptance criteria**
 - Given I log in, when the dashboard loads, then it shows my open chores, unpaid bills, low-stock alerts, and open votes.
 - Given I have nothing pending in a category, when the dashboard loads, then that section shows an empty-state message.
+
+**Implementation Status:** The core household dashboard has been implemented and merged. Some dashboard integrations require final verification against the acceptance criteria. Chore-completion-related dashboard improvements are included in PR #83 and are awaiting merge.
 
 ---
 
@@ -179,14 +188,23 @@
 ---
 
 ## Definition of Done (All Stories)
-- A user story or increment is considered complete only when all the following criteria are satisfied
-- Acceptance tests (Cucumber) include both happy and sad path scenarios associated with the user story.
-- All tests are passing.
-- Cucumber acceptance test coverage is at least 90%.
-- RSpec unit test coverage is at least 90%.
-- Combined test coverage is at least 90%.
-- There are zero RuboCop offenses in Models, Controllers, Helpers, and Tests.
-- The completed increment is deployed to the production environment.
+
+A user story or Increment is considered complete only when:
+
+- The implementation satisfies the agreed acceptance criteria.
+- Cucumber acceptance tests include appropriate happy and sad paths.
+- All RSpec examples and Cucumber scenarios pass.
+- RSpec line coverage is at least 90%.
+- Cucumber line coverage is at least 90%.
+- Combined line coverage is at least 90%.
+- RuboCop reports zero offenses in the required code areas.
+- Changes have been reviewed and approved through a pull request.
+- The completed Increment is deployed to production and verified.
+- Relevant user-facing and technical documentation is updated.
+
+Testing results must be reverified after integration into the final `main` branch.
+
+See [Testing, Quality Assurance, and Definition of Done](testing-and-quality.md) for verification commands and evidence.
 
 ## Notes
 - All stories are independent and can be completed within a single sprint
