@@ -1,4 +1,4 @@
-
+cat > .github/workflows/ci.yml <<'EOF'
 name: Roommate OS CI
 
 on:
@@ -53,3 +53,10 @@ jobs:
 
       - name: Run Cucumber tests
         run: bundle exec cucumber --publish-quiet
+
+      - name: Generate combined coverage
+        run: bundle exec ruby script/coverage_report.rb
+
+      - name: Run RuboCop
+        run: bundle exec rubocop
+EOF
