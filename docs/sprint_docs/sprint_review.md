@@ -88,3 +88,57 @@ Based on the review, the team will prioritize:
 Sprint 2 delivered functional household management workflows and integrated several major features. The team met the automated testing and line-coverage requirements with zero RuboCop offenses.
 
 The review helped identify missing functionality and establish priorities for the next sprint, particularly deployment, household membership changes, invitation security, and expense transparency.
+
+## Sprint 3 Review: Deployment & MVP for the User Study
+
+### Overview
+Sprint 3 delivered a deployed, working MVP of Roommate OS that real users could try. The team deployed the app to Heroku, completed the MVP of all core features (household management, the dashboard, shared expenses, chores and calendar, inventory, and house rules and voting), and connected them through the household dashboard. The sprint ended with a user study whose findings define the Sprint 4 priorities.
+
+### Key Work Presented
+- Production Deployment: The app runs on Heroku with a Procfile that runs migrations on each release, a single DATABASE_URL configuration, and a Render setup kept as a fallback
+- Core Feature MVP: Household creation and invitations, the household dashboard, shared expense management, chore assignment and the shared calendar, inventory with low-stock alerts, and house rules with voting are all usable end to end
+- Dashboard Integration: Each dashboard card shows its feature's real data and links to the matching page, with access limited to household members
+- Testing and Quality: RSpec and Cucumber coverage was extended for each feature, and migrations were checked against an empty database before deploys.
+- User Study Materials: Seeded demo data, test accounts, a task script, and feedback
+- User Study Results: 6 participants completed the core household tasks, and their feedback was collected and grouped
+
+### Progress Towards Product Goal:
+The sprint moved Roommate OS from separate features to a product people can use. Progress towards the product goal of "reducing confusion, forgotten responsibilities, and conflicts between roommates" includes:
+
+✅ A public deployment lets roommates reach one shared place for their household
+✅ All core features are available together, so bills, chores, supplies, and house rules live in one dashboard
+✅ Users completed the core tasks without developer help [confirm against the study results]
+✅ The study gave concrete evidence of what blocks and slows people down
+
+### Product Backlog Adjustments Based on the user study and Sprint 3 learnings:
+**Added Items:**
+- Forgot password and account recovery
+- Household search by name
+- Predefined chores dropdown alongside custom chores
+- Full calendar integration, including academic schedules
+- Admin leaving and admin succession
+- Room management: viewing households and sharing access without manually exchanging invitations
+**Reprioritized:** Access-related items (search, room management, admin leaving) move up, since they decide who can enter a household
+**Risk Identified:** Deployment depends on one teammate's Heroku account, so collaborator access and documented deploy steps are needed. The free hosting tiers can sleep or expire between study sessions
+
+## Sprint 4 Review: Refinement from the User Study
+
+### Overview:
+Sprint 4 refined Roommate OS based on user study feedback. The team worked on account recovery, easier ways into a household, faster chore entry, a more complete calendar, and safer admin handling.
+
+### Key Work Presented:
+Key Work Presented:
+- Forgot Password and Recovery: TBD at end of sprint
+- Household Search: TBD at end of sprint
+- Chores Dropdown: TBD at end of sprint
+- Full Calendar Integration: TBD at end of sprint
+- Admin Leaving Refinement: TBD at end of sprint
+- Room Management: TBD at end of sprint
+- Testing and Quality: TBD at end of sprint
+
+### Progress Towards Product Goal:
+The sprint reduced the friction the study found. Progress towards the product goal of "reducing confusion, forgotten responsibilities, and conflicts between roommates" includes:
+TBD at end of sprint
+
+### Product Backlog Adjustments:
+TBD at end of sprint
