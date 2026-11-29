@@ -69,7 +69,7 @@ Sprint 3 focused on deploying Roommate OS and bringing every feature to an MVP t
 - Deployment: The app was deployed to Heroku with a Procfile that runs migrations on each release, and the Render configuration was kept as a fallback.
 - Core Feature MVP: All core features reached a usable MVP: household creation and invitations, the household dashboard, shared expense management, chores and the shared calendar, inventory and shopping alerts, and house rules and voting.
 - Integration: Independently built modules were merged into one dashboard, with each card showing its feature's real data and linking to the right page.
-- Testing and Quality: Model, controller, service, request, and Cucumber tests were extended alongside each feature. [Add the latest line and branch coverage figures.]
+- Testing and Quality: Model, controller, service, request, and Cucumber acceptance tests were expanded throughout development. A successful GitHub Actions run on November 20, 2026, recorded 324 passing RSpec examples with 95.32% line coverage and 78.90% branch coverage. Cucumber passed 80 scenarios and 478 steps, achieving 82.92% line coverage and 59.55% branch coverage. Although all tests passed, Cucumber coverage remained below the required 90% threshold, identifying an area for improvement in subsequent development. GitHub Actions evidence.
 - Collaboration: Teammates worked on separate features through feature branches and pull requests, and reviews caught missing cases.
 - User Study: The study produced clear, concrete feedback that shaped the Sprint 4 plan.
 
