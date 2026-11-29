@@ -12,6 +12,8 @@ Rails.application.routes.draw do
   # Defines the root path route ("/")
   # root "posts#index"
   get "/calendar", to: "home#calendar", as: :calendar
+  post "/calendar/upload_schedule", to: "class_schedules#create", as: :upload_class_schedule
+  delete "/calendar/clear_schedule", to: "class_schedules#destroy", as: :clear_class_schedule
   resources :personal_events, only: %i[new create show edit update destroy]
   get "households/:household_id/calendar", to: "calendars#show"
   resources :households, only: [] do

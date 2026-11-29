@@ -43,16 +43,102 @@ class CalendarService
           .sort_by { |occurrence| [ occurrence.start_timestamp, occurrence.event_id ] }
   end
 
-  def calendar_items_for(household, from:, to:, user_id: nil, additional_items: [])
+  def calendar_items_for(household, from:, to:, user_id: nil, additional_items: [], include_classes: true)
     events = events_for(household, from:, to:, user_id:)
     chores = chores_for(household, from:, to:, user_id:)
     expenses = expenses_for(household, from:, to:)
+    class_items = if !include_classes || user_id.present?
+      []
+    else
+      household_class_schedules_for(household, from:, to:)
+    end
     additional = additional_items.filter_map do |item|
       normalize_additional_item(item, household:, from:, to:)
     end
 
-    (events + chores + expenses + additional)
+    (events + chores + expenses + class_items + additional)
       .sort_by { |item| [ item.start_timestamp, item.type == :event ? 0 : 1, item.name ] }
+  end
+
+  def personal_class_schedules_for(user, from:, to:)
+    user.class_schedules.overlapping(from, to).order(:start_time).map do |schedule|
+      CalendarItem.new(
+        id: schedule.id,
+        type: :class_schedule,
+        name: "Class Hours",
+        description: nil,
+        start_timestamp: schedule.start_time,
+        end_timestamp: schedule.end_time,
+        household_id: nil,
+        assignee_ids: [ user.id ],
+        attributes: {
+          time_range: "#{schedule.start_time.strftime('%-I:%M %p')} - #{schedule.end_time.strftime('%-I:%M %p')}"
+        }
+      )
+    end
+  end
+
+  def household_class_schedules_for(households, from:, to:)
+    household_list = Array(households).compact
+    return [] if household_list.empty?
+
+    household_ids = household_list.map(&:id)
+    memberships = HouseholdMembership.where(household_id: household_ids).includes(:user)
+
+    user_primary_household = {}
+    memberships.each do |membership|
+      user_primary_household[membership.user_id] ||= membership.household_id
+    end
+
+    members = memberships.map(&:user).compact.uniq(&:id).sort_by { |u| [ u.name.to_s, u.id ] }
+    member_ids = members.map(&:id)
+    members_by_id = members.index_by(&:id)
+
+    schedules = ClassSchedule.where(user_id: member_ids)
+                             .overlapping(from, to)
+                             .order(:start_time)
+
+    grouped = schedules.group_by do |s|
+      [
+        s.start_time.to_date,
+        s.start_time.strftime("%H:%M"),
+        s.end_time.strftime("%H:%M")
+      ]
+    end
+
+    grouped.map do |_key, group_schedules|
+      user_ids = group_schedules.map(&:user_id).uniq
+      names = user_ids.filter_map { |uid| members_by_id[uid]&.name }.uniq.sort
+      display_name = if names.size > 1
+        "Class Hours - #{names.join(', ')}"
+      elsif names.size == 1
+        "Class Hours - #{names.first}"
+      else
+        "Class Hours"
+      end
+
+      first_schedule = group_schedules.first
+      target_household_id = if household_list.size == 1
+        household_list.first.id
+      else
+        user_ids.filter_map { |uid| user_primary_household[uid] }.first || household_list.first.id
+      end
+
+      CalendarItem.new(
+        id: first_schedule.id,
+        type: :class_schedule,
+        name: display_name,
+        description: nil,
+        start_timestamp: first_schedule.start_time,
+        end_timestamp: first_schedule.end_time,
+        household_id: target_household_id,
+        assignee_ids: user_ids,
+        attributes: {
+          attendees: names,
+          time_range: "#{first_schedule.start_time.strftime('%-I:%M %p')} - #{first_schedule.end_time.strftime('%-I:%M %p')}"
+        }
+      )
+    end
   end
 
   def personal_events_for(user, from:, to:)

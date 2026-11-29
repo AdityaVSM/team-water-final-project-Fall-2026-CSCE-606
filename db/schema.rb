@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_21_130000) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_29_161500) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -53,8 +53,19 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_21_130000) do
     t.index ["household_id", "category"], name: "index_chores_on_household_id_and_category"
     t.index ["household_id", "due_at"], name: "index_chores_on_household_id_and_due_at"
     t.index ["household_id"], name: "index_chores_on_household_id"
-    t.check_constraint "category::text = ANY (ARRAY['General'::character varying, 'Kitchen'::character varying, 'Bathroom'::character varying, 'Cleaning'::character varying, 'Laundry'::character varying, 'Trash'::character varying, 'Outdoor'::character varying]::text[])", name: "chores_valid_category"
-    t.check_constraint "frequency::text = ANY (ARRAY['NONE'::character varying, 'DAILY'::character varying, 'WEEKLY'::character varying, 'MONTHLY'::character varying]::text[])", name: "chores_valid_frequency"
+    t.check_constraint "category::text = ANY (ARRAY['General'::character varying::text, 'Kitchen'::character varying::text, 'Bathroom'::character varying::text, 'Cleaning'::character varying::text, 'Laundry'::character varying::text, 'Trash'::character varying::text, 'Outdoor'::character varying::text])", name: "chores_valid_category"
+    t.check_constraint "frequency::text = ANY (ARRAY['NONE'::character varying::text, 'DAILY'::character varying::text, 'WEEKLY'::character varying::text, 'MONTHLY'::character varying::text])", name: "chores_valid_frequency"
+  end
+
+  create_table "class_schedules", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.datetime "start_time", null: false
+    t.datetime "end_time", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["start_time", "end_time"], name: "index_class_schedules_on_times"
+    t.index ["user_id", "start_time", "end_time"], name: "index_class_schedules_on_user_and_times"
+    t.index ["user_id"], name: "index_class_schedules_on_user_id"
   end
 
   create_table "event_attendees", id: false, force: :cascade do |t|
@@ -133,7 +144,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_21_130000) do
     t.index ["household_id"], name: "index_household_memberships_on_household_id"
     t.index ["user_id", "household_id"], name: "index_memberships_on_user_and_household", unique: true
     t.index ["user_id"], name: "index_household_memberships_on_user_id"
-    t.check_constraint "role::text = ANY (ARRAY['admin'::character varying, 'member'::character varying]::text[])", name: "household_memberships_valid_role"
+    t.check_constraint "role::text = ANY (ARRAY['admin'::character varying::text, 'member'::character varying::text])", name: "household_memberships_valid_role"
   end
 
   create_table "households", force: :cascade do |t|
@@ -166,7 +177,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_21_130000) do
     t.index ["household_id"], name: "index_inventory_items_on_household_id"
     t.check_constraint "low_stock_threshold >= 0 AND low_stock_threshold <= 9999", name: "inventory_items_valid_low_stock_threshold"
     t.check_constraint "quantity >= 0 AND quantity <= 9999", name: "inventory_items_valid_quantity"
-    t.check_constraint "room::text = ANY (ARRAY['living_room'::character varying, 'kitchen'::character varying, 'bedroom'::character varying, 'bathroom'::character varying, 'patio'::character varying]::text[])", name: "inventory_items_valid_room"
+    t.check_constraint "room::text = ANY (ARRAY['living_room'::character varying::text, 'kitchen'::character varying::text, 'bedroom'::character varying::text, 'bathroom'::character varying::text, 'patio'::character varying::text])", name: "inventory_items_valid_room"
   end
 
   create_table "notification_preferences", force: :cascade do |t|
@@ -202,7 +213,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_21_130000) do
     t.index ["creator_id"], name: "index_personal_events_on_creator_id"
     t.index ["household_id", "event_date"], name: "index_personal_events_on_household_id_and_event_date"
     t.index ["household_id"], name: "index_personal_events_on_household_id"
-    t.check_constraint "visibility::text = ANY (ARRAY['private'::character varying, 'shared'::character varying]::text[])", name: "personal_events_valid_visibility"
+    t.check_constraint "visibility::text = ANY (ARRAY['private'::character varying::text, 'shared'::character varying::text])", name: "personal_events_valid_visibility"
   end
 
   create_table "rule_revisions", force: :cascade do |t|
@@ -284,6 +295,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_21_130000) do
   add_foreign_key "chore_templates", "users", column: "created_by_id"
   add_foreign_key "chores", "households", on_delete: :cascade
   add_foreign_key "chores", "users", column: "created_by_id"
+  add_foreign_key "class_schedules", "users", on_delete: :cascade
   add_foreign_key "event_attendees", "events", primary_key: "event_id", on_delete: :cascade
   add_foreign_key "event_attendees", "users", on_delete: :cascade
   add_foreign_key "event_exceptions", "events", primary_key: "event_id", on_delete: :cascade
