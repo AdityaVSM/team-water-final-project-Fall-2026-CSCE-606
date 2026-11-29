@@ -1,0 +1,402 @@
+# Roommate OS — Testing, Quality Assurance, and Definition of Done
+
+## 1. Overview
+
+Roommate OS uses automated testing and code quality checks to verify its functionality, security, and reliability.
+
+The project uses:
+
+- **RSpec:** Unit, model, service, and request tests.
+- **Cucumber:** Behavior-driven acceptance tests.
+- **SimpleCov:** Code coverage measurement.
+- **RuboCop:** Ruby static analysis and style verification.
+- **GitHub Actions:** Automated test execution for pull requests and changes to `main`.
+
+The project's final Definition of Done requires passing tests, adequate coverage, code quality compliance, reviewed changes, and production deployment.
+
+The team must maintain **at least 90% RSpec line coverage, 90% Cucumber line coverage, and 90% combined line coverage** throughout development and final integration.
+
+## 2. Testing Strategy
+
+### RSpec
+
+RSpec tests verify the application's internal functionality, including model validations, controller behavior, service calculations, authorization, and error handling.
+
+Important areas include:
+
+- User authentication and household membership
+- Household access restrictions and invitations
+- Chore creation, assignment, recurring schedules, and completion
+- Calendar scheduling and recurrence
+- Personal event management and visibility
+- Expense splitting, recurring expenses, and payment tracking
+- Inventory and shopping list operations
+- Household rule voting and amendments
+- Dashboard calculations
+- Email notifications and preferences
+
+RSpec tests are located in the `spec/` directory.
+
+### Cucumber
+
+Cucumber acceptance tests verify application behavior from a user's perspective.
+
+Scenarios describe expected behavior using Given, When, and Then steps.
+
+Acceptance coverage includes:
+
+- **Happy paths:** Valid actions with expected successful outcomes.
+- **Sad paths:** Invalid inputs, unauthorized actions, duplicate operations, and other failures.
+
+Scenarios should be independent, executable, and understandable without knowledge of implementation details.
+
+Executable Cucumber features are located in the `features/` directory, and their Ruby step definitions are located in `features/step_definitions/`.
+
+### Expanded Acceptance Testing
+
+During the final testing improvements on `feature/chore-completion`, additional Cucumber scenarios were introduced for:
+
+- Personal event creation, editing, deletion, sharing, and access restrictions
+- Household member removal and invitation security
+- Household invitation email delivery
+- Household administration, leaving, and successor reassignment
+- Notification preferences and profile avatars
+- Saved chore templates and chore validation
+- Chore completion, duplicate-completion prevention, and completion history
+- Calendar integration with completed chores and paid expenses
+- Recurring expense generation and duplicate prevention
+- Household activity notification delivery
+- Household invitation validation
+- Household rule permissions, voting restrictions, and vault management
+
+These scenarios improve acceptance coverage of implemented workflows and provide regression protection for future development.
+
+## 3. Running Automated Tests
+
+### Prepare the Test Environment
+
+Install project dependencies:
+
+```bash
+bundle install
+```
+
+Prepare the test database:
+
+```bash
+RAILS_ENV=test bin/rails db:prepare
+```
+
+### Run RSpec
+
+```bash
+bundle exec rspec
+```
+
+RSpec reports the number of examples, failures, and pending examples.
+
+SimpleCov generates an RSpec coverage report at:
+
+`coverage/rspec/index.html`
+
+### Run Cucumber
+
+```bash
+bundle exec cucumber --publish-quiet
+```
+
+Cucumber reports executed scenarios and steps, including any failures.
+
+The Cucumber coverage report is located at:
+
+`coverage/cucumber/index.html`
+
+Running only an individual feature file generates coverage for that subset of scenarios. Use the complete Cucumber suite when reporting overall acceptance-test coverage.
+
+### Generate Combined Coverage
+
+Run both RSpec and Cucumber before generating the combined report:
+
+```bash
+bundle exec rspec
+bundle exec cucumber --publish-quiet
+bundle exec ruby script/coverage_report.rb
+```
+
+The reporting script uses `SimpleCov.collate` to combine the result sets from both suites.
+
+The combined report is generated under:
+
+`coverage/combined/`
+
+Coverage results must be generated from the same code revision to provide a meaningful combined measurement.
+
+## 4. Code Quality Verification
+
+Run RuboCop:
+
+```bash
+bundle exec rubocop
+```
+
+The final Definition of Done requires zero RuboCop offenses in models, controllers, helpers, and tests.
+
+Any remaining offenses should be investigated and resolved or documented according to team policy.
+
+Code quality should be verified again after integrating feature branches into `main`.
+
+## 5. Continuous Integration
+
+Roommate OS uses GitHub Actions for continuous integration.
+
+The workflow is defined in:
+
+`.github/workflows/ci.yml`
+
+The workflow executes when:
+
+- A pull request is opened or updated.
+- Changes are pushed to `main`.
+
+The workflow:
+
+1. Checks out the repository.
+2. Installs system dependencies.
+3. Configures Ruby 3.4.10.
+4. Starts PostgreSQL 18.
+5. Prepares the test database.
+6. Executes RSpec.
+7. Executes Cucumber.
+
+RuboCop and combined coverage generation are not currently explicit steps in this CI workflow. They must be verified separately unless the workflow is updated.
+
+**GitHub Actions:** https://github.com/tamu-edu-students/team-water-final-project-Fall-2026-CSCE-606/actions
+
+### Pull Request Quality Expectations
+
+Before requesting a review, contributors should:
+
+- Run the complete RSpec and Cucumber suites.
+- Confirm both suites have at least 90% line coverage.
+- Confirm that the new feature has appropriate happy-path and sad-path tests.
+- Run RuboCop.
+- Review coverage changes introduced by the new code.
+- Update relevant user and technical documentation.
+- Provide test evidence in the pull request description.
+
+New functionality may increase the total executable line count and reduce coverage if corresponding tests are not included.
+
+## 6. Final Quality Requirements
+
+The final project rubric specifies the following requirements:
+
+| Requirement | Passing Criterion |
+|---|---|
+| RSpec | All tests passing |
+| Cucumber | All scenarios passing |
+| RSpec line coverage | At least 90% |
+| Cucumber line coverage | At least 90% |
+| Combined line coverage | At least 90% |
+| RuboCop | Zero offenses in the required code areas |
+| Acceptance scenarios | Happy and sad paths |
+| Production deployment | Working deployed Increment |
+| Code reviews | Changes reviewed through pull requests |
+
+An Increment meets the Definition of Done only when the required quality and deployment criteria have been verified.
+
+Branch coverage is also recorded by SimpleCov as an additional measure of test thoroughness. The explicitly tracked 90% coverage targets in this document refer to line coverage.
+
+## 7. Historical Testing Evidence
+
+The Sprint 2 Review documents the following results from November 2, 2026:
+
+| Metric | Sprint 2 Result |
+|---|---|
+| RSpec | 253 examples, 0 failures |
+| Cucumber | 80 scenarios, 455 steps, all passed |
+| RSpec line coverage | 96.06% |
+| Cucumber line coverage | 91.10% |
+| Combined line coverage | 97.09% |
+| RuboCop | 121 files inspected, 0 offenses |
+
+Source: [Sprint Review Documentation](sprint_docs/sprint_review.md).
+
+These results describe the historical Sprint 2 revision. They do not establish coverage for the final submission revision.
+
+## 8. Latest Testing Results
+
+### 8.1 GitHub Actions Baseline — Main Branch
+
+The following results were obtained from the successful GitHub Actions workflow on November 29, 2026, for `main`.
+
+**Commit:** `764a578c739599ce7007f4a7a78162cd0345a6fc`
+
+[GitHub Actions Verification](https://github.com/tamu-edu-students/team-water-final-project-Fall-2026-CSCE-606/actions/runs/46297534139)
+
+| Verification | Result | Status |
+|---|---|---|
+| RSpec | 366 examples, 0 failures | Passed |
+| RSpec line coverage | 94.86% | Meets requirement |
+| RSpec branch coverage | 80.28% | Informational |
+| Cucumber | 82 scenarios, 82 passed | Passed |
+| Cucumber steps | 492 steps, 492 passed | Passed |
+| Cucumber line coverage | 79.16% | Below requirement on this revision |
+| Cucumber branch coverage | 53.86% | Informational |
+| Combined line coverage | Not verified in this run | Pending |
+| RuboCop offenses | Not checked by this workflow | Pending |
+| Production smoke test | Not verified by this workflow | Pending |
+
+All RSpec examples and Cucumber scenarios passed on this revision. However, the Cucumber line coverage was below the required 90% threshold, motivating the subsequent acceptance-test expansion.
+
+These values represent the historical `main` baseline and should not be confused with the newer feature-branch results.
+
+### 8.2 Updated Cucumber Results — Feature Branch
+
+**Date:** November 29, 2026
+
+**Branch:** `feature/chore-completion`
+
+**Verification method:** Local WSL test execution using the complete Cucumber suite and SimpleCov.
+
+**Command:**
+
+```bash
+bundle exec cucumber --publish-quiet
+```
+
+| Verification | Result | Status |
+|---|---|---|
+| Cucumber scenarios | 150 scenarios, 150 passed | Passed |
+| Cucumber steps | 744 steps, 744 passed | Passed |
+| Cucumber line coverage | **91.68%** | Meets requirement |
+| Lines covered | 1,522 / 1,660 | Verified locally |
+| Cucumber branch coverage | 71.34% | Informational |
+| RSpec on this revision | Latest complete run not yet recorded here | Pending verification |
+| Combined line coverage | Not yet recorded for this revision | Pending verification |
+| RuboCop | Not yet recorded for this revision | Pending verification |
+| Production deployment | Feature branch not yet confirmed deployed | Pending verification |
+
+The complete Cucumber suite passed without failures and exceeded the required 90% line coverage threshold.
+
+### 8.3 Acceptance Coverage Improvement
+
+The acceptance-testing improvements increased Cucumber coverage as follows:
+
+| Metric | Initial Result | Updated Result |
+|---|---:|---:|
+| Scenarios passed | 82 | 150 |
+| Steps passed | 492 | 744 |
+| Lines covered | 1,243 | 1,522 |
+| Total executable lines | 1,660 | 1,660 |
+| Cucumber line coverage | 74.87% | **91.68%** |
+| Cucumber branch coverage | 52.11% | 71.34% |
+
+The comparison uses the original local Cucumber baseline from `feature/chore-completion`, rather than the earlier GitHub Actions `main` baseline.
+
+This represents an improvement of **16.81 percentage points in Cucumber line coverage**, with 279 additional application lines exercised.
+
+The expanded tests include household security, personal events, chore completion, calendar integration, recurring expenses, notification delivery, and household rule permissions.
+
+### 8.4 Quality Assessment and Remaining Verification
+
+The latest local Cucumber results satisfy the acceptance-test line coverage requirement.
+
+However, final compliance cannot be established from the Cucumber results alone.
+
+Before the final submission, the team must verify:
+
+1. All RSpec tests pass on the final integrated revision.
+2. RSpec line coverage remains at least 90%.
+3. Cucumber line coverage remains at least 90% after merging.
+4. Combined line coverage is at least 90%.
+5. RuboCop reports zero offenses in the required code areas.
+6. All required features are deployed successfully.
+7. The deployed application passes functional smoke tests.
+8. The final pull requests have been reviewed and approved.
+
+The project's test results should be updated using evidence from the final `main` branch after all changes are merged.
+
+### 8.5 Production Smoke Test
+
+After the final deployment, verify that:
+
+- The application opens successfully.
+- Registration and login work.
+- Household creation and invitations work.
+- Administrators can manage members and invitation codes.
+- Chores can be created and assigned.
+- Chores can be marked complete, and history is preserved.
+- Expense splitting and payment tracking work.
+- Recurring expenses generate correctly.
+- Calendar activities are displayed correctly.
+- Completed chores and fully paid bills are handled correctly in the calendar.
+- Personal events respect visibility and sharing permissions.
+- Inventory and shopping lists work.
+- Household rules and voting work.
+- Notification preferences and email delivery are configured correctly.
+- Users cannot access households they do not belong to.
+
+Additional functionality should be tested when its implementation has been merged and deployed.
+
+## 9. Test Quality and Maintainability
+
+Tests should follow the FIRST principles:
+
+- **Fast:** Execute efficiently.
+- **Independent:** Do not rely on the outcome of another test.
+- **Repeatable:** Produce consistent results.
+- **Self-validating:** Report success or failure automatically.
+- **Timely:** Be created alongside or before implementation.
+
+Acceptance scenarios should be clear, concise, and executable, generally containing three to eight steps.
+
+The team should maintain descriptive test names, avoid ambiguous step definitions, and ensure assertions validate actual application behavior.
+
+Passing tests alone do not guarantee complete functional coverage. Security boundaries, invalid input handling, recurring behavior, and integration between household modules must also be considered.
+
+## 10. Definition of Done Checklist
+
+Before marking an Increment complete:
+
+- [ ] Implementation meets the user story acceptance criteria.
+- [ ] Happy-path Cucumber scenarios are present and passing.
+- [ ] Sad-path Cucumber scenarios are present and passing.
+- [ ] RSpec tests are passing.
+- [ ] RSpec line coverage is at least 90%.
+- [ ] Cucumber line coverage is at least 90%.
+- [ ] Combined line coverage is at least 90%.
+- [ ] No RuboCop offenses remain in required code areas.
+- [ ] Changes are committed to an appropriately named branch.
+- [ ] Pull request changes have been reviewed and approved.
+- [ ] The Increment is deployed to production.
+- [ ] The deployed functionality has been verified.
+- [ ] User stories and supporting documentation are updated.
+- [ ] Final test results are recorded using the integrated revision.
+
+## 11. Documentation Maintenance Responsibilities
+
+All team members are responsible for keeping testing evidence and documentation aligned with their implementation work.
+
+When adding or modifying functionality:
+
+- **`README.md`:** Update the project overview, feature summary, and relevant documentation links.
+- **`docs/user-guide.md`:** Document user-facing functionality, workflows, and instructions.
+- **`docs/technical-setup.md`:** Update setup, environment configuration, testing, and deployment instructions when needed.
+- **`docs/design.md`:** Update architecture, model relationships, integrations, and significant technical decisions.
+- **`docs/adr/`:** Add or update records for important architecture decisions.
+- **`docs/sprint_docs/`:** Record sprint planning, progress, review results, retrospective outcomes, and Scrum evidence.
+- **`docs/backlog.md` and `docs/user_stories.md`:** Keep feature scope and implementation status accurate.
+- **`docs/testing-and-quality.md`:** Record verified test results, coverage changes, and code quality evidence.
+
+Teammates should update the relevant documentation as part of their feature work rather than postponing all documentation until final submission.
+
+Test figures must be associated with the branch or commit where they were measured. Results from older revisions must not be presented as evidence for the final integrated application.
+
+## 12. References
+
+- [Technical Setup and Deployment Guide](technical-setup.md)
+- [User Guide](user-guide.md)
+- [Sprint Reviews](sprint_docs/sprint_review.md)
+- [Architecture Decision Records](adr/README.md)
+- [GitHub Project Board](https://github.com/orgs/tamu-edu-students/projects/203)
+- [GitHub Actions](https://github.com/tamu-edu-students/team-water-final-project-Fall-2026-CSCE-606/actions)
