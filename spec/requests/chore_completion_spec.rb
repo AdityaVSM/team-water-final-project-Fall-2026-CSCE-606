@@ -151,5 +151,4 @@ RSpec.describe "Chore completion", type: :request do
       expect(card.text).to include("Completed by")
     end
   end
-
 end

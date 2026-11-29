@@ -51,7 +51,7 @@ class ChoresController < ApplicationController
         record.occurrence_on == chore.completion_occurrence_on
       end
 
-      [completed ? 1 : 0, index]
+      [ completed ? 1 : 0, index ]
     end.map(&:first)
 
     @category_counts = @display_chores.map(&:category).tally
@@ -208,7 +208,7 @@ class ChoresController < ApplicationController
     now = Time.current
     chores_by_id = @chores.index_by(&:id)
     completed_dates = @chores.to_h do |chore|
-      [chore.id, chore.chore_completions.map(&:occurrence_on).to_set]
+      [ chore.id, chore.chore_completions.map(&:occurrence_on).to_set ]
     end
     calendar = CalendarService.new
     overdue = @chores.select { |chore| chore.due_status(now) == :overdue }

@@ -29,11 +29,11 @@ end
 
 Given("a {string} recurring bill exists") do |frequency|
   start_date = case frequency
-               when "weekly" then Date.current
-               when "biweekly" then Date.current - 7.days
-               when "monthly" then Date.current.prev_month
-               when "yearly" then Date.current.prev_year
-               end
+  when "weekly" then Date.current
+  when "biweekly" then Date.current - 7.days
+  when "monthly" then Date.current.prev_month
+  when "yearly" then Date.current.prev_year
+  end
 
   @recurring_expense = @recurring_household.expenses.create!(
     title: "Recurring Internet",
@@ -78,7 +78,7 @@ Then("the generated bill should preserve the amount and participant shares") do
     expect(bill.amount).to eq(@recurring_expense.amount)
     expect(bill.expense_participants.count).to eq(2)
     expect(bill.expense_participants.sum(:amount_owed)).to eq(bill.amount)
-    expect(bill.expense_participants.pluck(:payment_status).uniq).to eq(["pending"])
+    expect(bill.expense_participants.pluck(:payment_status).uniq).to eq([ "pending" ])
   end
 end
 

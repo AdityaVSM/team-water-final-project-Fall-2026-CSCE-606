@@ -18,7 +18,7 @@ module ExtraChoreSteps
       category: "Cleaning",
       frequency: "NONE",
       due_at: 1.day.from_now.iso8601,
-      assignee_ids: [extra_bob.id.to_s]
+      assignee_ids: [ extra_bob.id.to_s ]
     }
   end
 end
@@ -100,7 +100,7 @@ When("I update the chore with an invalid assignee") do
   patch household_chore_path(extra_household, @extra_chore),
         chore: {
           title: "Changed balcony",
-          assignee_ids: ["invalid-user"]
+          assignee_ids: [ "invalid-user" ]
         }
 end
 
@@ -114,7 +114,7 @@ When("I update the chore with an empty title") do
   patch household_chore_path(extra_household, @extra_chore),
         chore: {
           title: "",
-          assignee_ids: [extra_bob.id.to_s]
+          assignee_ids: [ extra_bob.id.to_s ]
         }
 end
 

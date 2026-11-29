@@ -79,7 +79,7 @@ When("the notification admin assigns a chore to a roommate") do
          category: "Kitchen",
          frequency: "NONE",
          due_at: (Time.current + 1.day).iso8601,
-         assignee_ids: [@notification_member.id.to_s]
+         assignee_ids: [ @notification_member.id.to_s ]
        }
 
   expect(last_response).to be_redirect

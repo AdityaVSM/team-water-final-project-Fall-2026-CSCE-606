@@ -58,7 +58,7 @@ When("I create a shared personal event") do
     event_date: Date.current.to_s,
     visibility: "shared",
     household_id: @event_household.id,
-    attendee_ids: [@event_roommate.id]
+    attendee_ids: [ @event_roommate.id ]
   }
 
   @personal_event = PersonalEvent.find_by(title: "Movie Night")
@@ -117,7 +117,7 @@ When("I try to share an event with an outsider") do
     event_date: Date.current.to_s,
     visibility: "shared",
     household_id: @event_household.id,
-    attendee_ids: [@event_outsider.id]
+    attendee_ids: [ @event_outsider.id ]
   }
 end
 
@@ -164,7 +164,7 @@ When("the invited roommate tries to edit or delete the event") do
     visibility: "shared",
     household_id: @event_household.id,
     event_date: Date.current.to_s,
-    attendee_ids: [@event_roommate.id]
+    attendee_ids: [ @event_roommate.id ]
   }
   expect(last_response).to be_redirect
 
@@ -249,7 +249,7 @@ When("I change the shared event to private") do
     event_date: Date.current.to_s,
     visibility: "private",
     household_id: @event_household.id,
-    attendee_ids: [@event_roommate.id]
+    attendee_ids: [ @event_roommate.id ]
   }
 end
 

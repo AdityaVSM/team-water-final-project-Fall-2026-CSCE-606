@@ -42,8 +42,8 @@ When("both roommates mark their Internet shares paid") do
   expense = @expense_dashboard_household.expenses.find_by!(title: "Internet")
 
   [
-    ["bob@dashboard.example.com", "Bob"],
-    ["alice@dashboard.example.com", "Alice"]
+    [ "bob@dashboard.example.com", "Bob" ],
+    [ "alice@dashboard.example.com", "Alice" ]
   ].each do |email, name|
     step "I am logged in as \"#{email}\""
 

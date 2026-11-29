@@ -114,7 +114,7 @@ RSpec.describe "Completed chore history", type: :request do
 
     get household_chores_path(household)
 
-    expect(card_titles).to eq(["Z active task", "A completed task"])
+    expect(card_titles).to eq([ "Z active task", "A completed task" ])
   end
 
   it "does not display the placeholder date for unscheduled recurring chores" do
@@ -129,5 +129,4 @@ RSpec.describe "Completed chore history", type: :request do
     expect(response.body).to include("No scheduled due date")
     expect(response.body).not_to include("January 01, 1970")
   end
-
 end
