@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_21_130000) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_29_171118) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -23,6 +23,18 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_21_130000) do
     t.bigint "user_id", null: false
     t.index ["chore_id", "user_id"], name: "index_chore_assignments_on_chore_id_and_user_id", unique: true
     t.index ["user_id"], name: "index_chore_assignments_on_user_id"
+  end
+
+  create_table "chore_completions", force: :cascade do |t|
+    t.bigint "chore_id", null: false
+    t.bigint "completed_by_id", null: false
+    t.date "occurrence_on", null: false
+    t.datetime "completed_at", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["chore_id", "occurrence_on"], name: "index_chore_completions_unique_occurrence", unique: true
+    t.index ["chore_id"], name: "index_chore_completions_on_chore_id"
+    t.index ["completed_by_id"], name: "index_chore_completions_on_completed_by_id"
   end
 
   create_table "chore_templates", force: :cascade do |t|
@@ -179,6 +191,22 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_21_130000) do
     t.index ["user_id"], name: "index_notification_preferences_on_user_id", unique: true
   end
 
+  create_table "notifications", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.bigint "household_id", null: false
+    t.string "kind", null: false
+    t.string "title", null: false
+    t.text "message", null: false
+    t.datetime "read_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.string "dedupe_key"
+    t.index ["dedupe_key"], name: "index_notifications_on_dedupe_key", unique: true
+    t.index ["household_id"], name: "index_notifications_on_household_id"
+    t.index ["user_id", "read_at", "created_at"], name: "index_notifications_on_user_read_and_created"
+    t.index ["user_id"], name: "index_notifications_on_user_id"
+  end
+
   create_table "personal_event_attendees", force: :cascade do |t|
     t.bigint "personal_event_id", null: false
     t.bigint "user_id", null: false
@@ -280,6 +308,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_21_130000) do
 
   add_foreign_key "chore_assignments", "chores", on_delete: :cascade
   add_foreign_key "chore_assignments", "users", on_delete: :cascade
+  add_foreign_key "chore_completions", "chores"
+  add_foreign_key "chore_completions", "users", column: "completed_by_id"
   add_foreign_key "chore_templates", "households", on_delete: :cascade
   add_foreign_key "chore_templates", "users", column: "created_by_id"
   add_foreign_key "chores", "households", on_delete: :cascade
@@ -299,6 +329,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_21_130000) do
   add_foreign_key "households", "users", column: "creator_id"
   add_foreign_key "inventory_items", "households", on_delete: :cascade
   add_foreign_key "notification_preferences", "users"
+  add_foreign_key "notifications", "households"
+  add_foreign_key "notifications", "users"
   add_foreign_key "personal_event_attendees", "personal_events", on_delete: :cascade
   add_foreign_key "personal_event_attendees", "users", on_delete: :cascade
   add_foreign_key "personal_events", "households", on_delete: :cascade

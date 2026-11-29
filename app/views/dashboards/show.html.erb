@@ -123,7 +123,7 @@
         <% else %>
           <p>No chore dates scheduled from today through <%= @schedule_to.strftime("%b %-d") %>.</p>
         <% end %>
-        <p class="dashboard-chore-note">Scheduled dates only; completion status is not tracked yet.</p>
+        <p class="dashboard-chore-note">Completed occurrences are excluded. View chore history on the Chores page.</p>
         <p class="dashboard-card-footnote">View chores and assignments <span aria-hidden="true">&rarr;</span></p>
       <% end %>
 

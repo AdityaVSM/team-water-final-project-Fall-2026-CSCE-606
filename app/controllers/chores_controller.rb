@@ -5,11 +5,11 @@ class ChoresController < ApplicationController
 
   before_action :require_login
   before_action :set_household
-  before_action :set_chore, only: %i[edit update destroy]
+  before_action :set_chore, only: %i[edit update destroy complete]
   before_action :authorize_chore_edit, only: %i[edit update destroy]
 
   def index
-    @chores = @household.chores.includes(:assignees, :creator).order(:due_at, :title)
+    @chores = @household.chores.includes(:assignees, :creator, :chore_completions).order(:due_at, :title)
     @category_counts = @chores.map(&:category).tally
     @active_category = Chore::CATEGORIES.include?(params[:category]) ? params[:category] : nil
     @members = @household.users.order(:name, :id)
@@ -18,6 +18,43 @@ class ChoresController < ApplicationController
     @new_chore = build_new_chore
     @existing_titles = @chores.map { |chore| chore.title.downcase }.to_set
     load_schedule
+
+    @completion_history_mode = params[:show_completed] == "1"
+
+    if @completion_history_mode
+      @completions = ChoreCompletion
+                     .joins(:chore)
+                     .where(chores: { household_id: @household.id })
+                     .includes(:completed_by, :chore)
+                     .order(completed_at: :desc)
+    end
+    cutoff = 7.days.ago
+
+    @display_chores = @chores.select do |chore|
+      if chore.frequency != "NONE"
+        !@completion_history_mode
+      else
+        completion = chore.chore_completions.first
+
+        if @completion_history_mode
+          completion.present?
+        else
+          completion.nil? || completion.completed_at >= cutoff
+        end
+      end
+    end
+
+    # Active chores first; completed occurrences at the end.
+    # Preserve the original ordering within each group.
+    @display_chores = @display_chores.each_with_index.sort_by do |chore, index|
+      completed = chore.chore_completions.any? do |record|
+        record.occurrence_on == chore.completion_occurrence_on
+      end
+
+      [completed ? 1 : 0, index]
+    end.map(&:first)
+
+    @category_counts = @display_chores.map(&:category).tally
   end
 
   def edit
@@ -73,6 +110,32 @@ class ChoresController < ApplicationController
     @chore.destroy!
     redirect_to household_chores_path(@household), notice: "Chore deleted."
   end
+
+  def complete
+    unless @chore.assignees.exists?(id: current_user.id)
+      return head :forbidden
+    end
+
+    already_completed = false
+
+    @chore.with_lock do
+      occurrence_on = @chore.completion_occurrence_on
+
+      if @chore.chore_completions.exists?(occurrence_on: occurrence_on)
+        already_completed = true
+      else
+        @chore.chore_completions.create!(
+          completed_by: current_user,
+          occurrence_on: occurrence_on,
+          completed_at: Time.current
+        )
+      end
+    end
+
+    redirect_to household_chores_path(@household, anchor: "all-chores"),
+                notice: already_completed ? "This chore is already complete." : "Chore completed! ✓"
+  end
+
 
   private
 
@@ -144,16 +207,26 @@ class ChoresController < ApplicationController
   def load_schedule
     now = Time.current
     chores_by_id = @chores.index_by(&:id)
+    completed_dates = @chores.to_h do |chore|
+      [chore.id, chore.chore_completions.map(&:occurrence_on).to_set]
+    end
     calendar = CalendarService.new
     overdue = @chores.select { |chore| chore.due_status(now) == :overdue }
                      .map { |chore| { chore: chore, at: chore.due_at, overdue: true } }
     today = calendar.chores_for(@household, from: now.beginning_of_day, to: now.end_of_day)
                     .map { |item| { chore: chores_by_id[item.chore_id], at: item.start_timestamp, overdue: false } }
-    @pending = (overdue + today).select { |item| item[:chore] }.sort_by { |item| item[:at] }.first(PENDING_LIMIT)
+    @pending = (overdue + today)
+               .select { |item| item[:chore] }
+               .reject { |item| completed_dates[item[:chore].id].include?(item[:at].to_date) }
+               .sort_by { |item| item[:at] }
+               .first(PENDING_LIMIT)
 
     # One entry per chore at its next date, so daily chores don't crowd out everything else.
     upcoming = calendar.chores_for(@household, from: now.tomorrow.beginning_of_day,
                                                to: (now + UPCOMING_DAYS.days).end_of_day)
+                       .reject do |item|
+                         completed_dates[item.chore_id]&.include?(item.start_timestamp.to_date)
+                       end
                        .group_by(&:chore_id)
                        .filter_map do |chore_id, items|
       chore = chores_by_id[chore_id]

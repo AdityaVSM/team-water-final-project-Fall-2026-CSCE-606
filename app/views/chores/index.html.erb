@@ -161,9 +161,54 @@
     <section id="all-chores" class="chores-card" aria-labelledby="chores-list-heading">
       <div class="chores-card-heading">
         <h2 id="chores-list-heading">All chores</h2>
-        <p><%= pluralize(@chores.size, "chore") %></p>
+        <p><%= pluralize(@completion_history_mode ? @completions.size : @display_chores.size, "record") %></p>
       </div>
-      <% if @chores.none? %>
+      <nav class="chore-history-tabs" aria-label="Chore status">
+        <%= link_to "Active & recent",
+                    household_chores_path(@household, anchor: "all-chores"),
+                    class: "chore-history-tab#{' is-active' unless @completion_history_mode}" %>
+
+        <%= link_to "✓ Completed history",
+                    household_chores_path(@household, show_completed: "1", anchor: "all-chores"),
+                    class: "chore-history-tab#{' is-active' if @completion_history_mode}" %>
+      </nav>
+
+      <% if @completion_history_mode %>
+        <% if @completions.empty? %>
+          <div class="chores-empty-state">
+            <span aria-hidden="true">🧹</span>
+            <p>No completed chores yet.</p>
+          </div>
+        <% else %>
+          <ul class="chore-completion-history">
+            <% @completions.each do |completion| %>
+              <li class="chore-history-item">
+                <div>
+                  <strong>✓ <%= completion.chore.title %></strong>
+                  <p>
+                    Completed by
+                    <%= completion.completed_by == current_user ? "you" : completion.completed_by.name %>
+                  </p>
+                  <small>
+                    <% if completion.chore.frequency != "NONE" %>
+                      <%= completion.chore.frequency.downcase.capitalize %> ·
+                    <% end %>
+                    <% if completion.chore.due_at.present? %>
+                      Occurrence: <%= l(completion.occurrence_on, format: :long) %>
+                    <% else %>
+                      No scheduled due date
+                    <% end %>
+                  </small>
+                </div>
+                <time datetime="<%= completion.completed_at.iso8601 %>">
+                  <%= l(completion.completed_at, format: :short) %>
+                </time>
+              </li>
+            <% end %>
+          </ul>
+        <% end %>
+      <% else %>
+      <% if @display_chores.none? %>
         <div class="chores-empty-state">
           <span aria-hidden="true">🧽</span>
           <p>No chores yet. Pick a common chore above or create your own.</p>
@@ -171,16 +216,16 @@
       <% else %>
         <div class="chore-toolbar">
           <nav class="chore-filter-chips" aria-label="Filter chores by category">
-            <%= link_to household_chores_path(@household, anchor: "all-chores"),
+            <%= link_to household_chores_path(@household, show_completed: (@completion_history_mode ? "1" : nil), anchor: "all-chores"),
                         class: "chore-filter-chip#{' is-active' if @active_category.nil?}",
                         "aria-current": (@active_category.nil? ? "true" : nil),
                         data: { action: "click->chore-filter#filter", chore_filter_target: "chip",
                                 category: "", turbo: false } do %>
-              All <span class="chore-filter-count"><%= @chores.size %></span>
+              All <span class="chore-filter-count"><%= @display_chores.size %></span>
             <% end %>
             <% Chore::CATEGORIES.each do |category| %>
               <% next unless @category_counts[category] %>
-              <%= link_to household_chores_path(@household, category: category, anchor: "all-chores"),
+              <%= link_to household_chores_path(@household, category: category, show_completed: (@completion_history_mode ? "1" : nil), anchor: "all-chores"),
                           class: "chore-filter-chip#{' is-active' if @active_category == category}",
                           "aria-current": (@active_category == category ? "true" : nil),
                           data: { action: "click->chore-filter#filter", chore_filter_target: "chip",
@@ -197,7 +242,7 @@
           </div>
         </div>
         <ul class="dashboard-chore-list chore-card-list" aria-live="polite">
-          <% @chores.each do |chore| %>
+          <% @display_chores.each do |chore| %>
             <%= render "chore_card", chore: chore,
                        hidden: @active_category.present? && chore.category != @active_category %>
           <% end %>
@@ -205,6 +250,7 @@
         <p class="chores-empty-state chore-filter-empty" data-chore-filter-target="empty" hidden>
           No chores match. Try another category or search.
         </p>
+      <% end %>
       <% end %>
     </section>
   </main>
