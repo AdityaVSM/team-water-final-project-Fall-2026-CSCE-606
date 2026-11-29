@@ -1,7 +1,7 @@
-Roommate OS
+#Roommate OS
 Roommate OS is a cloud-hosted Ruby on Rails application for managing shared households. Roommates can coordinate chores, schedules, expenses, inventory, shopping lists, and household rules in one place.
 
-Live application: Roommate OS on Heroku
+Live application: Roommate OS on Heroku(https://roommate-os-f05137c13f1c.herokuapp.com/)
 
 Implementation note: This README describes the main application and the documentation work in docs/final-submission. The separately committed chore-completion feature is not yet merged or deployed.
 Documentation
