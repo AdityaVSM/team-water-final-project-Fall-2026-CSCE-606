@@ -414,6 +414,14 @@ Chore scheduling and management are included on this integration branch.
 Completion tracking and household voting remain dependencies
 for the complete dashboard. See the [integration status](docs/us08/us08-integration.md).
 
+### Feature Integration Status
+
+Roommate OS supports household management, chore scheduling, shared expenses, inventory tracking, shopping lists, household rules and voting, and shared calendar functionality.
+
+Chore completion tracking and completion history have been implemented on the separate `feature/chore-completion` branch but are not yet merged into `main` or available in the production deployment.
+
+For additional implementation details, see the [system design documentation](docs/design.md) and [User Guide](docs/user-guide.md).
+
 ## Current Implementation
 
 Roommate OS is a web-based application designed to help roommates
@@ -492,21 +500,15 @@ These role-based chore permissions are part of the calendar and chore management
 
 ### Current Development Status
 
-US01 — Household Creation & Invitations has been implemented
-and verified through automated and manual testing.
+Roommate OS includes authentication, household creation and invitations, role-based permissions, household dashboards, expense splitting and payment tracking, recurring chore scheduling, shared calendars, inventory management, shopping lists, and household rules with voting and revision history.
 
-The US08 dashboard foundation provides a household selector after login and a
-member-only overview at `/households/:household_id/dashboard`. It displays the
-household's actual members. With the US02 integration in this branch, Bills &
-balances shows real pending shares, net amounts, due-soon/overdue bills, and
-payment actions. A zero net amount does not mean unpaid shares are settled.
-The Chores card previews up to five scheduled dates from today through seven
-days ahead, using the shared calendar recurrence and household assignments.
-It links to chore management; the header also links to the calendar.
-The Inventory alerts card lists low-stock items and links to the inventory
-and shopping list (US06). Completion state and voting remain pending.
-See [the US08 integration guide](docs/us08/us08-integration.md) for the user guide,
-integration checklist, architecture, and remaining delivery requirements.
+The dashboard provides household-specific summaries of chores, balances, upcoming bills, inventory alerts, and household activities.
+
+**Chore completion tracking:** The completion workflow, history records, seven-day visibility rule, and completed-occurrence integration have been developed separately on `feature/chore-completion`. These changes remain pending integration into `main`.
+
+**Production deployment:** The application is hosted on Heroku with PostgreSQL. Production functionality should be verified against the deployed version before the final submission.
+
+For detailed user instructions, see the [User Guide](docs/user-guide.md). For environment setup and deployment, see the [Technical Setup and Deployment Guide](docs/technical-setup.md).
 
 RSpec and Cucumber produce separate reports at `coverage/rspec/index.html`
 and `coverage/cucumber/index.html`. After running both suites, generate the
