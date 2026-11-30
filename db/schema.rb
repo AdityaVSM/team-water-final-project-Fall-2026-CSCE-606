@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_07_233446) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_29_171118) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -25,6 +25,32 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_07_233446) do
     t.index ["user_id"], name: "index_chore_assignments_on_user_id"
   end
 
+  create_table "chore_completions", force: :cascade do |t|
+    t.bigint "chore_id", null: false
+    t.bigint "completed_by_id", null: false
+    t.date "occurrence_on", null: false
+    t.datetime "completed_at", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["chore_id", "occurrence_on"], name: "index_chore_completions_unique_occurrence", unique: true
+    t.index ["chore_id"], name: "index_chore_completions_on_chore_id"
+    t.index ["completed_by_id"], name: "index_chore_completions_on_completed_by_id"
+  end
+
+  create_table "chore_templates", force: :cascade do |t|
+    t.bigint "household_id", null: false
+    t.bigint "created_by_id", null: false
+    t.string "title", limit: 200, null: false
+    t.text "description"
+    t.string "category", limit: 40, default: "General", null: false
+    t.string "frequency", default: "NONE", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index "household_id, lower((title)::text)", name: "index_chore_templates_on_household_and_title", unique: true
+    t.index ["created_by_id"], name: "index_chore_templates_on_created_by_id"
+    t.index ["household_id"], name: "index_chore_templates_on_household_id"
+  end
+
   create_table "chores", force: :cascade do |t|
     t.bigint "household_id", null: false
     t.bigint "created_by_id", null: false
@@ -34,9 +60,12 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_07_233446) do
     t.string "frequency", default: "NONE", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "category", limit: 40, default: "General", null: false
     t.index ["created_by_id"], name: "index_chores_on_created_by_id"
+    t.index ["household_id", "category"], name: "index_chores_on_household_id_and_category"
     t.index ["household_id", "due_at"], name: "index_chores_on_household_id_and_due_at"
     t.index ["household_id"], name: "index_chores_on_household_id"
+    t.check_constraint "category::text = ANY (ARRAY['General'::character varying, 'Kitchen'::character varying, 'Bathroom'::character varying, 'Cleaning'::character varying, 'Laundry'::character varying, 'Trash'::character varying, 'Outdoor'::character varying]::text[])", name: "chores_valid_category"
     t.check_constraint "frequency::text = ANY (ARRAY['NONE'::character varying, 'DAILY'::character varying, 'WEEKLY'::character varying, 'MONTHLY'::character varying]::text[])", name: "chores_valid_frequency"
   end
 
@@ -97,9 +126,14 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_07_233446) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.date "due_date"
+    t.string "recurrence"
+    t.date "recurrence_next_on"
+    t.bigint "recurring_parent_id"
     t.index ["created_by_id"], name: "index_expenses_on_created_by_id"
     t.index ["due_date"], name: "index_expenses_on_due_date"
     t.index ["household_id"], name: "index_expenses_on_household_id"
+    t.index ["recurrence_next_on"], name: "index_expenses_on_recurrence_next_on"
+    t.index ["recurring_parent_id"], name: "index_expenses_on_recurring_parent_id"
   end
 
   create_table "household_memberships", force: :cascade do |t|
@@ -121,6 +155,13 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_07_233446) do
     t.datetime "updated_at", null: false
     t.string "invite_code"
     t.datetime "inventory_seeded_at"
+    t.string "wifi_ssid"
+    t.string "wifi_password"
+    t.string "trash_pickup"
+    t.string "landlord_hotline"
+    t.string "apartment_name"
+    t.text "mailing_address"
+    t.string "map_link"
     t.index ["creator_id"], name: "index_households_on_creator_id"
     t.index ["invite_code"], name: "index_households_on_invite_code", unique: true
   end
@@ -137,7 +178,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_07_233446) do
     t.index ["household_id"], name: "index_inventory_items_on_household_id"
     t.check_constraint "low_stock_threshold >= 0 AND low_stock_threshold <= 9999", name: "inventory_items_valid_low_stock_threshold"
     t.check_constraint "quantity >= 0 AND quantity <= 9999", name: "inventory_items_valid_quantity"
-    t.check_constraint "room::text = ANY (ARRAY['living_room'::character varying::text, 'kitchen'::character varying::text, 'bedroom'::character varying::text, 'bathroom'::character varying::text, 'patio'::character varying::text])", name: "inventory_items_valid_room"
+    t.check_constraint "room::text = ANY (ARRAY['living_room'::character varying, 'kitchen'::character varying, 'bedroom'::character varying, 'bathroom'::character varying, 'patio'::character varying]::text[])", name: "inventory_items_valid_room"
   end
 
   create_table "notification_preferences", force: :cascade do |t|
@@ -148,6 +189,48 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_07_233446) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["user_id"], name: "index_notification_preferences_on_user_id", unique: true
+  end
+
+  create_table "notifications", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.bigint "household_id", null: false
+    t.string "kind", null: false
+    t.string "title", null: false
+    t.text "message", null: false
+    t.datetime "read_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.string "dedupe_key"
+    t.index ["dedupe_key"], name: "index_notifications_on_dedupe_key", unique: true
+    t.index ["household_id"], name: "index_notifications_on_household_id"
+    t.index ["user_id", "read_at", "created_at"], name: "index_notifications_on_user_read_and_created"
+    t.index ["user_id"], name: "index_notifications_on_user_id"
+  end
+
+  create_table "personal_event_attendees", force: :cascade do |t|
+    t.bigint "personal_event_id", null: false
+    t.bigint "user_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["personal_event_id", "user_id"], name: "index_personal_event_attendees_on_event_and_user", unique: true
+    t.index ["personal_event_id"], name: "index_personal_event_attendees_on_personal_event_id"
+    t.index ["user_id"], name: "index_personal_event_attendees_on_user_id"
+  end
+
+  create_table "personal_events", force: :cascade do |t|
+    t.bigint "creator_id", null: false
+    t.bigint "household_id"
+    t.string "title", limit: 200, null: false
+    t.text "description"
+    t.date "event_date", null: false
+    t.string "visibility", default: "private", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["creator_id", "event_date"], name: "index_personal_events_on_creator_id_and_event_date"
+    t.index ["creator_id"], name: "index_personal_events_on_creator_id"
+    t.index ["household_id", "event_date"], name: "index_personal_events_on_household_id_and_event_date"
+    t.index ["household_id"], name: "index_personal_events_on_household_id"
+    t.check_constraint "visibility::text = ANY (ARRAY['private'::character varying, 'shared'::character varying]::text[])", name: "personal_events_valid_visibility"
   end
 
   create_table "rule_revisions", force: :cascade do |t|
@@ -219,11 +302,16 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_07_233446) do
     t.string "password_digest"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "avatar_key", default: "initials"
     t.index ["email"], name: "index_users_on_email", unique: true
   end
 
   add_foreign_key "chore_assignments", "chores", on_delete: :cascade
   add_foreign_key "chore_assignments", "users", on_delete: :cascade
+  add_foreign_key "chore_completions", "chores"
+  add_foreign_key "chore_completions", "users", column: "completed_by_id"
+  add_foreign_key "chore_templates", "households", on_delete: :cascade
+  add_foreign_key "chore_templates", "users", column: "created_by_id"
   add_foreign_key "chores", "households", on_delete: :cascade
   add_foreign_key "chores", "users", column: "created_by_id"
   add_foreign_key "event_attendees", "events", primary_key: "event_id", on_delete: :cascade
@@ -233,6 +321,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_07_233446) do
   add_foreign_key "events", "users", column: "created_by"
   add_foreign_key "expense_participants", "expenses"
   add_foreign_key "expense_participants", "users"
+  add_foreign_key "expenses", "expenses", column: "recurring_parent_id", on_delete: :nullify
   add_foreign_key "expenses", "households"
   add_foreign_key "expenses", "users", column: "created_by_id"
   add_foreign_key "household_memberships", "households"
@@ -240,6 +329,12 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_07_233446) do
   add_foreign_key "households", "users", column: "creator_id"
   add_foreign_key "inventory_items", "households", on_delete: :cascade
   add_foreign_key "notification_preferences", "users"
+  add_foreign_key "notifications", "households"
+  add_foreign_key "notifications", "users"
+  add_foreign_key "personal_event_attendees", "personal_events", on_delete: :cascade
+  add_foreign_key "personal_event_attendees", "users", on_delete: :cascade
+  add_foreign_key "personal_events", "households", on_delete: :cascade
+  add_foreign_key "personal_events", "users", column: "creator_id", on_delete: :cascade
   add_foreign_key "rule_revisions", "rules"
   add_foreign_key "rule_revisions", "users", column: "proposed_by_id"
   add_foreign_key "rule_votes", "rules"

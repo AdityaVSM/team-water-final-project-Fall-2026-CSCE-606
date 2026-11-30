@@ -5,17 +5,31 @@ class HomeController < ApplicationController
 
   def index
     session[:current_household_id] = nil
-    @households = current_user.households.order(:name, :id)
+    @households = current_user.households.includes(:household_memberships).order(:name, :id)
   end
 
   def calendar
     @households = current_user.households.order(:name, :id)
+    @calendar_view = params[:view] == "household" ? "household" : "personal"
+    @selected_household = selected_calendar_household
+    @calendar_households = @selected_household ? [ @selected_household ] : @households
+    @calendar_params = {
+      view: @calendar_view,
+      household_id: @selected_household&.id || "all"
+    }
     target_id = params[:household_id].presence || session[:current_household_id]
     @household = @households.find_by(id: target_id) if target_id.present?
     load_calendar
+    @calendar_params[:categories] = @selected_categories.presence || [ "" ]
   end
 
   private
+
+  def selected_calendar_household
+    return if params[:household_id].blank? || params[:household_id] == "all"
+
+    @households.find(params[:household_id])
+  end
 
   def load_calendar
     @calendar_categories = CALENDAR_CATEGORIES
@@ -27,17 +41,26 @@ class HomeController < ApplicationController
     to = @calendar_end.in_time_zone.end_of_day
     household_names = @households.index_by(&:id).transform_values(&:name)
     calendar_service = CalendarService.new
-    events = @households.flat_map do |household|
-      calendar_service.calendar_items_for(household, from:, to:, user_id: current_user.id)
+    calendar_user_id = @calendar_view == "personal" ? current_user.id : nil
+    events = @calendar_households.flat_map do |household|
+      calendar_service.calendar_items_for(household, from:, to:, user_id: calendar_user_id)
     end
-    events_by_date = events.select { |event| @selected_categories.include?(event.type.to_s) }
+    if @calendar_view == "personal"
+      personal_events = calendar_service.personal_events_for(current_user, from:, to:)
+      events.concat(personal_events.select do |event|
+        @selected_household.nil? || event.household_id.nil? || event.household_id == @selected_household.id
+      end)
+    end
+    # The service uses expense/personal_event types; the UI groups these as bills/events.
+    category_for = { "expense" => "bill", "personal_event" => "event" }
+    events_by_date = events.select { |event| @selected_categories.include?(category_for.fetch(event.type.to_s, event.type.to_s)) }
                           .group_by { |event| event.start_timestamp.to_date }
 
     @calendar_days = (@calendar_start..@calendar_end).map do |date|
       {
         date: date,
         events: events_by_date.fetch(date, [])
-                             .map { |event| [ event, household_names.fetch(event.household_id) ] }
+                             .map { |event| [ event, household_names.fetch(event.household_id, "Personal") ] }
       }
     end
   end

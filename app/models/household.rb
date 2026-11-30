@@ -5,6 +5,7 @@ class Household < ApplicationRecord
   has_many :users, through: :household_memberships
   has_many :events, dependent: :destroy
   has_many :chores, dependent: :destroy
+  has_many :chore_templates, dependent: :delete_all
 
   has_secure_token :invite_code
 
@@ -20,6 +21,9 @@ class Household < ApplicationRecord
 
   validates :name, presence: true
   validates :invite_code, uniqueness: true, allow_nil: true
+  validates :map_link,
+            format: { with: %r{\Ahttps?://}i, message: "must start with http:// or https://" },
+            allow_blank: true
 
   def admin?(user)
    user.present? &&

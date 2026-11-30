@@ -12,10 +12,16 @@ Rails.application.routes.draw do
   # Defines the root path route ("/")
   # root "posts#index"
   get "/calendar", to: "home#calendar", as: :calendar
+  resources :personal_events, only: %i[new create show edit update destroy]
   get "households/:household_id/calendar", to: "calendars#show"
   resources :households, only: [] do
     resources :events, only: %i[index create]
-    resources :chores, only: %i[index create edit update destroy]
+    resources :chores, only: %i[index create edit update destroy] do
+      member do
+        patch :complete
+      end
+    end
+    resources :chore_templates, only: :destroy
   end
   resources :events, only: %i[update destroy]
   root "home#index"
@@ -26,8 +32,11 @@ Rails.application.routes.draw do
   get "/login", to: "sessions#new", as: :login
   post "/login", to: "sessions#create"
 
+  resource :password_reset, only: %i[new create edit update]
+
   delete "/logout", to: "sessions#destroy", as: :logout
   resource :notification_preferences, only: %i[show update]
+  resource :profile, only: %i[update]
 
   resources :households, only: [ :index, :new, :create, :show ] do
   member do
@@ -60,6 +69,9 @@ Rails.application.routes.draw do
     end
 
     resources :rules do
+      collection do
+        patch :vault, to: "rules#update_vault"
+      end
       member do
         post :vote
         get :amend
@@ -67,6 +79,7 @@ Rails.application.routes.draw do
         get :history
       end
     end
+    get "house_hub", to: "rules#index", as: :house_hub
   end
 
   get "/join-household",
