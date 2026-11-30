@@ -61,7 +61,7 @@ RSpec.describe "Calendar category filters", type: :request do
   it "preserves categories, household and view across month navigation and Today" do
     get calendar_path, params: { month: "2026-11", categories: [ "bill", "chore" ], view: "household", household_id: household.id }
     document = Nokogiri::HTML(response.body)
-    links = document.css('a[aria-label="Next month"], a[aria-label="Previous month"]')
+    links = document.css('a[aria-label="Next month"], a[aria-label="Previous month"]').to_a
     links += document.css("a").select { |link| link.text == "Today" }
     expect(links.size).to eq(3)
     links.each do |link|
