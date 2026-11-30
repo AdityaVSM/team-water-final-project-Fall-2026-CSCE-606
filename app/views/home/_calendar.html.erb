@@ -37,6 +37,7 @@
             <ul class="dashboard-calendar-events">
               <% day[:events].each do |event, household_name| %>
                 <li class="dashboard-calendar-item dashboard-calendar-item--<%= event.type %>"
+                    <% if event.type == :class_schedule && !@show_classes %>hidden aria-hidden="true"<% end %>
                     title="<%= "#{event.name} — #{household_name}" %>">
                   <% if event.type != :event %>
                     <span class="dashboard-calendar-item-type"><%= event.type.to_s.humanize %></span>
@@ -123,6 +124,7 @@
                 <% allday_events = day[:events].reject { |e, _| timed_calendar_event?(e) } %>
                 <% allday_events.each do |event, household_name| %>
                   <div class="dashboard-calendar-item dashboard-calendar-item--allday dashboard-calendar-item--<%= event.type %>"
+                       <% if event.type == :class_schedule && !@show_classes %>hidden aria-hidden="true"<% end %>
                        title="<%= "#{event.name} — #{household_name}" %>">
                     <% if event.type == :expense %>
                       <%= link_to event.name, household_expense_path(event.household_id, event.id),
@@ -185,6 +187,7 @@
                     <% height = calendar_event_height(event) %>
                     <% time_label = calendar_event_time_label(event) %>
                     <div class="dashboard-calendar-item dashboard-time-event-card dashboard-calendar-item--<%= event.type %>"
+                         <% if event.type == :class_schedule && !@show_classes %>hidden aria-hidden="true"<% end %>
                          style="top: <%= top %>px; height: <%= height %>px; left: calc(<%= left_pct %>% + 2px); width: calc(<%= width_pct %>% - 4px);"
                          data-action="click->calendar-scroll#toggleCard keydown->calendar-scroll#handleKey"
                          tabindex="0"

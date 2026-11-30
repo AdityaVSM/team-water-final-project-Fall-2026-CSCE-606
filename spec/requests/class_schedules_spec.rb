@@ -44,6 +44,83 @@ RSpec.describe "Class Schedules Upload & Management", type: :request do
       expect(response.body).to include("No valid class schedule events found in the uploaded file.")
     end
 
+    it "rejects files exceeding the 5MB size limit" do
+      login
+      tempfile = Tempfile.new(["huge", ".ics"])
+      tempfile.write("X" * (5.megabytes + 10))
+      tempfile.rewind
+      large_file = Rack::Test::UploadedFile.new(tempfile.path, "text/calendar", original_filename: "huge.ics")
+
+      post upload_class_schedule_path, params: { schedule_file: large_file }
+      tempfile.close!
+      expect(response).to redirect_to(calendar_path)
+      follow_redirect!
+      expect(response.body).to include("File is too large. Maximum allowed size is 5 MB.")
+    end
+
+    it "rejects empty files with a meaningful message" do
+      login
+      empty_file = Rack::Test::UploadedFile.new(StringIO.new(""), "text/calendar", original_filename: "zero.ics")
+      post upload_class_schedule_path, params: { schedule_file: empty_file }
+      expect(response).to redirect_to(calendar_path)
+      follow_redirect!
+      expect(response.body).to include("The uploaded file is empty.")
+    end
+
+    it "handles malformed date data and displays a meaningful error without deleting existing schedule" do
+      login
+      existing = user.class_schedules.create!(
+        start_time: Time.zone.local(2026, 11, 2, 9, 0),
+        end_time: Time.zone.local(2026, 11, 2, 10, 0)
+      )
+
+      malformed_ics = <<~ICS
+        BEGIN:VCALENDAR
+        VERSION:2.0
+        BEGIN:VEVENT
+        DTSTART:MALFORMED_TIMESTAMP
+        DTEND:20261102T100000Z
+        SUMMARY:Bad Date
+        END:VEVENT
+        END:VCALENDAR
+      ICS
+
+      bad_file = Rack::Test::UploadedFile.new(StringIO.new(malformed_ics), "text/calendar", original_filename: "bad.ics")
+      post upload_class_schedule_path, params: { schedule_file: bad_file }
+      expect(response).to redirect_to(calendar_path)
+      follow_redirect!
+      expect(response.body).to include("Malformed calendar data")
+      # Existing schedule is preserved
+      expect(user.reload.class_schedules).to contain_exactly(existing)
+    end
+
+    it "handles unsupported recurrence frequencies and displays a meaningful error without deleting existing schedule" do
+      login
+      existing = user.class_schedules.create!(
+        start_time: Time.zone.local(2026, 11, 2, 9, 0),
+        end_time: Time.zone.local(2026, 11, 2, 10, 0)
+      )
+
+      unsupported_ics = <<~ICS
+        BEGIN:VCALENDAR
+        VERSION:2.0
+        BEGIN:VEVENT
+        DTSTART:20261102T090000Z
+        DTEND:20261102T100000Z
+        RRULE:FREQ=YEARLY
+        SUMMARY:Yearly Class
+        END:VEVENT
+        END:VCALENDAR
+      ICS
+
+      file = Rack::Test::UploadedFile.new(StringIO.new(unsupported_ics), "text/calendar", original_filename: "yearly.ics")
+      post upload_class_schedule_path, params: { schedule_file: file }
+      expect(response).to redirect_to(calendar_path)
+      follow_redirect!
+      expect(response.body).to include("Unsupported recurrence rule in .ics file")
+      expect(user.reload.class_schedules).to contain_exactly(existing)
+    end
+
     it "successfully parses Howdy ics file and imports class hours without storing the file" do
       login
       ics_content = <<~ICS

@@ -49,6 +49,11 @@ export default class extends Controller {
 
     document.querySelectorAll(".dashboard-calendar-item--class_schedule").forEach(el => {
       el.hidden = !isVisible
+      if (isVisible) {
+        el.removeAttribute("aria-hidden")
+      } else {
+        el.setAttribute("aria-hidden", "true")
+      }
     })
   }
 
@@ -67,5 +72,13 @@ export default class extends Controller {
         // Ignore invalid URLs
       }
     })
+
+    try {
+      const currentUrl = new URL(window.location.href)
+      currentUrl.searchParams.set("show_classes", isVisible ? "1" : "0")
+      window.history.replaceState({}, "", currentUrl.toString())
+    } catch (e) {
+      // Ignore URL manipulation errors in non-browser environments
+    }
   }
 }

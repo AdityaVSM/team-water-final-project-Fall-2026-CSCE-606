@@ -69,3 +69,12 @@ Feature: Household inventory
     Given I am logged in as "outsider@example.com"
     When I open the inventory for "Pine Villa"
     Then I should receive a not found response
+
+  Scenario: Adding item without selecting a room or with invalid delta
+    When I try to add an item without selecting a room
+    Then I should see "Choose a room first."
+    When I try to adjust an item with invalid delta
+    Then I should see "Invalid count change."
+    When I edit "Plates" to have an empty name
+    Then I should see an unprocessable response
+

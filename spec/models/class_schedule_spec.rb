@@ -56,5 +56,25 @@ RSpec.describe ClassSchedule, type: :model do
     it "returns 0 when events array is empty" do
       expect(described_class.import_for_user(user, [])).to eq(0)
     end
+
+    it "validates events and does not remove existing schedule when any event is invalid" do
+      existing = described_class.create!(
+        user: user,
+        start_time: Time.zone.local(2026, 11, 1, 9, 0),
+        end_time: Time.zone.local(2026, 11, 1, 10, 0)
+      )
+
+      invalid_events = [
+        { start_time: Time.zone.local(2026, 11, 10, 9, 0), end_time: Time.zone.local(2026, 11, 10, 10, 0) },
+        { start_time: Time.zone.local(2026, 11, 12, 10, 0), end_time: Time.zone.local(2026, 11, 12, 9, 0) } # end before start
+      ]
+
+      expect {
+        described_class.import_for_user(user, invalid_events)
+      }.to raise_error(ActiveRecord::RecordInvalid, /must be after start time/)
+
+      # Existing schedule is completely preserved
+      expect(user.reload.class_schedules).to contain_exactly(existing)
+    end
   end
 end

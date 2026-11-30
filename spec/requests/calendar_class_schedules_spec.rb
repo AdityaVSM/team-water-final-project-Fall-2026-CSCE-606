@@ -168,7 +168,17 @@ RSpec.describe "Calendar Class Schedules Display", type: :request do
 
       expect(response).to have_http_status(:ok)
       page = Nokogiri::HTML(response.body)
-      expect(page.css(".dashboard-calendar-item--class_schedule")).to be_empty
+      # Main container has the CSS hide class
+      expect(page.css("#dashboard-main.hide-class-schedules")).to be_present
+      # Toggle switch is unchecked
+      expect(page.css("#toggle-class-schedule[checked]")).to be_empty
+      # Elements are rendered in the DOM with hidden attribute so turning toggle on reveals them without re-fetching
+      class_items = page.css(".dashboard-calendar-item--class_schedule")
+      expect(class_items).to be_present
+      class_items.each do |item|
+        expect(item.has_attribute?("hidden")).to be true
+        expect(item["aria-hidden"]).to eq("true")
+      end
     end
 
     it "hides class schedules when show_classes=0 is passed in household view" do
@@ -177,7 +187,14 @@ RSpec.describe "Calendar Class Schedules Display", type: :request do
 
       expect(response).to have_http_status(:ok)
       page = Nokogiri::HTML(response.body)
-      expect(page.css(".dashboard-calendar-item--class_schedule")).to be_empty
+      expect(page.css("#dashboard-main.hide-class-schedules")).to be_present
+      expect(page.css("#toggle-class-schedule[checked]")).to be_empty
+      class_items = page.css(".dashboard-calendar-item--class_schedule")
+      expect(class_items).to be_present
+      class_items.each do |item|
+        expect(item.has_attribute?("hidden")).to be true
+        expect(item["aria-hidden"]).to eq("true")
+      end
     end
   end
 end

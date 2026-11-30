@@ -2,7 +2,7 @@
 <% content_for :title, "#{calendar_title} | Roommate OS" %>
 <div class="dashboard-shell">
   <%= render "shared/dashboard_header" %>
-  <main id="dashboard-main" class="dashboard-main">
+  <main id="dashboard-main" class="dashboard-main <%= 'hide-class-schedules' unless @show_classes %>">
     <% if defined?(@household) && @household.present? %>
       <nav class="dashboard-breadcrumb" aria-label="Breadcrumb">
         <%= link_to "Your households", root_path %>

@@ -85,10 +85,8 @@ class HomeController < ApplicationController
       events.concat(personal_events.select do |event|
         @selected_household.nil? || event.household_id.nil? || event.household_id == @selected_household.id
       end)
-      if @show_classes
-        events.concat(calendar_service.personal_class_schedules_for(current_user, from:, to:))
-      end
-    elsif @calendar_view == "household" && @show_classes
+      events.concat(calendar_service.personal_class_schedules_for(current_user, from:, to:))
+    elsif @calendar_view == "household"
       events.concat(calendar_service.household_class_schedules_for(@calendar_households, from:, to:))
     end
     events_by_date = events.group_by { |event| event.start_timestamp.to_date }

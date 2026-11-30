@@ -1,4 +1,6 @@
 class ClassSchedulesController < ApplicationController
+  MAX_FILE_SIZE = 5.megabytes
+
   before_action :require_login
 
   def create
@@ -14,8 +16,23 @@ class ClassSchedulesController < ApplicationController
                          alert: "Invalid file type. Please upload a .ics calendar file."
     end
 
-    # The uploaded file is read in-memory and immediately discarded. It is never stored.
-    content = file.read
+    file_size = file.respond_to?(:size) ? file.size : 0
+    if file_size > MAX_FILE_SIZE
+      return redirect_to calendar_path(calendar_redirect_params),
+                         alert: "File is too large. Maximum allowed size is 5 MB."
+    end
+
+    content = file.read.to_s
+    if content.blank?
+      return redirect_to calendar_path(calendar_redirect_params),
+                         alert: "The uploaded file is empty. Please upload a valid .ics calendar file."
+    end
+
+    content = content.force_encoding("UTF-8")
+    unless content.valid_encoding?
+      content = content.encode("UTF-8", invalid: :replace, undef: :replace, replace: "")
+    end
+
     events = IcsScheduleParser.parse(content)
 
     if events.empty?
@@ -28,6 +45,21 @@ class ClassSchedulesController < ApplicationController
     target_month = params[:month].presence || events.first[:start_time].strftime("%Y-%m")
     redirect_to calendar_path(calendar_redirect_params.merge(month: target_month)),
                 notice: "Successfully imported #{count} class #{'occurrence'.pluralize(count)} to your schedule."
+  rescue IcsScheduleParser::UnsupportedRecurrenceError => e
+    redirect_to calendar_path(calendar_redirect_params),
+                alert: "Unsupported recurrence rule in .ics file: #{e.message}"
+  rescue IcsScheduleParser::InvalidFormatError => e
+    redirect_to calendar_path(calendar_redirect_params),
+                alert: "Malformed calendar data: #{e.message}"
+  rescue IcsScheduleParser::ParseError => e
+    redirect_to calendar_path(calendar_redirect_params),
+                alert: "Could not parse .ics file: #{e.message}"
+  rescue ActiveRecord::RecordInvalid => e
+    redirect_to calendar_path(calendar_redirect_params),
+                alert: "Invalid class schedule data: #{e.record.errors.full_messages.to_sentence}."
+  rescue StandardError => e
+    redirect_to calendar_path(calendar_redirect_params),
+                alert: "Failed to process schedule file: #{e.message}"
   end
 
   def destroy

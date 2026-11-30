@@ -28,3 +28,13 @@ Feature: Expenses and chores on the household calendar
     When I complete the calendar chore
     And I request the household calendar for the next two days
     Then the calendar should not include the Clean kitchen chore
+
+  Scenario: Weekly recurring chores appear across weeks on the calendar
+    Given I have a weekly recurring chore "Vacuum living room" due tomorrow
+    When I request the household calendar for the next 20 days
+    Then the calendar should include multiple occurrences of "Vacuum living room"
+
+  Scenario: Monthly recurring chores appear across months on the calendar
+    Given I have a monthly recurring chore "Replace air filter" due tomorrow
+    When I request the household calendar for the next 45 days
+    Then the calendar should include multiple occurrences of "Replace air filter"
