@@ -100,7 +100,7 @@ class CalendarService
     chores = household.chores.where.not(due_at: nil)
     chores = chores.joins(:chore_assignments).where(chore_assignments: { user_id: }) if user_id.present?
     chores = chores.where("chores.due_at <= ?", to).includes(:chore_assignments)
-    chores = chores.includes(:assignees)
+    chores = chores.includes(:assignees, :chore_completions)
 
     chores.flat_map { |chore| expand_chore(chore, from, to) }
   end
@@ -197,6 +197,9 @@ class CalendarService
     else
                    recurring_chore_times(chore, from, to)
     end
+
+    completed_dates = chore.chore_completions.map(&:occurrence_on).to_set
+    timestamps.reject! { |timestamp| completed_dates.include?(timestamp.to_date) }
 
     timestamps.map do |timestamp|
       ChoreOccurrence.new(

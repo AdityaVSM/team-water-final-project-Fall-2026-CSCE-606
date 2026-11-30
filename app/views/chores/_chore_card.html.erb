@@ -42,15 +42,31 @@
         <span class="chore-card-creator">· Created by <%= chore.creator == current_user ? "you" : chore.creator.name %></span>
       </span>
     </div>
-    <% if can_manage %>
-      <div class="chore-card-actions">
-        <%= link_to "Edit", edit_household_chore_path(@household, chore),
-                    class: "chore-action", "aria-label": "Edit #{chore.title}" %>
-        <%= button_to "Delete", household_chore_path(@household, chore),
-                      method: :delete,
-                      form: { data: { turbo_confirm: "Delete this chore?" } },
-                      class: "chore-action chore-action--danger", "aria-label": "Delete #{chore.title}" %>
-      </div>
-    <% end %>
+    <div class="chore-card-action-stack">
+      <% completion = chore.completion_for_current_occurrence %>
+      <% if completion %>
+        <span class="chore-completion-status">
+          ✓ Completed by <%= completion.completed_by == current_user ? "you" : completion.completed_by.name %>
+        </span>
+      <% elsif chore.assignees.include?(current_user) %>
+        <%= button_to "✓ Mark Complete",
+                      complete_household_chore_path(@household, chore),
+                      method: :patch,
+                      class: "chore-complete-button",
+                      form_class: "chore-complete-form" %>
+      <% end %>
+
+      <% if can_manage %>
+        <div class="chore-card-actions">
+          <%= link_to "Edit", edit_household_chore_path(@household, chore),
+                      class: "chore-action", "aria-label": "Edit #{chore.title}" %>
+          <%= button_to "Delete", household_chore_path(@household, chore),
+                        method: :delete,
+                        form: { data: { turbo_confirm: "Delete this chore?" } },
+                        class: "chore-action chore-action--danger",
+                        "aria-label": "Delete #{chore.title}" %>
+        </div>
+      <% end %>
+    </div>
   </div>
 </li>
