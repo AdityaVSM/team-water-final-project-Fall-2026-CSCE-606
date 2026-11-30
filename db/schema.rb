@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_23_150000) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_29_171118) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -25,6 +25,32 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_23_150000) do
     t.index ["user_id"], name: "index_chore_assignments_on_user_id"
   end
 
+  create_table "chore_completions", force: :cascade do |t|
+    t.bigint "chore_id", null: false
+    t.bigint "completed_by_id", null: false
+    t.date "occurrence_on", null: false
+    t.datetime "completed_at", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["chore_id", "occurrence_on"], name: "index_chore_completions_unique_occurrence", unique: true
+    t.index ["chore_id"], name: "index_chore_completions_on_chore_id"
+    t.index ["completed_by_id"], name: "index_chore_completions_on_completed_by_id"
+  end
+
+  create_table "chore_templates", force: :cascade do |t|
+    t.bigint "household_id", null: false
+    t.bigint "created_by_id", null: false
+    t.string "title", limit: 200, null: false
+    t.text "description"
+    t.string "category", limit: 40, default: "General", null: false
+    t.string "frequency", default: "NONE", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index "household_id, lower((title)::text)", name: "index_chore_templates_on_household_and_title", unique: true
+    t.index ["created_by_id"], name: "index_chore_templates_on_created_by_id"
+    t.index ["household_id"], name: "index_chore_templates_on_household_id"
+  end
+
   create_table "chores", force: :cascade do |t|
     t.bigint "household_id", null: false
     t.bigint "created_by_id", null: false
@@ -34,9 +60,12 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_23_150000) do
     t.string "frequency", default: "NONE", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "category", limit: 40, default: "General", null: false
     t.index ["created_by_id"], name: "index_chores_on_created_by_id"
+    t.index ["household_id", "category"], name: "index_chores_on_household_id_and_category"
     t.index ["household_id", "due_at"], name: "index_chores_on_household_id_and_due_at"
     t.index ["household_id"], name: "index_chores_on_household_id"
+    t.check_constraint "category::text = ANY (ARRAY['General'::character varying, 'Kitchen'::character varying, 'Bathroom'::character varying, 'Cleaning'::character varying, 'Laundry'::character varying, 'Trash'::character varying, 'Outdoor'::character varying]::text[])", name: "chores_valid_category"
     t.check_constraint "frequency::text = ANY (ARRAY['NONE'::character varying, 'DAILY'::character varying, 'WEEKLY'::character varying, 'MONTHLY'::character varying]::text[])", name: "chores_valid_frequency"
   end
 
@@ -180,6 +209,22 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_23_150000) do
     t.index ["user_id"], name: "index_notification_preferences_on_user_id", unique: true
   end
 
+  create_table "notifications", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.bigint "household_id", null: false
+    t.string "kind", null: false
+    t.string "title", null: false
+    t.text "message", null: false
+    t.datetime "read_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.string "dedupe_key"
+    t.index ["dedupe_key"], name: "index_notifications_on_dedupe_key", unique: true
+    t.index ["household_id"], name: "index_notifications_on_household_id"
+    t.index ["user_id", "read_at", "created_at"], name: "index_notifications_on_user_read_and_created"
+    t.index ["user_id"], name: "index_notifications_on_user_id"
+  end
+
   create_table "personal_event_attendees", force: :cascade do |t|
     t.bigint "personal_event_id", null: false
     t.bigint "user_id", null: false
@@ -281,6 +326,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_23_150000) do
 
   add_foreign_key "chore_assignments", "chores", on_delete: :cascade
   add_foreign_key "chore_assignments", "users", on_delete: :cascade
+  add_foreign_key "chore_completions", "chores"
+  add_foreign_key "chore_completions", "users", column: "completed_by_id"
+  add_foreign_key "chore_templates", "households", on_delete: :cascade
+  add_foreign_key "chore_templates", "users", column: "created_by_id"
   add_foreign_key "chores", "households", on_delete: :cascade
   add_foreign_key "chores", "users", column: "created_by_id"
   add_foreign_key "event_attendees", "events", primary_key: "event_id", on_delete: :cascade
@@ -301,6 +350,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_23_150000) do
   add_foreign_key "inventory_activities", "users", on_delete: :nullify
   add_foreign_key "inventory_items", "households", on_delete: :cascade
   add_foreign_key "notification_preferences", "users"
+  add_foreign_key "notifications", "households"
+  add_foreign_key "notifications", "users"
   add_foreign_key "personal_event_attendees", "personal_events", on_delete: :cascade
   add_foreign_key "personal_event_attendees", "users", on_delete: :cascade
   add_foreign_key "personal_events", "households", on_delete: :cascade

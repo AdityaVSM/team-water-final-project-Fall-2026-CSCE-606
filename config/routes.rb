@@ -1,4 +1,5 @@
 Rails.application.routes.draw do
+  resources :notifications, only: %i[update]
   # Define your application routes per the DSL in https://guides.rubyonrails.org/routing.html
 
   # Reveal health status on /up that returns 200 if the app boots with no exceptions, otherwise 500.
@@ -16,7 +17,12 @@ Rails.application.routes.draw do
   get "households/:household_id/calendar", to: "calendars#show"
   resources :households, only: [] do
     resources :events, only: %i[index create]
-    resources :chores, only: %i[index create edit update destroy]
+    resources :chores, only: %i[index create edit update destroy] do
+      member do
+        patch :complete
+      end
+    end
+    resources :chore_templates, only: :destroy
   end
   resources :events, only: %i[update destroy]
   root "home#index"
@@ -26,6 +32,8 @@ Rails.application.routes.draw do
 
   get "/login", to: "sessions#new", as: :login
   post "/login", to: "sessions#create"
+
+  resource :password_reset, only: %i[new create edit update]
 
   delete "/logout", to: "sessions#destroy", as: :logout
   resource :notification_preferences, only: %i[show update]

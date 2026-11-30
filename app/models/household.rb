@@ -1,10 +1,12 @@
 class Household < ApplicationRecord
+  has_many :notifications, dependent: :destroy
   belongs_to :creator, class_name: "User"
 
   has_many :household_memberships, dependent: :destroy
   has_many :users, through: :household_memberships
   has_many :events, dependent: :destroy
   has_many :chores, dependent: :destroy
+  has_many :chore_templates, dependent: :delete_all
 
   has_secure_token :invite_code
 

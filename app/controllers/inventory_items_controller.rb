@@ -27,6 +27,12 @@ class InventoryItemsController < ApplicationController
     end
 
     if saved
+      InAppNotificationDispatcher.low_inventory(
+        item: @new_item,
+        actor: current_user,
+        previously_low: false
+      )
+
       redirect_to room_inventory_path(@new_item.room),
                   notice: "#{@new_item.name} added to #{@new_item.room_label}."
     else
@@ -37,12 +43,20 @@ class InventoryItemsController < ApplicationController
   end
 
   def update
+    previously_low = false
+
     # The lock reloads the item, so the history starts from the latest saved values.
     updated = @item.with_lock do
+      previously_low = @item.low_stock?
       @item.update(item_params.except(:room)).tap { |ok| InventoryActivity.log_changes(@item, current_user) if ok }
     end
 
     if updated
+      InAppNotificationDispatcher.low_inventory(
+        item: @item,
+        actor: current_user,
+        previously_low: previously_low
+      )
       redirect_to room_inventory_path(@item.room), notice: "#{@item.name} updated."
     else
       @room = @item.room
@@ -68,10 +82,20 @@ class InventoryItemsController < ApplicationController
       return redirect_to room_inventory_path(@item.room), alert: "Invalid count change."
     end
 
+    previously_low = false
+
     @item.with_lock do
+      previously_low = @item.low_stock?
       @item.update!(quantity: (@item.quantity + delta.to_i).clamp(0, InventoryItem::MAX_QUANTITY))
       InventoryActivity.log_count_change(@item, current_user)
     end
+
+    InAppNotificationDispatcher.low_inventory(
+      item: @item,
+      actor: current_user,
+      previously_low: previously_low
+    )
+
     redirect_to room_inventory_path(@item.room)
   end
 
