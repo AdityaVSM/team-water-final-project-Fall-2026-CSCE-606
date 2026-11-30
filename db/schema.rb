@@ -177,6 +177,23 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_29_171118) do
     t.index ["invite_code"], name: "index_households_on_invite_code", unique: true
   end
 
+  create_table "inventory_activities", force: :cascade do |t|
+    t.bigint "household_id", null: false
+    t.bigint "inventory_item_id"
+    t.bigint "user_id"
+    t.string "action", null: false
+    t.string "item_name", limit: 100, null: false
+    t.string "room", null: false
+    t.jsonb "details", default: {}, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["household_id", "updated_at"], name: "index_inventory_activities_on_household_id_and_updated_at"
+    t.index ["household_id"], name: "index_inventory_activities_on_household_id"
+    t.index ["inventory_item_id"], name: "index_inventory_activities_on_inventory_item_id"
+    t.index ["user_id"], name: "index_inventory_activities_on_user_id"
+    t.check_constraint "action::text = ANY (ARRAY['added'::character varying, 'updated'::character varying, 'removed'::character varying, 'restocked'::character varying]::text[])", name: "inventory_activities_valid_action"
+  end
+
   create_table "inventory_items", force: :cascade do |t|
     t.bigint "household_id", null: false
     t.string "room", null: false
@@ -185,6 +202,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_29_171118) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.integer "low_stock_threshold", default: 0, null: false
+    t.string "owner", limit: 50
     t.index "household_id, room, lower((name)::text)", name: "index_inventory_items_on_household_room_and_name", unique: true
     t.index ["household_id"], name: "index_inventory_items_on_household_id"
     t.check_constraint "low_stock_threshold >= 0 AND low_stock_threshold <= 9999", name: "inventory_items_valid_low_stock_threshold"
@@ -200,6 +218,22 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_29_171118) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["user_id"], name: "index_notification_preferences_on_user_id", unique: true
+  end
+
+  create_table "notifications", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.bigint "household_id", null: false
+    t.string "kind", null: false
+    t.string "title", null: false
+    t.text "message", null: false
+    t.datetime "read_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.string "dedupe_key"
+    t.index ["dedupe_key"], name: "index_notifications_on_dedupe_key", unique: true
+    t.index ["household_id"], name: "index_notifications_on_household_id"
+    t.index ["user_id", "read_at", "created_at"], name: "index_notifications_on_user_read_and_created"
+    t.index ["user_id"], name: "index_notifications_on_user_id"
   end
 
   create_table "personal_event_attendees", force: :cascade do |t|
@@ -323,8 +357,13 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_29_171118) do
   add_foreign_key "household_memberships", "households"
   add_foreign_key "household_memberships", "users"
   add_foreign_key "households", "users", column: "creator_id"
+  add_foreign_key "inventory_activities", "households", on_delete: :cascade
+  add_foreign_key "inventory_activities", "inventory_items", on_delete: :nullify
+  add_foreign_key "inventory_activities", "users", on_delete: :nullify
   add_foreign_key "inventory_items", "households", on_delete: :cascade
   add_foreign_key "notification_preferences", "users"
+  add_foreign_key "notifications", "households"
+  add_foreign_key "notifications", "users"
   add_foreign_key "personal_event_attendees", "personal_events", on_delete: :cascade
   add_foreign_key "personal_event_attendees", "users", on_delete: :cascade
   add_foreign_key "personal_events", "households", on_delete: :cascade

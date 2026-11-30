@@ -1,4 +1,6 @@
+
 # Roommate OS
+
 Roommate OS is a cloud-hosted Ruby on Rails application for managing shared households. Roommates can coordinate chores, schedules, expenses, inventory, shopping lists, and household rules in one place.
 
 Live application: [Roommate OS on Heroku](https://roommate-os-f05137c13f1c.herokuapp.com/)
@@ -25,48 +27,82 @@ Implementation note: This README describes the main application and the document
 - [GitHub Actions](https://github.com/tamu-edu-students/team-water-final-project-Fall-2026-CSCE-606/actions)
 
 ## Quick Start
+
 For full installation, troubleshooting, and deployment instructions, see the [Technical Setup and Deployment Guide](docs/technical-setup.md).
 
 ### Prerequisites
-Before setting up Roommate OS, ensure the following
-are installed:
+
+Before setting up Roommate OS, ensure the following are installed:
+
 - Git
 - Ruby 3.4.10
 - Bundler
 - PostgreSQL
 
 ### Clone the Repository
+
 Clone the project from GitHub:
+
+```bash
 git clone https://github.com/tamu-edu-students/team-water-final-project-Fall-2026-CSCE-606.git
+```
+
 Navigate to the project directory:
+
+```bash
 cd team-water-final-project-Fall-2026-CSCE-606
+```
 
 ### Install Dependencies
+
+```bash
 bundle install
+```
 
 ### Database Setup
-Ensure PostgreSQL is running and the local
-database user has permission to create databases.
+
+Ensure PostgreSQL is running and the local database user has permission to create databases.
 
 Prepare the development database:
+
+```bash
 bin/rails db:prepare
+```
 
 ### Start the Application
+
+```bash
 bin/rails server
+```
+
 Open http://localhost:3000 in a browser.
 
 ### Run Automated Tests
+
 RSpec:
+
+```bash
 bundle exec rspec
+```
+
 Cucumber:
+
+```bash
 bundle exec cucumber --publish-quiet
+```
+
 Combined coverage report:
+
+```bash
 bundle exec ruby script/coverage_report.rb
+```
 
 ## Architecture
-System Architecture Diagram
-Roommate OS follows the Model-View-Controller (MVC)
-architecture using Ruby on Rails and PostgreSQL.
+
+### System Architecture Diagram
+
+Roommate OS follows the Model-View-Controller (MVC) architecture using Ruby on Rails and PostgreSQL.
+
 ```mermaid
 flowchart TD
     U["Roommate / End User"]
@@ -98,17 +134,21 @@ flowchart TD
     H -.->|"Hosts Rails App"| C
     H -.->|"Database Add-on"| D
 ```
-Architecture Components:
-- Browser and frontend: Server-rendered ERB pages with CSS and Stimulus enhancements.
-- Routes and controllers: Handle HTTP requests and coordinate household workflows.
-- Authentication and authorization: Require login and enforce household-specific permissions.
-- Models and PostgreSQL: Persist household data with Active Record associations and validations.
-- Services: Provide shared logic such as calendar recurrence and expense balances.
-- Email: Application mailers and notification dispatching use a configured SMTP provider.
-- Hosting: Heroku runs the Rails application with Heroku Postgres in production.
-Database Relationship Diagram
-The application uses PostgreSQL with the following core
-database relationships on main. The unmerged ChoreCompletion model is intentionally excluded.
+
+### Architecture Components
+
+- **Browser and frontend:** Server-rendered ERB pages with CSS and Stimulus enhancements.
+- **Routes and controllers:** Handle HTTP requests and coordinate household workflows.
+- **Authentication and authorization:** Require login and enforce household-specific permissions.
+- **Models and PostgreSQL:** Persist household data with Active Record associations and validations.
+- **Services:** Provide shared logic such as calendar recurrence and expense balances.
+- **Email:** Application mailers and notification dispatching use a configured SMTP provider.
+- **Hosting:** Heroku runs the Rails application with Heroku Postgres in production.
+
+### Database Relationship Diagram
+
+The application uses PostgreSQL with the following core database relationships on main. The unmerged ChoreCompletion model is intentionally excluded.
+
 ```mermaid
 erDiagram
     USERS ||--o{ HOUSEHOLDS : creates
@@ -265,14 +305,15 @@ erDiagram
         timestamptz end_timestamp
     }
 ```
-Key Relationships:
+
+### Key Relationships
+
 - A user can create multiple households.
 - A user can belong to multiple households.
 - Each household can have multiple members.
 - A household can contain multiple expenses.
 - An expense can have multiple participants.
-- Each expense participant records an amount owed
-  and payment status.
+- Each expense participant records an amount owed and payment status.
 - A household can contain multiple house rules and agreements.
 - Household members can vote on proposed rules with a majority threshold.
 - Approved rules support amendments and maintain a complete revision history.
@@ -280,10 +321,12 @@ Key Relationships:
 - A household has a shared shopping list; each item records who added and bought it.
 - Buying a shopping item linked to an inventory item restocks that item.
 - A household has chores, each assigned to one or more members, with optional recurrence.
-- A household has calendar events with attendees; moved or cancelled occurrences of a
-  recurring event are stored as event exceptions.
-Class Diagram
+- A household has calendar events with attendees; moved or cancelled occurrences of a recurring event are stored as event exceptions.
+
+### Class Diagram
+
 The main models and services and how they relate:
+
 ```mermaid
 classDiagram
     User "1" --> "*" HouseholdMembership
@@ -307,40 +350,52 @@ classDiagram
     Household "1" --> "*" ChoreTemplate
     User "1" --> "0..1" NotificationPreference
 ```
+
 Architecture Decision Records are kept in [docs/adr](docs/adr/). The detailed module design is documented in [design.md](docs/design.md).
 
 ## Production Deployment
-Status: Deployed on Heroku
+
+**Status:** Deployed on Heroku
 
 Roommate OS is deployed as a cloud-hosted Ruby on Rails application using Heroku and PostgreSQL.
 
-Live Application: Roommate OS
-Accessing the Deployed Application
+**Live Application:** Roommate OS
+
+### Accessing the Deployed Application
+
 1. Open the live application using the link above.
 2. Select Sign Up to create an account with your name, email, and password, or log in with an existing account.
 3. Create a new household or join an existing household using an invitation code.
 4. Select your household to access its dashboard and available features, including chores, expenses, calendar, inventory, and household rules.
 5. Log out when finished.
-Deployment Configuration
+
+### Deployment Configuration
+
 The application uses:
+
 - Heroku for cloud hosting.
 - Heroku Postgres for persistent database storage.
 - GitHub integration for deploying application updates.
 - Environment variables (Heroku Config Vars) for production configuration.
+
 The following environment variables are used for application URLs and email delivery:
-- APP_URL — Public HTTPS URL of the deployed application.
-- SMTP_ADDRESS — SMTP server address.
-- SMTP_PORT — SMTP server port.
-- SMTP_DOMAIN — SMTP domain (optional; defaults to the application host).
-- SMTP_USERNAME — SMTP authentication username.
-- SMTP_PASSWORD — SMTP authentication password.
-- MAIL_FROM — Sender email address for application emails.
+
+- `APP_URL` — Public HTTPS URL of the deployed application.
+- `SMTP_ADDRESS` — SMTP server address.
+- `SMTP_PORT` — SMTP server port.
+- `SMTP_DOMAIN` — SMTP domain (optional; defaults to the application host).
+- `SMTP_USERNAME` — SMTP authentication username.
+- `SMTP_PASSWORD` — SMTP authentication password.
+- `MAIL_FROM` — Sender email address for application emails.
+
 For the complete fresh-clone-to-production workflow, including configuration, deployment verification, and troubleshooting, see [Technical Setup and Deployment Guide](docs/technical-setup.md).
 
 ## User Guide
+
 For step-by-step instructions covering account creation, household invitations, chores, the calendar, expenses, inventory, shopping lists, household rules, and notifications, see the [complete User Guide](docs/user-guide.md).
 
 ## Feature Integration Status
+
 The core household management, expenses, chores, calendar, inventory, shopping list, and household rules modules are integrated into `main`.
 
 Chore completion tracking, completion history, recurring chore handling, and completion-aware dashboard/calendar updates are implemented and tested in [PR #83](https://github.com/tamu-edu-students/team-water-final-project-Fall-2026-CSCE-606/pull/83).
@@ -350,61 +405,79 @@ These changes are awaiting merge and are not yet confirmed as deployed.
 After the feature is merged and deployed, the architectural diagrams and user-facing documentation should be updated to include the `ChoreCompletion` model and associated workflows.
 
 ## Current Implementation
-Roommate OS is a web-based application designed to help roommates
-manage their shared household responsibilities.
+
+Roommate OS is a web-based application designed to help roommates manage their shared household responsibilities.
 
 The application is implemented using Ruby on Rails and PostgreSQL.
-Implemented Features
-User Authentication
+
+### Implemented Features
+
+#### User Authentication
+
 - User registration with name, email, and password
 - Secure password hashing using bcrypt
 - User login and logout
 - Session-based authentication
 - Protected pages accessible only to authenticated users
-Household Management
+
+#### Household Management
+
 - Create a household with a custom name
 - Automatically add the creator as a household admin member
 - View households associated with the logged-in user
 - View household details and members
 - Restrict household access to authorized members
-Household Invitations
+
+#### Household Invitations
+
 - Generate a unique invitation code for each household
 - Allow existing members to share invitation codes
 - Join a household using a valid code
 - Prevent duplicate household memberships
 - Display appropriate errors for invalid invitation codes
-Chore Management
+
+#### Chore Management
+
 - Create household chores with optional due dates and descriptions
 - Assign each chore to one or multiple household members
 - Set chores to repeat daily, weekly, or monthly
 - Allow household admins and chore creators to edit or delete chores
 - Display due-dated chores in the calendar for their assigned members
 - Provide full-page household chores and chore-edit views
-Household Rules & Agreements
+
+#### Household Rules & Agreements
+
 - Propose new rules and agreements by any household member
 - Voting mechanism with majority threshold calculation
 - Automatic status transitions (proposed -> approved or rejected)
 - Prominent display of active approved house rules
 - Amendment process for approved agreements
 - Full version tracking and revision history log
-Inventory & Shopping List
+
+#### Inventory & Shopping List
+
 - Track household supplies in five rooms, starting from default items
 - Add, edit, delete, and quickly adjust item counts
 - Per-item low-stock thresholds with alerts on the dashboard
 - Shared shopping list with quantity, priority, and category
 - Low-stock items suggested for the shopping list
 - Bought items restock inventory and form the purchase history
-Household Roles and Permissions
+
+### Household Roles and Permissions
+
 Roommate OS supports two household roles: Admin and Member.
+
 - The user who creates a household is assigned the Admin role.
 - Users who join an existing household are assigned the Member role by default.
 - Household members can access their own household's features, subject to feature-specific permissions.
 - Admins can edit and delete chores created by any household member.
 - Regular members can edit and delete chores they created themselves.
 - All household members can create chores and assign them to household members.
+
 These role-based chore permissions are part of the calendar and chore management integration.
 
 ## Technology Stack
+
 - GitHub and GitHub Projects for source control and Scrum tracking
 - Heroku and Heroku Postgres for production hosting
 - Ruby 3.4.10
@@ -417,6 +490,7 @@ These role-based chore permissions are part of the calendar and chore management
 - SimpleCov for code coverage
 
 ## Current Development Status
+
 The main branch contains household authentication and invitations, role-based permissions, dashboards, expense splitting and payment tracking, recurring chore scheduling, calendars, inventory, shopping lists, rules, voting, and revision history.
 
 The household dashboard presents scoped summaries of members, scheduled chores, bills and balances, inventory alerts, and rule/voting activity. The separate feature/chore-completion branch adds completion records, recent-completion visibility, history, sorting, and calendar/dashboard filtering; those changes are not part of main or the deployed Heroku release.

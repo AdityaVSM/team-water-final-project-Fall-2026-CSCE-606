@@ -58,6 +58,7 @@
       </svg>
     <% end %>
     <%= link_to "My Households", root_path %>
+    <%= render "shared/notification_bell" %>
     <%= render "shared/theme_toggle" %>
     <% if current_user %>
       <button type="button" class="dashboard-avatar-btn" onclick="document.getElementById('avatar-picker-dialog').showModal()" title="Customize your avatar" aria-label="Customize profile avatar">

@@ -594,10 +594,10 @@ a.dashboard-brand {
 
 /* 2-COLUMN MAIN WORKSPACE GRID */
 .dashboard-grid { display: grid; grid-template-columns: 1.15fr 0.95fr; gap: 1.25rem; margin-bottom: 2rem; }
-.dashboard-household-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+.dashboard-household-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: stretch; }
 .dashboard-card-collection { display: contents; }
-.dashboard-card { padding: 1.5rem; background: #fff; border: 1px solid var(--dashboard-line); border-radius: 0.7rem; box-shadow: 0 1px 3px rgba(28, 51, 46, 0.04); }
-.dashboard-card-link, .dashboard-chore-card-link { display: block; color: inherit !important; text-decoration: none; transition: border-color 120ms ease, background 120ms ease; }
+.dashboard-card { display: flex; flex-direction: column; height: 100%; padding: 1.5rem; background: #fff; border: 1px solid var(--dashboard-line); border-radius: 0.7rem; box-shadow: 0 1px 3px rgba(28, 51, 46, 0.04); }
+.dashboard-card-link, .dashboard-chore-card-link { display: flex; flex-direction: column; height: 100%; color: inherit !important; text-decoration: none; transition: border-color 120ms ease, background 120ms ease; }
 .dashboard-card-link:hover, .dashboard-chore-card-link:hover { border-color: #245a47; background: #fbfdf9; }
 .dashboard-card-link:focus-visible, .dashboard-chore-card-link:focus-visible { outline: 3px solid #925716; outline-offset: 4px; }
 .dashboard-card-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem; margin-bottom: 1.25rem; }
@@ -606,13 +606,18 @@ a.dashboard-brand {
 .dashboard-card h2 { margin-bottom: 0.65rem; }
 .dashboard-card > p { color: var(--dashboard-muted); font-size: 0.93rem; }
 .dashboard-card-footnote { margin-top: 1.3rem !important; padding-top: 0.9rem; border-top: 1px solid #edf0e9; font-size: 0.8rem !important; }
+.dashboard-chores-card .dashboard-card-footnote,
+.dashboard-inventory-card .dashboard-card-footnote,
+.dashboard-rules-card .dashboard-card-footnote {
+  margin-top: auto !important;
+}
 
 /* Keep the chores summary compact in the four-card grid. */
-.dashboard-chores-card { padding: 1.25rem; }
+.dashboard-chores-card { padding: 1.25rem; display: flex; flex-direction: column; height: 100%; }
 .dashboard-chores-card .dashboard-card-top { margin-bottom: 0.8rem; }
 .dashboard-chores-card h2 { margin-bottom: 0.35rem; }
 .dashboard-chores-card > p { margin-bottom: 0.25rem; }
-.dashboard-chores-card .dashboard-card-footnote { margin-top: 0.85rem !important; padding-top: 0.7rem; }
+.dashboard-chores-card .dashboard-card-footnote { margin-top: auto !important; padding-top: 0.7rem; }
 
 /* Bills card: whole card clickable, while inner links and buttons keep working */
 .dashboard-card-clickable { position: relative; transition: border-color 120ms ease, background 120ms ease; }

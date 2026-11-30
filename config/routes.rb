@@ -1,4 +1,5 @@
 Rails.application.routes.draw do
+  resources :notifications, only: %i[update]
   # Define your application routes per the DSL in https://guides.rubyonrails.org/routing.html
 
   # Reveal health status on /up that returns 200 if the app boots with no exceptions, otherwise 500.
@@ -55,6 +56,7 @@ Rails.application.routes.draw do
        patch :adjust
      end
     end
+    resources :inventory_activities, path: "inventory/history", only: :index
     resources :shopping_items, path: "shopping", only: %i[create destroy] do
       member do
         patch :purchase
