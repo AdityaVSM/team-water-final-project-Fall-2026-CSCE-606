@@ -174,6 +174,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_29_171118) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.integer "low_stock_threshold", default: 0, null: false
+    t.string "owner", limit: 50
     t.index "household_id, room, lower((name)::text)", name: "index_inventory_items_on_household_room_and_name", unique: true
     t.index ["household_id"], name: "index_inventory_items_on_household_id"
     t.check_constraint "low_stock_threshold >= 0 AND low_stock_threshold <= 9999", name: "inventory_items_valid_low_stock_threshold"
