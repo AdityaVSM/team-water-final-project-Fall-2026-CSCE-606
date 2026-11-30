@@ -58,3 +58,16 @@ Feature: Household chores and expenses on one dashboard
     And I open the dashboard for "Expense House"
     Then the chore dashboard should have no scheduled dates
     And the chore dashboard should show "0 chores for this household"
+
+  Scenario: Weekly and monthly recurring chores appear in upcoming dashboard schedule
+    Given a weekly chore called "Water plants" began 14 days ago
+    And a monthly chore called "Deep clean fridge" began 25 days ago
+    When I open the dashboard for "Expense House"
+    Then the chore dashboard should list "Water plants"
+    And the chore dashboard should list "Deep clean fridge"
+
+  Scenario: Undated and future chores track completion and due status
+    Given undated recurring chores exist
+    When I open the dashboard for "Expense House"
+    Then the chore dashboard should show "chores for this household"
+

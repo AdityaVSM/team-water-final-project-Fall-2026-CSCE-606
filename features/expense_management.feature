@@ -61,3 +61,25 @@ Feature: Expense Management
     When I create an expense "Pizza" for $33.33
     Then the expense should be split correctly
     And the owed amounts should be $16.67 and $16.66
+
+  Scenario: Open expense form from calendar date
+    Given I am logged in as "bob@example.com"
+    And I am a member of "Apartment 101"
+    When I open the new expense form with calendar date "2026-11-20"
+    Then the expense date should default to "2026-11-20"
+    When I try to open the new expense form with invalid calendar date "bad-date"
+    Then the request should be rejected as bad request
+
+  Scenario: Prevent non-members and non-creators from altering expenses
+    Given I am logged in as "outsider@example.com"
+    When I try to access the new expense form for "Apartment 101"
+    Then I should be redirected to the root path with non-member alert
+    When I am logged in as "bob@example.com"
+    And I am a member of "Apartment 101"
+    And I submit an expense "Snacks" for $20.00 via form
+    And I am logged in as "alice@example.com"
+    And I try to update "Snacks" created by another user
+    Then I should be redirected with non-creator alert
+    When I am logged in as "bob@example.com"
+    And I update "Snacks" with custom split percentages
+    Then the expense "Snacks" was updated successfully

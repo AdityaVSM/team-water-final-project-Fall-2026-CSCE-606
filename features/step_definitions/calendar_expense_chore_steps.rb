@@ -89,3 +89,41 @@ end
 Then("the calendar should not include the Clean kitchen chore") do
   expect(calendar_item("chore", "Clean kitchen")).to be_nil
 end
+
+Given("I have a weekly recurring chore {string} due tomorrow") do |title|
+  user = dashboard_expense_user("Alice")
+  @expense_dashboard_household.chores.create!(
+    title: title,
+    frequency: "WEEKLY",
+    due_at: 1.day.from_now.beginning_of_hour,
+    creator: user,
+    assignees: [user]
+  )
+end
+
+Given("I have a monthly recurring chore {string} due tomorrow") do |title|
+  user = dashboard_expense_user("Alice")
+  @expense_dashboard_household.chores.create!(
+    title: title,
+    frequency: "MONTHLY",
+    due_at: 1.day.from_now.beginning_of_hour,
+    creator: user,
+    assignees: [user]
+  )
+end
+
+When("I request the household calendar for the next {int} days") do |days|
+  from = Time.zone.today.beginning_of_day.iso8601
+  to = (Time.zone.today + days.days).end_of_day.iso8601
+
+  get "/households/#{@expense_dashboard_household.id}/calendar",
+      from: from,
+      to: to
+
+  expect(last_response.status).to eq(200)
+end
+
+Then("the calendar should include multiple occurrences of {string}") do |title|
+  items = household_calendar_items.select { |item| item["type"] == "chore" && item["name"] == title }
+  expect(items.size).to be >= 2
+end

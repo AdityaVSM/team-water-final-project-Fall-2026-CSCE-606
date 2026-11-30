@@ -69,6 +69,17 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_29_171118) do
     t.check_constraint "frequency::text = ANY (ARRAY['NONE'::character varying, 'DAILY'::character varying, 'WEEKLY'::character varying, 'MONTHLY'::character varying]::text[])", name: "chores_valid_frequency"
   end
 
+  create_table "class_schedules", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.datetime "start_time", null: false
+    t.datetime "end_time", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["start_time", "end_time"], name: "index_class_schedules_on_times"
+    t.index ["user_id", "start_time", "end_time"], name: "index_class_schedules_on_user_and_times"
+    t.index ["user_id"], name: "index_class_schedules_on_user_id"
+  end
+
   create_table "event_attendees", id: false, force: :cascade do |t|
     t.bigint "event_id", null: false
     t.bigint "user_id", null: false
@@ -332,6 +343,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_29_171118) do
   add_foreign_key "chore_templates", "users", column: "created_by_id"
   add_foreign_key "chores", "households", on_delete: :cascade
   add_foreign_key "chores", "users", column: "created_by_id"
+  add_foreign_key "class_schedules", "users", on_delete: :cascade
   add_foreign_key "event_attendees", "events", primary_key: "event_id", on_delete: :cascade
   add_foreign_key "event_attendees", "users", on_delete: :cascade
   add_foreign_key "event_exceptions", "events", primary_key: "event_id", on_delete: :cascade

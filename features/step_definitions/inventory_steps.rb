@@ -90,3 +90,25 @@ Then("the history should list {string}") do |row|
   end
   expect(rows).to include(row)
 end
+
+When("I try to add an item without selecting a room") do
+  post "/households/#{@household.id}/inventory", inventory_item: { name: "No room item", quantity: 1 }
+  follow_redirect! if last_response.redirect?
+end
+
+When("I try to adjust an item with invalid delta") do
+  item = @household.inventory_items.first
+  patch "/households/#{@household.id}/inventory/#{item.id}/adjust", delta: "invalid"
+  follow_redirect! if last_response.redirect?
+end
+
+When("I edit {string} to have an empty name") do |name|
+  get "/households/#{@household.id}/inventory", room: "kitchen"
+  patch "/households/#{@household.id}/inventory/#{inventory_item(name).id}",
+        inventory_item: { name: "", quantity: 5 }
+end
+
+Then("I should see an unprocessable response") do
+  expect(last_response.status).to eq(422)
+end
+
