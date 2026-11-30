@@ -467,6 +467,7 @@ html[data-theme="dark"] .dashboard-sidebar-backdrop {
 html[data-theme="dark"] .dashboard-header {
   background: #221F2B !important;
   border-color: #353043 !important;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45) !important;
 }
 
 html[data-theme="dark"] .dashboard-brand {
@@ -962,6 +963,135 @@ html[data-theme="dark"] .vault-map-btn:hover {
   background: #353043 !important;
   border-color: #A78BFA !important;
   color: #F8F7FC !important;
+}
+
+/* --------------------------------------------------------------------------
+   House Hub: Members & Access Management Cards
+   -------------------------------------------------------------------------- */
+html[data-theme="dark"] .hub-management-card {
+  background: #221F2B !important;
+  border: 1px solid #353043 !important;
+  color: #F8F7FC !important;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25) !important;
+}
+
+html[data-theme="dark"] .hub-management-card-header h3 {
+  color: #F8F7FC !important;
+}
+
+html[data-theme="dark"] .hub-member-count,
+html[data-theme="dark"] .hub-admin-label {
+  background: rgba(167, 139, 250, 0.16) !important;
+  color: #c4b5fd !important;
+}
+
+html[data-theme="dark"] .hub-member {
+  border-bottom: 1px solid #353043 !important;
+}
+
+html[data-theme="dark"] .hub-member-info strong,
+html[data-theme="dark"] .hub-member-name strong {
+  color: #F8F7FC !important;
+}
+
+html[data-theme="dark"] .hub-you-badge {
+  background: rgba(134, 239, 172, 0.14) !important;
+  color: #86efac !important;
+  border: 1px solid rgba(134, 239, 172, 0.25) !important;
+}
+
+html[data-theme="dark"] .hub-member-role,
+html[data-theme="dark"] .hub-muted {
+  color: #A29DB1 !important;
+}
+
+html[data-theme="dark"] .hub-invite-link {
+  background: #1C1A24 !important;
+  border: 1px solid #353043 !important;
+  color: #F8F7FC !important;
+}
+
+html[data-theme="dark"] .hub-button {
+  background: #2C2838 !important;
+  border: 1px solid #353043 !important;
+  color: #F8F7FC !important;
+}
+
+html[data-theme="dark"] .hub-button:hover {
+  background: #353043 !important;
+  border-color: #A78BFA !important;
+}
+
+html[data-theme="dark"] .hub-button-primary {
+  background: #A78BFA !important;
+  color: #17151D !important;
+  border-color: #A78BFA !important;
+}
+
+html[data-theme="dark"] .hub-button-primary:hover {
+  background: #9065f8 !important;
+  border-color: #9065f8 !important;
+}
+
+html[data-theme="dark"] .hub-button-secondary {
+  background: #2C2838 !important;
+  border: 1px solid #353043 !important;
+  color: #F8F7FC !important;
+}
+
+html[data-theme="dark"] .hub-button-secondary:hover {
+  background: #353043 !important;
+  color: #F8F7FC !important;
+}
+
+html[data-theme="dark"] .hub-button-danger {
+  background: rgba(239, 182, 204, 0.12) !important;
+  border: 1px solid rgba(239, 182, 204, 0.35) !important;
+  color: #EFB6CC !important;
+}
+
+html[data-theme="dark"] .hub-button-danger:hover {
+  background: rgba(239, 182, 204, 0.22) !important;
+  border-color: #EFB6CC !important;
+  color: #fce7f3 !important;
+}
+
+html[data-theme="dark"] .hub-management-divider {
+  border-top: 1px solid #353043 !important;
+}
+
+html[data-theme="dark"] .hub-form-field label {
+  color: #F8F7FC !important;
+}
+
+html[data-theme="dark"] .hub-form-field input,
+html[data-theme="dark"] .hub-form-field select {
+  background: #1C1A24 !important;
+  border: 1px solid #353043 !important;
+  color: #F8F7FC !important;
+}
+
+html[data-theme="dark"] .hub-form-field input::placeholder {
+  color: #6c667c !important;
+}
+
+html[data-theme="dark"] .hub-advanced {
+  border-top: 1px solid #353043 !important;
+}
+
+html[data-theme="dark"] .hub-advanced summary {
+  color: #A78BFA !important;
+}
+
+html[data-theme="dark"] .hub-leave-panel {
+  background: #221F2B !important;
+  border: 1px solid #353043 !important;
+  color: #F8F7FC !important;
+  border-radius: 12px !important;
+}
+
+html[data-theme="dark"] .hub-leave-panel summary {
+  color: #EFB6CC !important;
 }
 
 html[data-theme="dark"] .rules-category-tag {
