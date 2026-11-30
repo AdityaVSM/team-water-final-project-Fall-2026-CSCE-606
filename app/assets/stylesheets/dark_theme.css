@@ -2018,6 +2018,12 @@ html[data-theme="dark"] .dashboard-calendar-events li {
   color: #F8F7FC !important;
 }
 
+html[data-theme="dark"] .dashboard-calendar-events li:hover,
+html[data-theme="dark"] .dashboard-calendar-events li:focus-within {
+  background: #353043 !important;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.5) !important;
+}
+
 html[data-theme="dark"] .dashboard-calendar-item--chore {
   background: rgba(239, 182, 204, 0.16) !important;
   border-left-color: #EFB6CC !important;

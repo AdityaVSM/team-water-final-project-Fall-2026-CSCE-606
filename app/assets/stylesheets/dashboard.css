@@ -1018,10 +1018,10 @@ a.dashboard-brand {
   z-index: 100 !important;
   width: max-content !important;
   min-width: 100% !important;
-  max-width: min(280px, calc(100vw - 3rem)) !important;
+  max-width: min(320px, calc(100vw - 3rem)) !important;
   height: auto !important;
   min-height: fit-content !important;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2), 0 2px 6px rgba(0, 0, 0, 0.12) !important;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22), 0 2px 6px rgba(0, 0, 0, 0.12) !important;
   overflow: visible !important;
   transform: translateY(-1px);
 }
@@ -1033,20 +1033,38 @@ a.dashboard-brand {
   right: 2px !important;
 }
 
-.dashboard-time-event-card:hover .dashboard-time-event-title,
-.dashboard-time-event-card:focus-visible .dashboard-time-event-title,
-.dashboard-time-event-card.is-expanded .dashboard-time-event-title {
-  white-space: normal !important;
-  word-break: break-word !important;
-  text-overflow: unset !important;
-}
 .dashboard-time-event-card:hover .dashboard-time-event-title-row,
 .dashboard-time-event-card:focus-visible .dashboard-time-event-title-row,
 .dashboard-time-event-card.is-expanded .dashboard-time-event-title-row {
+  display: block !important;
+  white-space: normal !important;
+  text-overflow: unset !important;
+  overflow: visible !important;
+  max-width: none !important;
+}
+
+.dashboard-time-event-card:hover .dashboard-time-event-title,
+.dashboard-time-event-card:hover .dashboard-calendar-event-name,
+.dashboard-time-event-card:focus-visible .dashboard-time-event-title,
+.dashboard-time-event-card:focus-visible .dashboard-calendar-event-name,
+.dashboard-time-event-card.is-expanded .dashboard-time-event-title,
+.dashboard-time-event-card.is-expanded .dashboard-calendar-event-name {
+  display: block !important;
+  white-space: normal !important;
+  word-break: break-word !important;
+  text-overflow: unset !important;
+  overflow: visible !important;
+  max-width: none !important;
+}
+
+.dashboard-time-event-card:hover .dashboard-time-event-time,
+.dashboard-time-event-card:focus-visible .dashboard-time-event-time,
+.dashboard-time-event-card.is-expanded .dashboard-time-event-time {
   white-space: normal !important;
   text-overflow: unset !important;
   overflow: visible !important;
 }
+
 .dashboard-time-event-card:hover .dashboard-time-event-household,
 .dashboard-time-event-card:focus-visible .dashboard-time-event-household,
 .dashboard-time-event-card.is-expanded .dashboard-time-event-household {
@@ -1054,6 +1072,7 @@ a.dashboard-brand {
   white-space: normal !important;
   text-overflow: unset !important;
   overflow: visible !important;
+  max-width: none !important;
 }
 .dashboard-time-event-household.is-compact {
   display: none;
@@ -1166,7 +1185,34 @@ a.dashboard-brand {
 .dashboard-calendar-date { display: grid; place-items: center; width: 1.8rem; height: 1.8rem; margin-left: auto; border-radius: 50%; font-size: 0.83rem; font-weight: 650; }
 .dashboard-calendar-day.is-today .dashboard-calendar-date { background: #245a47; color: #fff; }
 .dashboard-calendar-events { display: grid; gap: 0.3rem; list-style: none; margin: 0.3rem 0 0; padding: 0; }
-.dashboard-calendar-events li { min-width: 0; padding: 0.3rem 0.4rem; border-left: 3px solid #4f8466; border-radius: 0.2rem; background: #eaf1e7; color: #233f32; font-size: 0.72rem; line-height: 1.35; }
+.dashboard-calendar-events li {
+  min-width: 0;
+  padding: 0.3rem 0.4rem;
+  border-left: 3px solid #4f8466;
+  border-radius: 0.2rem;
+  background: #eaf1e7;
+  color: #233f32;
+  font-size: 0.72rem;
+  line-height: 1.35;
+  position: relative;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+  cursor: pointer;
+}
+.dashboard-calendar-events li:hover,
+.dashboard-calendar-events li:focus-within {
+  z-index: 50 !important;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18), 0 1px 3px rgba(0, 0, 0, 0.1);
+  transform: translateY(-1px);
+}
+.dashboard-calendar-events li:hover .dashboard-calendar-event-name,
+.dashboard-calendar-events li:hover .dashboard-calendar-event-household,
+.dashboard-calendar-events li:focus-within .dashboard-calendar-event-name,
+.dashboard-calendar-events li:focus-within .dashboard-calendar-event-household {
+  white-space: normal !important;
+  overflow: visible !important;
+  text-overflow: unset !important;
+  word-break: break-word !important;
+}
 .dashboard-calendar-item--chore { border-left-color: #9a6b27 !important; background: #f7f0df !important; }
 .dashboard-calendar-item--expense { border-left-color: #a64b45 !important; background: #f9ecea !important; }
 .dashboard-calendar-item--personal_event { border-left-color: #596da5 !important; background: #edf0f8 !important; }
