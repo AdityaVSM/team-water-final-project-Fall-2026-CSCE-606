@@ -177,7 +177,7 @@ class Expense < ApplicationRecord
 
   def step_months(date, months)
     target = date >> months
-    day = [due_date.day, Time.days_in_month(target.month, target.year)].min
+    day = [ due_date.day, Time.days_in_month(target.month, target.year) ].min
     Date.new(target.year, target.month, day)
   end
 

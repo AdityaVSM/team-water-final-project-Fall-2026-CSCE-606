@@ -2,6 +2,9 @@
 <% content_for :title, "Log In | Roommate OS" %>
 
 <main class="auth-page">
+  <div class="auth-theme-toggle">
+    <%= render "shared/theme_toggle" %>
+  </div>
   <section class="auth-card" aria-labelledby="login-heading">
 
     <div class="auth-brand">
@@ -37,6 +40,10 @@
               autocomplete: "current-password",
               required: true %>
       </div>
+
+      <p class="auth-forgot-link">
+        <%= link_to "Forgot Password?", new_password_reset_path %>
+      </p>
 
       <%= form.submit "Log In", class: "auth-submit" %>
 

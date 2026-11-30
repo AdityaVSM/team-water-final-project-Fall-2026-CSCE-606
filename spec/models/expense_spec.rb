@@ -311,7 +311,7 @@ RSpec.describe Expense, type: :model do
       travel_to(Date.new(2026, 3, 25)) { expense.generate_due_occurrences! }
 
       expect(expense.occurrences.order(:due_date).pluck(:due_date))
-        .to eq([Date.new(2026, 2, 28), Date.new(2026, 3, 31)])
+        .to eq([ Date.new(2026, 2, 28), Date.new(2026, 3, 31) ])
     end
 
     it 'stops creating bills when repeating is turned off' do
