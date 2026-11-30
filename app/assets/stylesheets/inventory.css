@@ -110,3 +110,12 @@
   .shopping-item { flex-direction: column; align-items: stretch; }
   .shopping-overlay { padding-top: 1rem; }
 }
+
+html[data-theme="dark"] .inventory-item-owner,
+html[data-theme="dark"] .inventory-history-action { background: #2C2838; color: #A29DB1; }
+html[data-theme="dark"] .inventory-history-filters a { background: #1C1A24; color: #F8F7FC; }
+html[data-theme="dark"] .inventory-history-filters a:hover,
+html[data-theme="dark"] .inventory-history-filters a[aria-current] { border-color: #A78BFA; background: #2C2838; }
+html[data-theme="dark"] .inventory-history-added,
+html[data-theme="dark"] .inventory-history-restocked { background: rgba(110, 231, 183, 0.15); color: #6EE7B7; }
+html[data-theme="dark"] .inventory-history-removed { background: rgba(248, 113, 113, 0.15); color: #FCA5A5; }
