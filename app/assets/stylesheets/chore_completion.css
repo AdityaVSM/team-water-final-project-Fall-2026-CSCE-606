@@ -1,0 +1,169 @@
+.chore-card-action-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 150px;
+  flex: 0 0 150px;
+  margin-left: auto;
+}
+
+.chore-complete-form {
+  width: 100%;
+  margin: 0;
+}
+
+.chore-complete-button {
+  display: block;
+  width: 100%;
+  min-height: 38px;
+  padding: 9px 12px;
+  border: none;
+  border-radius: 9px;
+  background: #387a4a;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.chore-complete-button:hover {
+  background: #286138;
+}
+
+.chore-complete-button:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+
+.chore-card-action-stack .chore-card-actions {
+  display: flex;
+  gap: 8px;
+  width: 100%;
+  justify-content: stretch;
+}
+
+.chore-card-action-stack .chore-card-actions > * {
+  flex: 1;
+  min-width: 0;
+}
+
+.chore-card-action-stack .chore-action {
+  width: 100%;
+  box-sizing: border-box;
+  text-align: center;
+}
+
+.chore-completion-status {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 38px;
+  box-sizing: border-box;
+  padding: 8px 10px;
+  border-radius: 9px;
+  background: rgba(56, 122, 74, 0.12);
+  color: #387a4a;
+  font-size: 12px;
+  font-weight: 600;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 420px) {
+  .chore-card-action-stack {
+    width: 100%;
+    flex-basis: 100%;
+    margin-left: 0;
+  }
+}
+
+/* Active and completed chore views */
+.chore-history-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 16px 0;
+}
+
+.chore-history-tab {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 9px 15px;
+  border: 1px solid #cbd9ce;
+  border-radius: 10px;
+  color: inherit;
+  background: transparent;
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.chore-history-tab:hover {
+  background: rgba(56, 122, 74, 0.08);
+}
+
+.chore-history-tab.is-active {
+  background: #387a4a;
+  color: #fff;
+  border-color: #387a4a;
+}
+
+.chore-history-tab:focus-visible {
+  outline: 2px solid #387a4a;
+  outline-offset: 3px;
+}
+
+/* Completed chore history */
+.chore-completion-history {
+  display: grid;
+  gap: 12px;
+  margin: 16px 0;
+  padding: 0;
+  list-style: none;
+}
+
+.chore-history-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px;
+  border: 1px solid #cbd9ce;
+  border-radius: 12px;
+  background: rgba(56, 122, 74, 0.06);
+}
+
+.chore-history-item strong {
+  color: #387a4a;
+  font-size: 14px;
+}
+
+.chore-history-item p {
+  margin: 6px 0;
+  font-size: 13px;
+}
+
+.chore-history-item small,
+.chore-history-item time {
+  font-size: 12px;
+  opacity: 0.75;
+}
+
+.chore-history-item time {
+  text-align: right;
+  flex-shrink: 0;
+}
+
+@media (max-width: 480px) {
+  .chore-history-item {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .chore-history-item time {
+    text-align: left;
+  }
+}
