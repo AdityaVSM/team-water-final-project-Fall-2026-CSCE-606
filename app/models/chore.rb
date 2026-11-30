@@ -41,6 +41,7 @@ class Chore < ApplicationRecord
 
   belongs_to :household
   belongs_to :creator, class_name: "User", foreign_key: :created_by_id
+  has_many :chore_completions, dependent: :destroy
   has_many :chore_assignments, dependent: :delete_all
   has_many :assignees, through: :chore_assignments, source: :user
 
@@ -80,6 +81,33 @@ class Chore < ApplicationRecord
     return :soon if upcoming <= now + 7.days
 
     :later
+  end
+
+  # The occurrence currently being tracked for completion.
+  # Undated chores are treated as one-off chores.
+  def completion_occurrence_on(now = Time.current)
+    return due_at.to_date if frequency == "NONE" && due_at.present?
+    if due_at.blank?
+      date = now.to_date
+
+      return case frequency
+             when "DAILY" then date
+             when "WEEKLY" then date.beginning_of_week(:monday)
+             when "MONTHLY" then date.beginning_of_month
+             else Date.new(1970, 1, 1)
+             end
+    end
+
+    next_due_at(now).to_date
+  end
+
+  def completion_for_current_occurrence(now = Time.current)
+    chore_completions.includes(:completed_by)
+                     .find_by(occurrence_on: completion_occurrence_on(now))
+  end
+
+  def completed_for_current_occurrence?(now = Time.current)
+    chore_completions.exists?(occurrence_on: completion_occurrence_on(now))
   end
 
   private

@@ -36,7 +36,7 @@ RSpec.describe "Dashboard chore schedule", type: :request do
 
     expect(schedule.css("strong").map(&:text)).to eq([ "Earlier today", "Day seven" ])
     expect(schedule.text).to include("Roommate")
-    expect(response.body).to include("Scheduled dates only; completion status is not tracked yet.")
+    expect(response.body).to include("Completed occurrences are excluded. View chore history on the Chores page.")
   end
 
   it "uses the shared calendar recurrence for chores that began before this week" do
