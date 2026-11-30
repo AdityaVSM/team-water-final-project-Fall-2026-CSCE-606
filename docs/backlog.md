@@ -6,18 +6,28 @@ reducing confusion, forgotten responsibilities, and conflicts between roommates.
 Items are listed in priority order. Detailed story sections follow.
 
 | Priority | Item | Owner | Status |
-| --- | --- | --- | --- |
-| 1 | US01 Household creation and invitations | Aditi Chidambara | Done |
-| 2 | US02 Shared expense management | Wyatt Soper | Done |
-| 3 | US04 Chores and shared calendar (#11, #25, #40) | Aditya VSM | Partly done: completion (#25) and expense due dates (#40) pending |
-| 4 | US06 Shared shopping list and supply tracking (#14, #45, #13) | Purna Vasanth Repalle | Done |
-| 5 | US09 Household rules and agreements (#18, #42, #43) | Dheeraj Sai Madhalam | Done |
-| 6 | US08 Household dashboard (#7, #17, #44) | Bhaumik Patel | In progress: voting card and open-chore summaries pending |
-| 7 | Production deployment (#24) | Team | Not started |
-| 8 | Bill tracking and payment management (#15, #16) | Unassigned | Not started |
-| 9 | In-app notifications and email reminders (#19, #20) | Unassigned | Not started |
-| 10 | Expense analytics (#21) | Unassigned | Not started |
-| 11 | Activity audit logs (#22) | Unassigned | Not started |
+|---|---|---|---|
+| 1 | US01 Household creation and invitations | Aditi Chidambara | Implemented; additional invitation security and membership management added |
+| 2 | US02 Shared expense management | Wyatt Soper | Implemented |
+| 3 | US04 Chores and shared calendar (#11, #25, #40) | Aditya VSM / Team | Core functionality merged; chore completion and additional calendar testing in PR #83, awaiting merge |
+| 4 | US06 Shared shopping list and supply tracking (#14, #45, #13) | Purna Vasanth Repalle | Implemented |
+| 5 | US09 Household rules and agreements (#18, #42, #43) | Dheeraj Sai Madhalam | Implemented |
+| 6 | US08 Household dashboard (#7, #17, #44) | Bhaumik Patel | Core dashboard merged; final integrations require verification |
+| 7 | Production deployment (#24) | Team | Deployed to Heroku; final production verification pending |
+| 8 | Bill tracking and payment management (#15, #16) | Team | Core expense payment tracking implemented; remaining scope to be verified |
+| 9 | In-app notifications and email reminders (#19, #20) | Aditi Chidambara | Partial implementation; final scope and integration to be verified |
+| 10 | Expense analytics (#21) | Wyatt Soper | Final implementation status to be confirmed |
+| 11 | Activity audit logs (#22) | Team | Final implementation status to be confirmed |
+
+### Production Deployment Status
+
+Roommate OS has been deployed to Heroku.
+
+**Application URL:** https://roommate-os-f05137c13f1c.herokuapp.com/
+
+Deployment configuration and environment setup are documented in [Technical Setup and Deployment Guide](technical-setup.md).
+
+Final production verification is still required after integrating the remaining pull requests. This includes checking authentication, household management, chores, expenses, inventory, calendar functionality, and household rules on the deployed application.
 
 ### US01 — Household Creation & Invitations
 
@@ -26,7 +36,7 @@ Items are listed in priority order. Detailed story sections follow.
 #### Completed Functionality
 - User registration, login, and logout
 - Household creation with automatic membership
-- Equal permissions for all household members
+- Household roles with administrator-specific membership management permissions and household-scoped access controls
 - Unique invitation code generation
 - Joining households using invitation codes
 - Duplicate membership prevention
@@ -48,7 +58,6 @@ RSpec model and request tests also pass.
 
 
 #### Future Improvements
-- Invitation code regeneration
 - Rate limiting invitation code submissions
 - Invitation expiration, if required
 - Further accessibility and security testing

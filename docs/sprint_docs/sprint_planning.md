@@ -106,7 +106,7 @@ Deliver a deployed, stable MVP of all six features at a public URL, with seeded 
 - Apply admin and member permissions consistently across modules
 - Run the full test suite and a fresh-database migration check on the combined branch
 - Seed a demo household, create test accounts, and write the study task script and feedback form
-  
+
 ---
 
 ## Sprint 4: Refinement from the user study (Weeks 7-8)
