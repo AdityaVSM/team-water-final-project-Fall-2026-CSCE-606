@@ -2,6 +2,7 @@
 <% summary = analytics.summary %>
 <% repaid  = analytics.reimbursements %>
 <% signed  = ->(amount) { (amount.positive? ? "+" : "") + number_to_currency(amount) } %>
+<% net_class = ->(amount) { amount.positive? ? "dashboard-net--positive" : (amount.negative? ? "dashboard-net--negative" : "") } %>
 <% donut_path = "M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" %>
 
 <section class="dashboard-panel" aria-labelledby="analytics-heading" style="margin-bottom: 1.25rem;">
@@ -124,7 +125,7 @@
                     <td><%= row[:user].name %></td>
                     <td class="is-numeric"><%= number_to_currency(row[:owed_to_me]) %></td>
                     <td class="is-numeric"><%= number_to_currency(row[:i_owe]) %></td>
-                    <td class="is-numeric <%= row[:net].positive? ? 'dashboard-net--positive' : 'dashboard-net--negative' %>">
+                    <td class="is-numeric <%= net_class.call(row[:net]) %>">
                       <%= signed.call(row[:net]) %>
                     </td>
                   </tr>
@@ -160,7 +161,7 @@
                     <span class="dashboard-hbar" aria-hidden="true"><span style="width: <%= row[:pct] %>%"></span></span>
                   </td>
                   <td class="is-numeric"><%= number_to_currency(row[:share]) %></td>
-                  <td class="is-numeric <%= row[:net].positive? ? 'dashboard-net--positive' : (row[:net].negative? ? 'dashboard-net--negative' : '') %>">
+                  <td class="is-numeric <%= net_class.call(row[:net]) %>">
                     <%= signed.call(row[:net]) %>
                   </td>
                 </tr>

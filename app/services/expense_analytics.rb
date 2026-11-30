@@ -89,7 +89,7 @@ class ExpenseAnalytics
   end
 
   def recurring
-    @recurring ||= @household.expenses.where.not(recurrence: nil).order(:title).map do |expense|
+    @recurring ||= @household.expenses.where(recurrence: MONTHLY_FACTOR.keys).order(:title).map do |expense|
       { expense: expense, per_month: (expense.amount * MONTHLY_FACTOR.fetch(expense.recurrence)).round(2) }
     end
   end
