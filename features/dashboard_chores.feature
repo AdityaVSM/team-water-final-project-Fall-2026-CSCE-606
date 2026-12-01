@@ -8,9 +8,9 @@ Feature: Household chores and expenses on one dashboard
 
   Scenario: Chores and bills appear together with working navigation
     When my roommate adds an Internet expense for 60 dollars through the app
-    And I add "Clean kitchen" due in 1 days through the chores page
+    And I add "Clean garage" due in 1 days through the chores page
     And I open the dashboard for "Expense House"
-    Then the chore dashboard should list "Clean kitchen"
+    Then the chore dashboard should list "Clean garage"
     And the expense dashboard should show "You owe: $30.00"
     And I can open chores and the calendar from the dashboard
 
@@ -31,11 +31,11 @@ Feature: Household chores and expenses on one dashboard
     Then the chore dashboard should show 5 scheduled dates out of 8
 
   Scenario: Editing and deleting a chore refreshes the dashboard
-    When I add "Clean kitchen" due in 1 days through the chores page
-    And I move "Clean kitchen" outside the dashboard date range
+    When I add "Clean garage" due in 1 days through the chores page
+    And I move "Clean garage" outside the dashboard date range
     And I open the dashboard for "Expense House"
     Then the chore dashboard should have no scheduled dates
-    When I delete "Clean kitchen" through the chores page
+    When I delete "Clean garage" through the chores page
     And I open the dashboard for "Expense House"
     Then the chore dashboard should show "0 chores for this household"
 

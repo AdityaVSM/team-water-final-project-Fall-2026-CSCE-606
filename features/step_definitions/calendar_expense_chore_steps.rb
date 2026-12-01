@@ -64,17 +64,17 @@ Then("the calendar should not include the Internet expense") do
   expect(calendar_item("expense", "Internet")).to be_nil
 end
 
-Then("the calendar should include the Clean kitchen chore") do
-  expect(calendar_item("chore", "Clean kitchen")).not_to be_nil
+Then("the calendar should include the Clean garage chore") do
+  expect(calendar_item("chore", "Clean garage")).not_to be_nil
 end
 
 Given("I have added an assigned chore due tomorrow") do
-  step 'I add "Clean kitchen" due in 1 days through the chores page'
+  step 'I add "Clean garage" due in 1 days through the chores page'
 end
 
 When("I complete the calendar chore") do
   chore = @expense_dashboard_household.chores.find_by!(
-    title: "Clean kitchen"
+    title: "Clean garage"
   )
 
   patch complete_household_chore_path(
@@ -86,8 +86,8 @@ When("I complete the calendar chore") do
   expect(chore.chore_completions.count).to eq(1)
 end
 
-Then("the calendar should not include the Clean kitchen chore") do
-  expect(calendar_item("chore", "Clean kitchen")).to be_nil
+Then("the calendar should not include the Clean garage chore") do
+  expect(calendar_item("chore", "Clean garage")).to be_nil
 end
 
 Given("I have a weekly recurring chore {string} due tomorrow") do |title|
