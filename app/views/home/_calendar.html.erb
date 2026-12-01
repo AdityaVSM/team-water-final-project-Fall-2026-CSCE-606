@@ -1,4 +1,4 @@
-<section class="dashboard-calendar" aria-labelledby="calendar-heading">
+<section class="dashboard-calendar" aria-labelledby="calendar-heading" data-controller="calendar-scroll">
   <div class="dashboard-calendar-heading">
     <div>
       <p class="dashboard-eyebrow">Your schedule</p>
@@ -30,6 +30,7 @@
         <% end %>
         <% @calendar_days.each do |day| %>
           <div class="dashboard-calendar-day<%= " is-outside-month" unless day[:date].month == @calendar_month.month %><%= " is-today" if day[:date] == Date.current %>"
+               data-date="<%= day[:date].iso8601 %>"
                role="gridcell" aria-label="<%= day[:date].strftime("%A, %B %-d, %Y") %>">
             <div class="dashboard-calendar-day-heading">
               <span class="dashboard-calendar-date"><%= day[:date].day %></span>
@@ -40,7 +41,7 @@
                     <% if event.type == :class_schedule && !@show_classes %>hidden aria-hidden="true"<% end %>
                     title="<%= "#{event.name} — #{household_name}" %>">
                   <% if event.type != :event %>
-                    <span class="dashboard-calendar-item-type"><%= event.type.to_s.humanize %></span>
+                    <span class="dashboard-calendar-item-type"><%= event.type == :class_schedule ? "Imported schedule" : event.type.to_s.humanize %></span>
                   <% end %>
                   <% if event.type == :expense %>
                     <%= link_to event.name, household_expense_path(event.household_id, event.id),
@@ -83,14 +84,14 @@
       </div>
     </div>
   <% else %>
-    <div class="dashboard-calendar-time-view dashboard-calendar-time-view--<%= @calendar_period %>"
-         data-controller="calendar-scroll">
+    <div class="dashboard-calendar-time-view dashboard-calendar-time-view--<%= @calendar_period %>">
       <!-- Day Header Row -->
       <div class="dashboard-time-header-row">
         <div class="dashboard-time-header-corner" aria-hidden="true">Time</div>
         <div class="dashboard-time-header-days" style="--time-grid-columns: <%= @calendar_days.size %>;">
           <% @calendar_days.each do |day| %>
-            <div class="dashboard-time-header-day<%= " is-today" if day[:date] == Date.current %>">
+            <div class="dashboard-time-header-day<%= " is-today" if day[:date] == Date.current %>"
+                 data-date="<%= day[:date].iso8601 %>">
               <span class="dashboard-time-header-weekday"><%= day[:date].strftime("%a") %></span>
               <span class="dashboard-time-header-number"><%= day[:date].day %></span>
               <button type="button" class="dashboard-time-header-add"
@@ -162,6 +163,7 @@
           <div class="dashboard-time-grid-columns" style="--time-grid-columns: <%= @calendar_days.size %>;">
             <% @calendar_days.each do |day| %>
               <div class="dashboard-time-grid-column<%= " is-today" if day[:date] == Date.current %>"
+                   data-date="<%= day[:date].iso8601 %>"
                    role="gridcell" aria-label="<%= day[:date].strftime("%A, %B %-d, %Y") %>">
                 <!-- Background Hour Slots -->
                 <div class="dashboard-time-grid-slots" aria-hidden="true">

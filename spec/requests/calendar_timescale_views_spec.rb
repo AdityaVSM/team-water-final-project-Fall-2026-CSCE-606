@@ -113,9 +113,15 @@ RSpec.describe "Calendar Timescale Views (Day, Week, Month)", type: :request do
 
       day_columns = page.css(".dashboard-time-grid-column")
       expect(day_columns.size).to eq(7)
+      expect(day_columns.map { |col| col["data-date"] }).to eq(
+        (Date.new(2026, 11, 8)..Date.new(2026, 11, 14)).map(&:iso8601)
+      )
 
       header_days = page.css(".dashboard-time-header-day")
       expect(header_days.size).to eq(7)
+      expect(header_days.map { |h| h["data-date"] }).to eq(
+        (Date.new(2026, 11, 8)..Date.new(2026, 11, 14)).map(&:iso8601)
+      )
       expect(header_days.map { |h| h.at_css(".dashboard-time-header-weekday").text }).to eq(
         %w[Sun Mon Tue Wed Thu Fri Sat]
       )

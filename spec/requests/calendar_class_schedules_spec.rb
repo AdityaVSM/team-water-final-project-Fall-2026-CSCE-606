@@ -159,7 +159,10 @@ RSpec.describe "Calendar Class Schedules Display", type: :request do
       expect(response).to have_http_status(:ok)
       expect(response.body).to include("class-schedule-toggle")
       expect(response.body).to include("toggle-class-schedule")
+      expect(response.body).to include("Imported Schedules")
+      expect(response.body).to include("Imported schedule")
       expect(response.body).to include("open-upload-schedule-btn")
+      expect(response.body).to include("Upload Schedule (.ics)")
     end
 
     it "hides class schedules when show_classes=0 is passed in personal view" do

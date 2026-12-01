@@ -21,19 +21,19 @@
         </p>
       </div>
       <div class="dashboard-heading-actions" data-controller="class-toggle">
-        <label class="class-schedule-toggle" for="toggle-class-schedule" title="Toggle visibility of class schedules">
+        <label class="class-schedule-toggle" for="toggle-class-schedule" title="Toggle visibility of imported schedules">
           <input type="checkbox" id="toggle-class-schedule" class="class-schedule-toggle-input"
                  <%= "checked" if @show_classes %>
                  data-class-toggle-target="checkbox"
                  data-action="change->class-toggle#toggle"
-                 aria-label="Show class schedules">
+                 aria-label="Show imported schedules">
           <span class="class-schedule-toggle-slider" aria-hidden="true"></span>
-          <span class="class-schedule-toggle-text">Class Schedule</span>
+          <span class="class-schedule-toggle-text">Imported Schedules</span>
         </label>
         <button type="button" class="dashboard-button"
                 id="open-upload-schedule-btn"
                 onclick="document.getElementById('upload-schedule-dialog').showModal()"
-                title="Upload class schedule .ics file">
+                title="Upload .ics schedule file">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" style="margin-right: 0.35rem; vertical-align: -2px;">
             <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
             <polyline points="17 8 12 3 7 8"/>
@@ -95,18 +95,18 @@
       </div>
     </div>
 
-    <!-- Upload Class Schedule Dialog -->
+    <!-- Upload Imported Schedule Dialog -->
     <dialog id="upload-schedule-dialog" class="schedule-upload-dialog" aria-labelledby="upload-dialog-title">
       <div class="schedule-dialog-header">
-        <h2 id="upload-dialog-title">Upload Class Schedule (.ics)</h2>
+        <h2 id="upload-dialog-title">Upload Schedule (.ics)</h2>
         <button type="button" class="schedule-dialog-close" onclick="this.closest('dialog').close()" aria-label="Close dialog">&times;</button>
       </div>
       <p class="schedule-dialog-desc">
-        Upload your class schedule <code>.ics</code> file exported from Howdy or your university student portal.
-        Your class hours will appear on your calendar and be visible to your household roommates.
+        Upload a <code>.ics</code> calendar file exported from your school portal (such as Howdy) or any calendar app (Google Calendar, Apple Calendar, Outlook).
+        Your imported schedule blocks will appear on your calendar and be visible to your household roommates.
       </p>
       <div class="schedule-dialog-privacy-note">
-        <strong>Privacy Note:</strong> Course codes, titles, and classroom numbers are not stored or displayed. Only <em>Class Hours</em> will appear on the calendar.
+        <strong>Privacy Note:</strong> Event titles, course codes, and locations are not stored or displayed. Only busy time blocks will appear on the calendar.
       </div>
       <%= form_with url: upload_class_schedule_path, method: :post, multipart: true, class: "schedule-upload-form" do |f| %>
         <%= hidden_field_tag :view, @calendar_view %>
@@ -118,7 +118,7 @@
         <div class="schedule-upload-file-box">
           <label for="schedule_file" class="schedule-file-label">Choose .ics file</label>
           <%= file_field_tag :schedule_file, accept: ".ics,text/calendar", required: true, id: "schedule_file", class: "schedule-file-input" %>
-          <small class="schedule-file-hint">Select a .ics file downloaded from Howdy or student portal</small>
+          <small class="schedule-file-hint">Select a .ics file exported from your calendar or portal</small>
         </div>
         <div class="schedule-upload-actions">
           <button type="button" class="dashboard-button dashboard-button-secondary" onclick="this.closest('dialog').close()">Cancel</button>
