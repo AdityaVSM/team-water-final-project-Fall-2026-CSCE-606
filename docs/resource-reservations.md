@@ -2,6 +2,8 @@
 
 Owner: Bhaumik Patel. Tracking issue: [#90](https://github.com/tamu-edu-students/team-water-final-project-Fall-2026-CSCE-606/issues/90). No story-point estimate is assigned by this document.
 
+Implementation: [PR #94](https://github.com/tamu-edu-students/team-water-final-project-Fall-2026-CSCE-606/pull/94). Full local verification after integrating main `ce00db2`: 565 RSpec examples, 0 failures; 190 Cucumber scenarios and 1,005 steps passed. Peer review and GitHub CI remain the merge checks. Category controls depend on PR #65.
+
 ## User flow
 
 From a household, open **Reservations** in the navigation bar. An admin adds named resources (for example a study room, projector, or washing machine). Members select a resource, enter start/end times and an optional purpose, then book it. The list shows the time range, booker, and purpose; resource and past/upcoming filters and pagination help locate bookings. Errors preserve the form and identify the conflicting booking.

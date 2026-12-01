@@ -33,7 +33,7 @@ Final production verification is still required after integrating the remaining 
 
 **Owner:** Bhaumik Patel
 **Tracking:** [Issue #90](https://github.com/tamu-edu-students/team-water-final-project-Fall-2026-CSCE-606/issues/90); estimate remains team-owned.
-**Status:** Implemented on `feature/resource-reservations`; verification and peer review required before marking Done.
+**Status:** Implemented in [PR #94](https://github.com/tamu-edu-students/team-water-final-project-Fall-2026-CSCE-606/pull/94), ready for review. Full local verification passed: 565 RSpec examples and 190 Cucumber scenarios. GitHub CI, peer review, and the category-filter dependency (#65) are required before marking the complete story Done.
 
 - Admins add household resources; members book slots and view who booked each resource.
 - Overlapping bookings are rejected with conflict feedback; PostgreSQL also protects against simultaneous requests.
