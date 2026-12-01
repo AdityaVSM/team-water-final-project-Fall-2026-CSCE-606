@@ -224,13 +224,15 @@ class ChoresController < ApplicationController
   end
 
   # A typed title that is similar to a built-in or saved common chore reuses
-  # that common chore: its exact name, and its description when none was given.
+  # that common chore: its exact name and category, and its description when
+  # none was given.
   def apply_matching_template(chore)
     templates = Chore::TEMPLATES + @household.chore_templates.map(&:to_template)
     template = ChoreTitleMatcher.find(chore.title, templates) { |candidate| candidate[:title] }
     return unless template
 
     chore.title = template[:title]
+    chore.category = template[:category]
     chore.description = template[:description] if chore.description.blank?
     template
   end

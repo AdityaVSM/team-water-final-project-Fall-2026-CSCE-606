@@ -196,15 +196,17 @@ RSpec.describe "Reusing similar chores instead of creating new ones", type: :req
     expect(response.body).to include("Chore created using the existing common chore “Wash the dishes”.")
     expect(household.chores.pluck(:title)).to eq([ "Wash the dishes" ])
     expect(household.chores.first.description).to eq(Chore.template("dishes")[:description])
+    expect(household.chores.first.category).to eq("Kitchen")
     expect(household.chore_templates).to be_empty
   end
 
   it "uses a similar saved common chore instead of saving a new one" do
-    household.chore_templates.create!(title: "Feed the cat", creator: member)
+    household.chore_templates.create!(title: "Feed the cat", category: "Cleaning", creator: member)
     create_chore("feed cat!")
 
     expect(household.chore_templates.pluck(:title)).to eq([ "Feed the cat" ])
     expect(household.chores.pluck(:title)).to eq([ "Feed the cat" ])
+    expect(household.chores.first.category).to eq("Cleaning")
   end
 
   it "does not create a chore similar to one already active in the household" do
