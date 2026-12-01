@@ -29,6 +29,19 @@ Deployment configuration and environment setup are documented in [Technical Setu
 
 Final production verification is still required after integrating the remaining pull requests. This includes checking authentication, household management, chores, expenses, inventory, calendar functionality, and household rules on the deployed application.
 
+### US-10 — Resource reservations
+
+**Owner:** Bhaumik Patel
+**Tracking:** [Issue #90](https://github.com/tamu-edu-students/team-water-final-project-Fall-2026-CSCE-606/issues/90); estimate remains team-owned.
+**Status:** Implemented on `feature/resource-reservations`; verification and peer review required before marking Done.
+
+- Admins add household resources; members book slots and view who booked each resource.
+- Overlapping bookings are rejected with conflict feedback; PostgreSQL also protects against simultaneous requests.
+- Bookers/admins can edit or cancel bookings; household access and ownership are enforced.
+- Reservations appear in the household/personal calendar with links and date-prefilled booking forms.
+- Responsive booking UI, dark-mode styles, model/request/concurrency specs, and six acceptance scenarios are included.
+- Category controls remain in PR #65. See [resource reservation implementation and verification](resource-reservations.md).
+
 ### US01 — Household Creation & Invitations
 
 **Status:** Implemented and tested

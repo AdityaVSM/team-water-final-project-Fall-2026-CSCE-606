@@ -46,7 +46,18 @@ class HomeController < ApplicationController
         @selected_household.nil? || event.household_id.nil? || event.household_id == @selected_household.id
       end)
     end
-    events_by_date = events.group_by { |event| event.start_timestamp.to_date }
+    events_by_date = Hash.new { |hash, date| hash[date] = [] }
+    events.each do |event|
+      dates = if event.type == :reservation
+        # A booking ending at midnight does not occupy the following day.
+        first = [ event.start_timestamp.to_date, @calendar_start ].max
+        last = [ (event.end_timestamp - Rational(1, 1_000_000)).to_date, @calendar_end ].min
+        first..last
+      else
+        [ event.start_timestamp.to_date ]
+      end
+      dates.each { |date| events_by_date[date] << event }
+    end
 
     @calendar_days = (@calendar_start..@calendar_end).map do |date|
       {

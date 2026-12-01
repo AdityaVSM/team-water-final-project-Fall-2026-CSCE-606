@@ -124,14 +124,16 @@
 - Given I request a slot that overlaps an existing reservation, when I submit, then the booking is rejected with a message naming the conflict.
 - Given I request an open slot, when I submit, then the reservation is created.
 
+**Implementation owner:** Bhaumik Patel. Implemented on `feature/resource-reservations`, pending verification/review; tracked in [issue #90](https://github.com/tamu-edu-students/team-water-final-project-Fall-2026-CSCE-606/issues/90). The scope includes resource setup by admins, household booking lists, owner/admin edit and cancellation, database-enforced overlap prevention, and calendar integration. See [US-10 details](resource-reservations.md). Story points will follow the team tracker.
+
 ---
 
 # Additional stories (stretch)
 
 ## US-011: External Calendar Integration
-**As a** roommate  
-**I want to** sync household events with my personal calendar  
-**So that** I can manage all commitments in one place  
+**As a** roommate
+**I want to** sync household events with my personal calendar
+**So that** I can manage all commitments in one place
 
 **Story Points:** 5
 
@@ -146,9 +148,9 @@
 ---
 
 ## US-012: Guest Management
-**As a** roommate  
-**I want to** notify others when I'm having guests over  
-**So that** everyone can plan accordingly  
+**As a** roommate
+**I want to** notify others when I'm having guests over
+**So that** everyone can plan accordingly
 
 **Acceptance Criteria:**
 - Guest visits can be scheduled with date/time
@@ -160,9 +162,9 @@
 ---
 
 ## US-013: Household Rules and Agreements
-**As a** roommate  
-**I want to** propose and vote on household rules  
-**So that** expectations are clear and agreed upon  
+**As a** roommate
+**I want to** propose and vote on household rules
+**So that** expectations are clear and agreed upon
 
 **Acceptance Criteria:**
 - Rules can be proposed by any member
@@ -174,9 +176,9 @@
 ---
 
 ## US-014: Shared Document Storage
-**As a** roommate  
-**I want to** store and access important household documents  
-**So that** everyone has access to necessary information  
+**As a** roommate
+**I want to** store and access important household documents
+**So that** everyone has access to necessary information
 
 **Acceptance Criteria:**
 - Secure document upload (PDF, images)
