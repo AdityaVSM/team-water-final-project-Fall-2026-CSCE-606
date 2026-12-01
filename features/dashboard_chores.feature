@@ -8,9 +8,9 @@ Feature: Household chores and expenses on one dashboard
 
   Scenario: Chores and bills appear together with working navigation
     When my roommate adds an Internet expense for 60 dollars through the app
-    And I add "Clean kitchen" due in 1 days through the chores page
+    And I add "Clean garage" due in 1 days through the chores page
     And I open the dashboard for "Expense House"
-    Then the chore dashboard should list "Clean kitchen"
+    Then the chore dashboard should list "Clean garage"
     And the expense dashboard should show "You owe: $30.00"
     And I can open chores and the calendar from the dashboard
 
@@ -31,11 +31,11 @@ Feature: Household chores and expenses on one dashboard
     Then the chore dashboard should show 5 scheduled dates out of 8
 
   Scenario: Editing and deleting a chore refreshes the dashboard
-    When I add "Clean kitchen" due in 1 days through the chores page
-    And I move "Clean kitchen" outside the dashboard date range
+    When I add "Clean garage" due in 1 days through the chores page
+    And I move "Clean garage" outside the dashboard date range
     And I open the dashboard for "Expense House"
     Then the chore dashboard should have no scheduled dates
-    When I delete "Clean kitchen" through the chores page
+    When I delete "Clean garage" through the chores page
     And I open the dashboard for "Expense House"
     Then the chore dashboard should show "0 chores for this household"
 
@@ -58,3 +58,16 @@ Feature: Household chores and expenses on one dashboard
     And I open the dashboard for "Expense House"
     Then the chore dashboard should have no scheduled dates
     And the chore dashboard should show "0 chores for this household"
+
+  Scenario: Weekly and monthly recurring chores appear in upcoming dashboard schedule
+    Given a weekly chore called "Water plants" began 14 days ago
+    And a monthly chore called "Deep clean fridge" began 25 days ago
+    When I open the dashboard for "Expense House"
+    Then the chore dashboard should list "Water plants"
+    And the chore dashboard should list "Deep clean fridge"
+
+  Scenario: Undated and future chores track completion and due status
+    Given undated recurring chores exist
+    When I open the dashboard for "Expense House"
+    Then the chore dashboard should show "chores for this household"
+

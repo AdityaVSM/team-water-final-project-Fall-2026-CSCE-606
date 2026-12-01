@@ -4,7 +4,7 @@ Owner: Bhaumik Patel. Tracking issue: [#90](https://github.com/tamu-edu-students
 
 ## User flow
 
-From a household, open **Reservations** in the sidebar. An admin adds named resources (for example a study room, projector, or washing machine). Members select a resource, enter start/end times and an optional purpose, then book it. The list shows the time range, booker, and purpose; resource and past/upcoming filters help locate bookings. Errors preserve the form and identify the conflicting booking.
+From a household, open **Reservations** in the navigation bar. An admin adds named resources (for example a study room, projector, or washing machine). Members select a resource, enter start/end times and an optional purpose, then book it. The list shows the time range, booker, and purpose; resource and past/upcoming filters and pagination help locate bookings. Errors preserve the form and identify the conflicting booking.
 
 Members can edit or cancel their own reservations. Household admins can edit or cancel any household reservation. Cancellation releases the slot immediately. Adding resources is admin-only. Resource editing/removal, recurring bookings, approval queues, and email notifications are outside this story.
 
@@ -21,7 +21,7 @@ Members can edit or cancel their own reservations. Household admins can edit or 
 
 `CalendarService#reservations_for` supplies `CalendarItem` values with `type: :reservation`, ID, resource name, start/end, booker and resource ID. It reads bookings directly; edits and cancellations require no event synchronization.
 
-The household calendar includes all household reservations. The personal calendar includes the current user's bookings. Multi-day bookings appear on every occupied date, with a midnight end excluded. Calendar items link to the reservations page, and each day's Add menu links to a booking form with that date prefilled. The existing category-filter PR (#65) recognizes `reservation`; category filtering remains in that separate PR. Calendar views under development in #86 should consume the same service items.
+The household calendar includes all household reservations. The personal calendar includes the current user's bookings. Multi-day bookings appear on every occupied date, with a midnight end excluded. Day/week views clip each reservation to that day's occupied hours. Calendar items open a specific booking even when it is past or beyond the first list page. Each day's Add menu opens a date-prefilled form. The category-filter acceptance criterion depends on PR #65, which recognizes `reservation`; those category controls are maintained separately. The day/week calendar and imported schedules merged in #86/#93 are preserved.
 
 ## Routes
 
@@ -31,6 +31,7 @@ All routes require login and household membership.
 | --- | --- | --- |
 | GET | `/households/:household_id/reservations` | List and booking form; optional `resource_id`, `period=past` |
 | GET | `/households/:household_id/reservations/new?date=YYYY-MM-DD` | Date-prefilled form |
+| GET | `/households/:household_id/reservations/:id` | View a specific booking |
 | POST | `/households/:household_id/reservations` | Create a booking |
 | GET/PATCH | `/households/:household_id/reservations/:id/edit` / `/households/:household_id/reservations/:id` | Edit a booking (owner/admin) |
 | DELETE | `/households/:household_id/reservations/:id` | Cancel (owner/admin) |

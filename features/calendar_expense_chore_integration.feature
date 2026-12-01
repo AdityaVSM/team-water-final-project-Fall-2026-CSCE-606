@@ -19,12 +19,22 @@ Feature: Expenses and chores on the household calendar
     Then the calendar should not include the Internet expense
 
   Scenario: An upcoming chore appears on the household calendar
-    When I add "Clean kitchen" due in 1 days through the chores page
+    When I add "Clean garage" due in 1 days through the chores page
     And I request the household calendar for the next two days
-    Then the calendar should include the Clean kitchen chore
+    Then the calendar should include the Clean garage chore
 
   Scenario: Completing a chore removes it from the calendar
     Given I have added an assigned chore due tomorrow
     When I complete the calendar chore
     And I request the household calendar for the next two days
-    Then the calendar should not include the Clean kitchen chore
+    Then the calendar should not include the Clean garage chore
+
+  Scenario: Weekly recurring chores appear across weeks on the calendar
+    Given I have a weekly recurring chore "Vacuum living room" due tomorrow
+    When I request the household calendar for the next 20 days
+    Then the calendar should include multiple occurrences of "Vacuum living room"
+
+  Scenario: Monthly recurring chores appear across months on the calendar
+    Given I have a monthly recurring chore "Replace air filter" due tomorrow
+    When I request the household calendar for the next 45 days
+    Then the calendar should include multiple occurrences of "Replace air filter"

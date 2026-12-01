@@ -1,7 +1,7 @@
 class ReservationsController < ApplicationController
   before_action :require_login
   before_action :set_household
-  before_action :set_reservation, only: %i[edit update destroy]
+  before_action :set_reservation, only: %i[show edit update destroy]
   before_action :require_booking_owner_or_admin, only: %i[edit update destroy]
   rescue_from ActiveRecord::RecordNotFound, with: -> { head :not_found }
 
@@ -18,6 +18,16 @@ class ReservationsController < ApplicationController
       @reservation.ends_at = @reservation.starts_at + 1.hour
     end
     load_page
+    render :index
+  end
+
+  def show
+    @focused_booking = @reservation
+    @reservation = Reservation.new
+    load_page
+    @reservations = [ @focused_booking ]
+    @page = 1
+    @has_next_page = false
     render :index
   end
 
@@ -65,7 +75,7 @@ class ReservationsController < ApplicationController
 
   def persist_booking(message)
     if @reservation.save_booking
-      redirect_to household_reservations_path(@household, anchor: "reservation-#{@reservation.id}"), notice: message
+      redirect_to household_reservation_path(@household, @reservation), notice: message
     else
       load_page
       render :index, status: :unprocessable_entity

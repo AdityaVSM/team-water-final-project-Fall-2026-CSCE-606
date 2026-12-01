@@ -22,6 +22,7 @@
           <div><p class="dashboard-eyebrow">Plan together</p><h2 id="bookings-heading">Household bookings</h2></div>
           <span class="reservations-badge"><%= pluralize(@resources.size, "resource") %></span>
         </div>
+        <% if @focused_booking %><p><%= link_to "View all household bookings", household_reservations_path(@household) %></p><% end %>
         <%= form_with url: household_reservations_path(@household), method: :get, class: "reservations-filter" do |form| %>
           <div><%= form.label :resource_id, "Resource" %><%= form.select :resource_id, options_from_collection_for_select(@resources, :id, :name, @selected_resource&.id), include_blank: "All resources" %></div>
           <div><%= form.label :period, "Show" %><%= form.select :period, options_for_select([["Upcoming & in progress", "upcoming"], ["Past bookings", "past"]], @period) %></div>

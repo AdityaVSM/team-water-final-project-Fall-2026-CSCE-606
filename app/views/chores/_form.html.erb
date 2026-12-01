@@ -3,18 +3,27 @@
               method: chore.persisted? ? :patch : :post,
               scope: :chore,
               class: "dashboard-chore-form" do |form| %>
+  <% locked = !chore.persisted? && @active_template.present? %>
+  <% unless chore.persisted? %>
+    <%= hidden_field_tag :template, @active_template, id: "chore_template_key" %>
+  <% end %>
   <div class="dashboard-form-row">
     <div class="dashboard-form-field">
       <%= form.label :title, "Chore name" %>
-      <%= form.text_field :title, maxlength: 200, required: true,
+      <%= form.text_field :title, maxlength: 200, required: true, disabled: locked,
                           placeholder: "e.g. Clean the kitchen",
                           data: { action: "input->chore-templates#titleChanged" } %>
+      <p class="chore-title-hint" data-chore-templates-target="hint" role="status" hidden>
+        <span data-chore-templates-target="hintText"></span>
+        <button type="button" class="chore-title-hint-use" data-chore-templates-target="hintUse"
+                data-action="chore-templates#useMatch" hidden>Use it</button>
+      </p>
     </div>
     <div class="dashboard-form-field">
       <%= form.label :category, "Category" %>
       <%= form.select :category,
                       Chore::CATEGORIES.map { |category| ["#{Chore.category_icon(category)} #{category}", category] },
-                      {} %>
+                      {}, { disabled: locked } %>
     </div>
   </div>
   <div class="dashboard-form-field">

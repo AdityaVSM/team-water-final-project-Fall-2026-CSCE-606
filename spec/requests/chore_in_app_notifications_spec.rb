@@ -83,7 +83,7 @@ RSpec.describe "Chore in-app notifications", type: :request do
     expect(response).to redirect_to(household_chores_path(household))
 
     notification = creator.notifications.last
-    expect(notification.message).to include("Take out trash")
+    expect(notification.message).to include("Take out the trash")
     expect(notification.read_at).to be_nil
   end
   it "notifies only newly assigned roommates when editing a chore" do

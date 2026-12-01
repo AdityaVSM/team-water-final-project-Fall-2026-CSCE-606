@@ -29,6 +29,29 @@ RSpec.describe "Predefined chores", type: :request do
     expect(page.at_css("a.chore-template.is-selected strong").text).to eq("Wash the dishes")
   end
 
+  it "locks the name and category while a common chore is selected" do
+    get household_chores_path(household, template: "dishes")
+
+    expect(page.at_css("#chore_title")["disabled"]).not_to be_nil
+    expect(page.at_css("#chore_category")["disabled"]).not_to be_nil
+    expect(page.at_css("#chore_template_key")["value"]).to eq("dishes")
+
+    get household_chores_path(household)
+    expect(page.at_css("#chore_title")["disabled"]).to be_nil
+    expect(page.at_css("#chore_category")["disabled"]).to be_nil
+  end
+
+  it "takes the name and category from the selected common chore" do
+    post household_chores_path(household), params: {
+      template: "dishes",
+      chore: { title: "Something else", category: "General", frequency: "WEEKLY", assignee_ids: [ member.id ] }
+    }
+
+    chore = household.chores.last
+    expect(chore.attributes.slice("title", "category", "frequency"))
+      .to eq("title" => "Wash the dishes", "category" => "Kitchen", "frequency" => "WEEKLY")
+  end
+
   it "ignores unknown templates and leaves the form blank for a custom chore" do
     get household_chores_path(household, template: "nope")
 
@@ -111,9 +134,11 @@ RSpec.describe "Saving custom chores as common chores", type: :request do
     login(member)
     create_chore("Feed the cat", save: false)
     expect(household.chore_templates).to be_empty
+    household.chores.destroy_all
 
     create_chore("Take out the trash")
     create_chore("Feed the cat")
+    household.chores.destroy_all
     create_chore("feed the CAT")
     expect(household.chore_templates.pluck(:title)).to eq([ "Feed the cat" ])
   end
@@ -146,5 +171,65 @@ RSpec.describe "Saving custom chores as common chores", type: :request do
     delete household_chore_template_path(household, template)
     expect(response).to redirect_to(household_chores_path(household, anchor: "add-chore"))
     expect(ChoreTemplate.exists?(template.id)).to be(false)
+  end
+end
+
+RSpec.describe "Reusing similar chores instead of creating new ones", type: :request do
+  let!(:member) { User.create!(name: "Member", email: "reuse@example.com", password: "password123") }
+  let!(:household) { Household.create!(name: "Reuse House", creator: member) }
+
+  before do
+    household.household_memberships.create!(user: member, role: "admin")
+    post login_path, params: { email: member.email, password: "password123" }
+  end
+
+  def create_chore(title, save: true, frequency: "WEEKLY", description: "")
+    params = { chore: { title:, description:, category: "General", frequency:, assignee_ids: [ member.id ] } }
+    params[:save_as_template] = "1" if save
+    post household_chores_path(household), params:
+  end
+
+  it "uses a similar built-in common chore instead of saving a new one" do
+    create_chore("was the dishs")
+    follow_redirect!
+
+    expect(response.body).to include("Chore created using the existing common chore “Wash the dishes”.")
+    expect(household.chores.pluck(:title)).to eq([ "Wash the dishes" ])
+    expect(household.chores.first.description).to eq(Chore.template("dishes")[:description])
+    expect(household.chores.first.category).to eq("Kitchen")
+    expect(household.chore_templates).to be_empty
+  end
+
+  it "uses a similar saved common chore instead of saving a new one" do
+    household.chore_templates.create!(title: "Feed the cat", category: "Cleaning", creator: member)
+    create_chore("feed cat!")
+
+    expect(household.chore_templates.pluck(:title)).to eq([ "Feed the cat" ])
+    expect(household.chores.pluck(:title)).to eq([ "Feed the cat" ])
+    expect(household.chores.first.category).to eq("Cleaning")
+  end
+
+  it "does not create a chore similar to one already active in the household" do
+    create_chore("Water the plants", save: false)
+    create_chore("water plants", save: false)
+    follow_redirect!
+
+    expect(response.body).to include("“Water the plants” is already on your chore list")
+    expect(household.chores.count).to eq(1)
+  end
+
+  it "allows re-adding a one-off chore once it has been completed" do
+    chore = household.chores.create!(title: "Fix the sink", frequency: "NONE", creator: member)
+    chore.chore_assignments.create!(user: member)
+    chore.chore_completions.create!(completed_by: member, occurrence_on: Date.current, completed_at: Time.current)
+
+    create_chore("fix sink", save: false, frequency: "NONE")
+    expect(household.chores.count).to eq(2)
+  end
+
+  it "still creates genuinely different chores" do
+    create_chore("Clean the kitchen", save: false)
+    create_chore("Clean the bathroom", save: false)
+    expect(household.chores.count).to eq(2)
   end
 end

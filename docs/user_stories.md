@@ -131,9 +131,9 @@
 # Additional stories (stretch)
 
 ## US-011: External Calendar Integration
-**As a** roommate
-**I want to** sync household events with my personal calendar
-**So that** I can manage all commitments in one place
+**As a** roommate  
+**I want to** sync household events with my personal calendar  
+**So that** I can manage all commitments in one place  
 
 **Story Points:** 5
 
@@ -148,9 +148,9 @@
 ---
 
 ## US-012: Guest Management
-**As a** roommate
-**I want to** notify others when I'm having guests over
-**So that** everyone can plan accordingly
+**As a** roommate  
+**I want to** notify others when I'm having guests over  
+**So that** everyone can plan accordingly  
 
 **Acceptance Criteria:**
 - Guest visits can be scheduled with date/time
@@ -162,9 +162,9 @@
 ---
 
 ## US-013: Household Rules and Agreements
-**As a** roommate
-**I want to** propose and vote on household rules
-**So that** expectations are clear and agreed upon
+**As a** roommate  
+**I want to** propose and vote on household rules  
+**So that** expectations are clear and agreed upon  
 
 **Acceptance Criteria:**
 - Rules can be proposed by any member
@@ -176,9 +176,9 @@
 ---
 
 ## US-014: Shared Document Storage
-**As a** roommate
-**I want to** store and access important household documents
-**So that** everyone has access to necessary information
+**As a** roommate  
+**I want to** store and access important household documents  
+**So that** everyone has access to necessary information  
 
 **Acceptance Criteria:**
 - Secure document upload (PDF, images)

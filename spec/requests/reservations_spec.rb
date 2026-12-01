@@ -153,6 +153,37 @@ RSpec.describe "Resource reservations", type: :request do
     get calendar_path, params: { month: "2027-02", household_id: household.id }
     page = Nokogiri::HTML(response.body)
     expect(page.css(".dashboard-calendar-item--reservation").size).to eq(2)
-    expect(page.css(".dashboard-calendar-item--reservation a").map { |a| a["href"] }.uniq).to eq([ household_reservations_path(household, anchor: "reservation-#{booking.id}") ])
+    expect(page.css(".dashboard-calendar-item--reservation a").map { |a| a["href"] }.uniq).to eq([ household_reservation_path(household, booking) ])
+  end
+
+  it "clips overnight bookings to each occupied day in the new day and week views" do
+    resource.reservations.create!(user: member, starts_at: "2027-02-01T23:00", ends_at: "2027-02-03T00:00")
+    sign_in(member)
+    get calendar_path, params: { date: "2027-02-02", period: "day", household_id: household.id }
+    cards = Nokogiri::HTML(response.body).css(".dashboard-calendar-item--reservation")
+    expect(cards.size).to eq(1)
+    expect(cards.first["style"]).to include("top: 0px", "height: 1440px")
+    get calendar_path, params: { date: "2027-02-02", period: "week", household_id: household.id }
+    cards = Nokogiri::HTML(response.body).css(".dashboard-calendar-item--reservation")
+    expect(cards.map { |card| card["style"] }).to contain_exactly(
+      a_string_including("top: 1380px", "height: 60px"),
+      a_string_including("top: 0px", "height: 1440px")
+    )
+  end
+
+  it "paginates bookings and opens a calendar-linked booking even when it is outside the first page" do
+    travel_to Time.zone.parse("2027-02-01 00:00") do
+      26.times do |index|
+        resource.reservations.create!(user: member, starts_at: Time.current + index.hours,
+                                      ends_at: Time.current + (index + 1).hours, purpose: "Slot #{index}")
+      end
+      sign_in(member)
+      get household_reservations_path(household, resource_id: resource.id)
+      expect(Nokogiri::HTML(response.body).css(".reservation-item").size).to eq(25)
+      get household_reservations_path(household, resource_id: resource.id, page: 2)
+      expect(Nokogiri::HTML(response.body).css(".reservation-item").text).to include("Slot 25")
+      get household_reservation_path(household, resource.reservations.order(:starts_at).last)
+      expect(Nokogiri::HTML(response.body).css(".reservation-item").text).to include("Slot 25")
+    end
   end
 end

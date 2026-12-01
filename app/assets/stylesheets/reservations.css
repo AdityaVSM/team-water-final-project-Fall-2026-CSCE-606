@@ -62,9 +62,3 @@
   .reservations-section-heading { align-items: start; flex-direction: column; gap: .3rem; }
   .reservation-item { gap: .65rem; }
 }
-@media (max-width: 640px) {
-  /* Keep the existing collapsed navigation rail clear of the page content. */
-  .reservations-shell .dashboard-header { padding-left: 4.25rem; }
-  .reservations-shell .reservations-page { padding-left: 4.25rem; }
-  .reservations-shell .dashboard-header-brand-wrap { flex-wrap: wrap; }
-}
