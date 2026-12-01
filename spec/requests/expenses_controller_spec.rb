@@ -231,4 +231,38 @@ end
       end
     end
   end
+
+  describe 'GET #index analytics' do
+    render_views
+
+    before do
+      Expense.create!(household: household, title: "Rent", amount: 100.00,
+                      created_by: user, expense_date: Date.current).tap(&:split_equally)
+    end
+
+    it 'shows the spending overview' do
+      get :index, params: { household_id: household.id }
+
+      expect(response.body).to include("Spending overview", "Spending by month", "Rent")
+      expect(response.body).to include("Last 6 months")
+    end
+
+    it 'honors the period selector and ignores unsupported values' do
+      get :index, params: { household_id: household.id, months: "3" }
+      expect(response.body).to include("Last 3 months")
+
+      get :index, params: { household_id: household.id, months: "99" }
+      expect(response.body).to include("Last 6 months")
+    end
+
+    it 'does not style a zero net as negative' do
+      # Rent (paid by user) plus Gas (paid by member), both split equally, so every net is zero
+      Expense.create!(household: household, title: "Gas", amount: 100.00,
+                      created_by: member, expense_date: Date.current).tap(&:split_equally)
+
+      get :index, params: { household_id: household.id }
+
+      expect(response.body).not_to include("dashboard-net--negative")
+    end
+  end
 end

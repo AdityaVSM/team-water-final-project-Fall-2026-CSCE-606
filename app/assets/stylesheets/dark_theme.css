@@ -2494,3 +2494,66 @@ html[data-theme="dark"] .flash-toast-close:hover {
   color: #F8F7FC !important;
   background-color: rgba(255, 255, 255, 0.1) !important;
 }
+
+/* --------------------------------------------------------------------------
+   Expense analytics
+   -------------------------------------------------------------------------- */
+html[data-theme="dark"] .dashboard-shell {
+  --dashboard-ink: #F8F7FC;
+  --dashboard-muted: #A29DB1;
+  --dashboard-line: #353043;
+  --dashboard-primary: #A78BFA;
+  --dashboard-primary-hover: #9065f8;
+  --dashboard-primary-light: rgba(167, 139, 250, 0.16);
+}
+
+html[data-theme="dark"] .dashboard-analytics-card {
+  background: #1C1A24 !important;
+  border-color: #353043 !important;
+}
+
+html[data-theme="dark"] .dashboard-bar {
+  background: #A78BFA !important;
+}
+
+html[data-theme="dark"] .dashboard-hbar {
+  background: #353043 !important;
+}
+
+html[data-theme="dark"] .dashboard-hbar > span {
+  background: #A78BFA !important;
+}
+
+/* Donut: works with the class names or the original inline-stroke markup */
+html[data-theme="dark"] .dashboard-donut-track,
+html[data-theme="dark"] .dashboard-analytics-card .dashboard-donut-svg path:first-child {
+  stroke: #353043 !important;
+}
+
+html[data-theme="dark"] .dashboard-donut-paid,
+html[data-theme="dark"] .dashboard-analytics-card .dashboard-donut-svg path:not(:first-child) {
+  stroke: #A78BFA !important;
+}
+
+html[data-theme="dark"] .dashboard-net--positive {
+  color: #86efac !important;
+}
+
+html[data-theme="dark"] .dashboard-net--negative {
+  color: #EFB6CC !important;
+}
+
+html[data-theme="dark"] .dashboard-chart-data summary {
+  color: #A78BFA !important;
+}
+
+/* Validation messages on the expense forms */
+html[data-theme="dark"] .dashboard-errors {
+  background: rgba(239, 182, 204, 0.12) !important;
+  border-color: rgba(239, 182, 204, 0.35) !important;
+  color: #EFB6CC !important;
+}
+
+html[data-theme="dark"] .dashboard-form-error {
+  color: #EFB6CC !important;
+}

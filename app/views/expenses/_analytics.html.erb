@@ -1,0 +1,243 @@
+<%# locals: analytics %>
+<% summary = analytics.summary %>
+<% repaid  = analytics.reimbursements %>
+<% signed  = ->(amount) { (amount.positive? ? "+" : "") + number_to_currency(amount) } %>
+<% net_class = ->(amount) { amount.positive? ? "dashboard-net--positive" : (amount.negative? ? "dashboard-net--negative" : "") } %>
+<% donut_path = "M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" %>
+
+<section class="dashboard-panel" aria-labelledby="analytics-heading" style="margin-bottom: 1.25rem;">
+  <div class="dashboard-section-heading">
+    <div>
+      <h2 id="analytics-heading">Spending overview</h2>
+      <p>Last <%= analytics.months %> months, by expense date</p>
+    </div>
+    <nav class="dashboard-actions" aria-label="Analytics period">
+      <% ExpenseAnalytics::PERIODS.each do |period| %>
+        <% current = period == analytics.months %>
+        <%= link_to "#{period} months", household_expenses_path(@household, months: period),
+              class: "dashboard-button dashboard-button-small#{' dashboard-button-secondary' unless current}",
+              aria: { current: (current ? "true" : nil) } %>
+      <% end %>
+    </nav>
+  </div>
+
+  <% if analytics.empty? %>
+    <p class="dashboard-chore-empty">No expenses in this period yet. Add one below to see spending trends.</p>
+  <% else %>
+    <div class="dashboard-metrics-summary" aria-label="Spending summary">
+      <% [
+           [ number_to_currency(summary[:total]), "Spent in period" ],
+           [ number_to_currency(summary[:this_month]), "This month so far" ],
+           [ number_to_currency(summary[:average]), "Average expense" ],
+           [ number_to_currency(repaid[:pending]), "Awaiting repayment" ]
+         ].each do |value, title| %>
+        <div class="dashboard-stat-chip">
+          <div class="dashboard-stat-body">
+            <span class="dashboard-stat-value"><%= value %></span>
+            <span class="dashboard-stat-title"><%= title %></span>
+          </div>
+        </div>
+      <% end %>
+    </div>
+
+    <% chart_label = analytics.monthly_totals.map { |m| "#{m[:month].strftime('%B %Y')}: #{number_to_currency(m[:total])}" }.join("; ") %>
+
+    <div class="dashboard-analytics-grid">
+      <%# Spending by month %>
+      <div class="dashboard-analytics-card dashboard-analytics-wide">
+        <h3>Spending by month</h3>
+        <div class="dashboard-bar-chart" role="img" aria-label="Monthly spending. <%= chart_label %>">
+          <% analytics.monthly_totals.each do |m| %>
+            <div class="dashboard-bar-col">
+              <span class="dashboard-bar-value"><%= number_to_currency(m[:total], precision: 0) %></span>
+              <div class="dashboard-bar-track"><div class="dashboard-bar" style="height: <%= m[:pct] %>%"></div></div>
+              <span class="dashboard-bar-label"><%= m[:label] %></span>
+            </div>
+          <% end %>
+        </div>
+        <% if summary[:change_pct] %>
+          <p class="dashboard-form-hint">
+            So far this month is <%= summary[:change_pct].abs %>% <%= summary[:change_pct] >= 0 ? "above" : "below" %>
+            last month (<%= number_to_currency(summary[:last_month]) %>).
+          </p>
+        <% end %>
+        <details class="dashboard-chart-data">
+          <summary>View as table</summary>
+          <div class="dashboard-table-scroll">
+            <table class="dashboard-table">
+              <thead><tr><th scope="col">Month</th><th scope="col" class="is-numeric">Total</th></tr></thead>
+              <tbody>
+                <% analytics.monthly_totals.each do |m| %>
+                  <tr>
+                    <td><%= m[:month].strftime("%B %Y") %></td>
+                    <td class="is-numeric"><%= number_to_currency(m[:total]) %></td>
+                  </tr>
+                <% end %>
+              </tbody>
+            </table>
+          </div>
+        </details>
+      </div>
+
+      <%# Repayments %>
+      <div class="dashboard-analytics-card">
+        <h3>Repayments</h3>
+        <% if repaid[:total].zero? %>
+          <p class="dashboard-chore-empty">Nobody owes anyone for expenses in this period.</p>
+        <% else %>
+          <div class="dashboard-split-row">
+            <div class="dashboard-donut-chart" aria-hidden="true">
+              <svg viewBox="0 0 36 36" class="dashboard-donut-svg">
+                <path d="<%= donut_path %>" fill="none" stroke="#e8efe6" stroke-width="4.5" />
+                <% if repaid[:paid_pct].positive? %>
+                  <path d="<%= donut_path %>" fill="none" stroke="#245a47" stroke-width="4.5"
+                        stroke-dasharray="<%= repaid[:paid_pct] %>, 100" />
+                <% end %>
+              </svg>
+            </div>
+            <div class="dashboard-split-breakdown">
+              <p><strong><%= repaid[:paid_pct] %>% repaid</strong></p>
+              <p>Repaid: <%= number_to_currency(repaid[:paid]) %></p>
+              <p>Outstanding: <%= number_to_currency(repaid[:pending]) %></p>
+            </div>
+          </div>
+        <% end %>
+      </div>
+
+      <%# Balances by person %>
+      <% people = analytics.balances_by_person %>
+      <div class="dashboard-analytics-card">
+        <h3>Your balances by person</h3>
+        <% if people.any? %>
+          <div class="dashboard-table-scroll">
+            <table class="dashboard-table">
+              <thead>
+                <tr>
+                  <th scope="col">Person</th>
+                  <th scope="col" class="is-numeric">Owes you</th>
+                  <th scope="col" class="is-numeric">You owe</th>
+                  <th scope="col" class="is-numeric">Net</th>
+                </tr>
+              </thead>
+              <tbody>
+                <% people.each do |row| %>
+                  <tr>
+                    <td><%= row[:user].name %></td>
+                    <td class="is-numeric"><%= number_to_currency(row[:owed_to_me]) %></td>
+                    <td class="is-numeric"><%= number_to_currency(row[:i_owe]) %></td>
+                    <td class="is-numeric <%= net_class.call(row[:net]) %>">
+                      <%= signed.call(row[:net]) %>
+                    </td>
+                  </tr>
+                <% end %>
+              </tbody>
+            </table>
+          </div>
+          <p class="dashboard-form-hint">All unpaid shares, not just this period.</p>
+        <% else %>
+          <p class="dashboard-chore-empty">You're settled up with everyone.</p>
+        <% end %>
+      </div>
+
+      <%# Paid vs fair share %>
+      <div class="dashboard-analytics-card">
+        <h3>Paid vs. fair share</h3>
+        <div class="dashboard-table-scroll">
+          <table class="dashboard-table">
+            <thead>
+              <tr>
+                <th scope="col">Member</th>
+                <th scope="col" class="is-numeric">Paid</th>
+                <th scope="col" class="is-numeric">Share</th>
+                <th scope="col" class="is-numeric">Net</th>
+              </tr>
+            </thead>
+            <tbody>
+              <% analytics.member_rows.each do |row| %>
+                <tr>
+                  <td><%= row[:user].name %><% if row[:user] == current_user %> <span class="dashboard-you">(you)</span><% end %></td>
+                  <td class="is-numeric">
+                    <%= number_to_currency(row[:paid]) %>
+                    <span class="dashboard-hbar" aria-hidden="true"><span style="width: <%= row[:pct] %>%"></span></span>
+                  </td>
+                  <td class="is-numeric"><%= number_to_currency(row[:share]) %></td>
+                  <td class="is-numeric <%= net_class.call(row[:net]) %>">
+                    <%= signed.call(row[:net]) %>
+                  </td>
+                </tr>
+              <% end %>
+            </tbody>
+          </table>
+        </div>
+        <p class="dashboard-form-hint">Net is what someone paid minus their share of the costs. Positive means others owe them.</p>
+      </div>
+
+      <%# Largest expenses %>
+      <div class="dashboard-analytics-card">
+        <h3>Largest expenses</h3>
+        <div class="dashboard-table-scroll">
+          <table class="dashboard-table">
+            <thead>
+              <tr>
+                <th scope="col">Expense</th>
+                <th scope="col">Paid by</th>
+                <th scope="col" class="is-numeric">Amount</th>
+              </tr>
+            </thead>
+            <tbody>
+              <% analytics.top_expenses.each do |expense| %>
+                <tr>
+                  <td><%= link_to expense.title, household_expense_path(@household, expense) %></td>
+                  <td><%= expense.created_by.name %></td>
+                  <td class="is-numeric"><%= number_to_currency(expense.amount) %></td>
+                </tr>
+              <% end %>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <%# Recurring bills %>
+      <% recurring = analytics.recurring %>
+      <div class="dashboard-analytics-card dashboard-analytics-wide">
+        <h3>Recurring bills</h3>
+        <% if recurring.any? %>
+          <div class="dashboard-table-scroll">
+            <table class="dashboard-table">
+              <thead>
+                <tr>
+                  <th scope="col">Bill</th>
+                  <th scope="col">Repeats</th>
+                  <th scope="col" class="is-numeric">Amount</th>
+                  <th scope="col" class="is-numeric">Per month</th>
+                  <th scope="col">Next bill</th>
+                </tr>
+              </thead>
+              <tbody>
+                <% recurring.each do |row| %>
+                  <% expense = row[:expense] %>
+                  <tr>
+                    <td><%= link_to expense.title, household_expense_path(@household, expense) %></td>
+                    <td><%= expense.recurrence_label %></td>
+                    <td class="is-numeric"><%= number_to_currency(expense.amount) %></td>
+                    <td class="is-numeric"><%= number_to_currency(row[:per_month]) %></td>
+                    <td><%= expense.recurrence_next_on ? expense.recurrence_next_on.strftime("%m/%d/%Y") : "-" %></td>
+                  </tr>
+                <% end %>
+              </tbody>
+              <tfoot>
+                <tr>
+                  <th scope="row" colspan="3">Total per month</th>
+                  <th class="is-numeric"><%= number_to_currency(analytics.recurring_monthly_total) %></th>
+                  <th></th>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+        <% else %>
+          <p class="dashboard-chore-empty">No recurring bills yet. Choose "Repeats" when adding an expense.</p>
+        <% end %>
+      </div>
+    </div>
+  <% end %>
+</section>

@@ -12,6 +12,7 @@ class ExpensesController < ApplicationController
                           .includes(:created_by, :expense_participants)
                           .order(expense_date: :desc, created_at: :desc)
     @expense = @household.expenses.build
+    @analytics = ExpenseAnalytics.new(@household, current_user, months: params[:months])
   end
 
   def new
