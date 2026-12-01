@@ -124,7 +124,7 @@ RSpec.describe "Household dashboard", type: :request do
     expect do
       post household_chores_path(household), params: {
         chore: {
-          title: "Clean Kitchen",
+          title: "Clean Garage",
           description: "Wipe counters and sweep",
           frequency: "WEEKLY",
           assignee_ids: [ user.id, roommate.id ]
@@ -135,11 +135,11 @@ RSpec.describe "Household dashboard", type: :request do
 
     chore = Chore.last
     expect(response).to redirect_to(household_chores_path(household))
-    expect(chore.title).to eq("Clean Kitchen")
+    expect(chore.title).to eq("Clean Garage")
     expect(chore.assignees).to contain_exactly(user, roommate)
 
     follow_redirect!
-    expect(response.body).to include("Clean Kitchen", "Bhaumik and Roommate")
+    expect(response.body).to include("Clean Garage", "Bhaumik and Roommate")
   end
 
   it "creates a chore assigned to one household member" do

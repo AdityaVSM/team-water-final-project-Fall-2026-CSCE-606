@@ -123,7 +123,7 @@ Then("I can open chores and the calendar from the dashboard") do
   paths.each do |path|
     get path
     expect(last_response.status).to eq(200)
-    expect(last_response.body).to include("Clean kitchen")
+    expect(last_response.body).to include("Clean garage")
   end
 end
 

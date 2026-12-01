@@ -57,7 +57,7 @@ RSpec.describe "Household notification emails", type: :request do
   def create_chore
     post household_chores_path(household), params: {
       chore: {
-        title: "Clean Kitchen",
+        title: "Clean Garage",
         frequency: "NONE",
         assignee_ids: [ roommate.id.to_s ]
       }
@@ -93,7 +93,7 @@ RSpec.describe "Household notification emails", type: :request do
     emails = ActionMailer::Base.deliveries
     expect(emails.size).to eq(1)
     expect(emails.first.to).to eq([ roommate.email ])
-    expect(emails.first.subject).to include("Clean Kitchen")
+    expect(emails.first.subject).to include("Clean Garage")
   end
 
   it "does not email a roommate who disabled chore alerts" do

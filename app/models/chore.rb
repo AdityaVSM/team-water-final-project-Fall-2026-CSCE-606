@@ -57,6 +57,11 @@ class Chore < ApplicationRecord
     CATEGORY_DETAILS.dig(category, :hint)
   end
 
+  # Recurring chores stay active; a one-off chore is done once it has been completed.
+  def active?
+    frequency != "NONE" || chore_completions.none?
+  end
+
   # Next scheduled date on or after today; one-off chores keep their original due date.
   def next_due_at(now = Time.current)
     return due_at if due_at.blank? || frequency == "NONE"

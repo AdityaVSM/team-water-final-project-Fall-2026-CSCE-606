@@ -70,6 +70,13 @@ class ChoresController < ApplicationController
 
     chore = @household.chores.new(chore_params)
     chore.creator = current_user
+    template = apply_selected_template(chore) || apply_matching_template(chore)
+
+    if (existing = find_similar_active_chore(chore.title))
+      return redirect_to household_chores_path(@household, anchor: "all-chores"),
+                         alert: "“#{existing.title}” is already on your chore list, so a new one wasn't created."
+    end
+
     Chore.transaction do
       chore.save!
       assignee_ids.each { |user_id| chore.chore_assignments.create!(user_id:) }
@@ -82,9 +89,7 @@ class ChoresController < ApplicationController
       chore: chore,
       actor: current_user
     )
-    saved = save_as_template(chore)
-    redirect_to household_chores_path(@household),
-                notice: saved ? "Chore created and saved to your common chores." : "Chore created."
+    redirect_to household_chores_path(@household), notice: create_notice(chore, template)
   rescue ActiveRecord::RecordInvalid => error
     redirect_to household_chores_path(@household),
                 alert: error.record.errors.full_messages.to_sentence
@@ -205,16 +210,44 @@ class ChoresController < ApplicationController
     Chore.template(key) || @saved_templates.find { |saved| saved.id.to_s == ChoreTemplate.id_from_key(key) }&.to_template
   end
 
-  # Saves a custom chore as a household common chore when the user asked for it.
-  # Skips titles that already exist as a built-in or saved common chore.
-  def save_as_template(chore)
-    return false unless params[:save_as_template] == "1"
-    return false if Chore::TEMPLATES.any? { |template| template[:title].casecmp?(chore.title.squish) }
+  # A selected common chore fixes the name and category (those fields are
+  # locked in the form), and fills in its description when none was given.
+  def apply_selected_template(chore)
+    @saved_templates = @household.chore_templates
+    template = find_template(params[:template])
+    return unless template
 
-    template = @household.chore_templates.new(
+    chore.title = template[:title]
+    chore.category = template[:category]
+    chore.description = template[:description] if chore.description.blank?
+    template
+  end
+
+  # A typed title that is similar to a built-in or saved common chore reuses
+  # that common chore: its exact name, and its description when none was given.
+  def apply_matching_template(chore)
+    templates = Chore::TEMPLATES + @household.chore_templates.map(&:to_template)
+    template = ChoreTitleMatcher.find(chore.title, templates) { |candidate| candidate[:title] }
+    return unless template
+
+    chore.title = template[:title]
+    chore.description = template[:description] if chore.description.blank?
+    template
+  end
+
+  def find_similar_active_chore(title)
+    chores = @household.chores.includes(:chore_completions).order(:created_at).select(&:active?)
+    ChoreTitleMatcher.find(title, chores, &:title)
+  end
+
+  def create_notice(chore, template)
+    return "Chore created." unless params[:save_as_template] == "1"
+    return "Chore created using the existing common chore “#{template[:title]}”." if template
+
+    saved = @household.chore_templates.new(
       chore.slice(:title, :description, :category, :frequency).merge(creator: current_user)
-    )
-    template.save
+    ).save
+    saved ? "Chore created and saved to your common chores." : "Chore created."
   end
 
   # Pending: chores due today plus one-off chores whose due date has passed.
