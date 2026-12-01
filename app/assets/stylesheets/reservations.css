@@ -62,3 +62,7 @@
   .reservations-section-heading { align-items: start; flex-direction: column; gap: .3rem; }
   .reservation-item { gap: .65rem; }
 }
+@media (max-width: 768px) {
+  .dashboard-quick-tabs:has(.dashboard-reservations-tab) { display: flex; flex-wrap: wrap; gap: .35rem; }
+  .dashboard-quick-tabs:has(.dashboard-reservations-tab) .dashboard-tab-link { white-space: nowrap; word-break: normal; flex: 0 0 auto; padding: .55rem .65rem; }
+}
