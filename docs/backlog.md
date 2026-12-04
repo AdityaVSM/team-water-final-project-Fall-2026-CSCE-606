@@ -326,6 +326,30 @@ See the [chores user guide](us04/chores-user-guide.md) and the
 - Mark chores complete and keep completion history (#25)
 - Show expense due dates on the shared calendar (#40)
 
+### Notification Settings Model Enhancement
+
+- Related issues: #19 (In-app notifications) and #20 (Email notifications).
+- Status: Implemented and automated tests passing; pending PR review.
+- Removed the email notification settings link from the home page.
+- Added notification settings to the existing household notification panel.
+- Implemented a modal consistent with the profile avatar picker.
+- Added asynchronous preference saving without page navigation.
+- Preserved account-wide email preferences and existing in-app notifications.
+- Added request specs and Cucumber acceptance scenarios.
+- Updated user guide and system design documentation.
+
+Testing results:
+- RSpec: 548 examples, 0 failures.
+- Cucumber: 189 scenarios, 990 steps, all passed.
+- RSpec line coverage: 95.30%.
+- RSpec branch coverage: 80.76%.
+- Cucumber line coverage: 90.26%.
+- Cucumber branch coverage: 72.35%.
+- Combined line coverage: 97.26%.
+- Combined branch coverage: 84.96%.
+- Targeted RuboCop: 3 files inspected, 0 offenses.
+
+No additional migrations or deployment configuration required.
 ### US01 Extension — Household Deletion
 
 **Owner:** Aditi Chidambara

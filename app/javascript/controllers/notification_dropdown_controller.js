@@ -1,6 +1,22 @@
 import { Controller } from "@hotwired/stimulus"
 
 export default class extends Controller {
+
+  openSettings(event) {
+    event.preventDefault()
+
+    const dialog = document.getElementById(
+      "notification-settings-dialog"
+    )
+
+    if (!dialog) return
+
+    this.element.open = false
+
+    if (!dialog.open) dialog.showModal()
+  }
+
+
   closeOnOutsideClick(event) {
     if (!this.element.contains(event.target)) {
       this.element.open = false

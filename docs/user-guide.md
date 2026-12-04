@@ -322,17 +322,31 @@ Administrators manage updates to this information.
 
 ## 11. Email Notifications
 
-Roommate OS supports configurable email notifications for selected household activities, including certain expense, chore, membership, and rule-related events.
+Roommate OS supports configurable email notifications for
+selected household activities.
 
-To manage preferences:
+### 11.1 Manage Notification Preferences
 
-1. Log in.
-2. Open **Notification Preferences**.
-3. Review the available email notification settings.
-4. Enable or disable the relevant preferences.
-5. Save your changes.
+1. Log in and open a household.
+2. Click the notification bell in the navigation bar.
+3. Select **Notification Settings** from the notification panel.
+4. Enable or disable the available email notification categories:
+   - Bills & Expenses
+   - Chore Notifications
+   - Household Activities
+5. Select **Save Preferences**.
 
-Successful email delivery depends on the application's email configuration.
+Preferences are saved without navigating away from the current page.
+
+Select **Cancel**, the close icon, or press Escape to discard
+unsaved changes when no save is in progress.
+
+### 11.2 Important Information
+
+- Notification preferences apply across all households.
+- Email preferences do not disable in-app notifications.
+- Both administrators and regular members can manage their own preferences.
+- Successful email delivery depends on the application's email configuration.
 
 ## 12. Common Problems and Troubleshooting
 
