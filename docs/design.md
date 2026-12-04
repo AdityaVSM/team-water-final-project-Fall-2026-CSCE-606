@@ -343,3 +343,37 @@ Specification, 8). **Implementation Reference:** [PR #34](https://github.com/tam
   - `GET /:id/history`: Chronological audit log of revisions.
 - Authorization enforces session authentication (`require_login`) and household membership (`check_membership`). Accessing rules belonging to another household is rejected with 404 Not Found.
 - Server-rendered HTML styled with standard Roommate OS dashboard classes ensures complete usability across desktop and mobile browsers without requiring JavaScript.
+
+### Notification Settings Modal Design
+
+Email notification preferences are accessible through the
+existing household notification dropdown.
+
+#### Implementation
+
+- Removed the standalone settings link from the household
+  selection page.
+- Added a Notification Settings action to the household
+  notification dropdown.
+- Implemented a reusable HTML dialog using the existing
+  avatar picker design system.
+- Used Stimulus controllers to manage modal interactions,
+  asynchronous saving, cancellation, and feedback.
+- Extended NotificationPreferencesController to support
+  JSON responses while preserving existing HTML behavior.
+- Retained the existing NotificationPreference model and
+  email notification delivery services.
+
+#### Security and Data Integrity
+
+- Authentication is required to update preferences.
+- Users can modify only their own notification preferences.
+- Preferences are account-wide rather than household-specific.
+- Unsaved changes are discarded when the dialog closes.
+- Failed requests display an error instead of a success message.
+- Existing in-app notification functionality is preserved.
+
+#### Deployment
+
+No new database migrations, dependencies, or environment
+configuration variables are required.
