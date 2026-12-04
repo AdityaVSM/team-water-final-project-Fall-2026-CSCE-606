@@ -326,7 +326,7 @@ See the [chores user guide](us04/chores-user-guide.md) and the
 - Mark chores complete and keep completion history (#25)
 - Show expense due dates on the shared calendar (#40)
 
-### Notification Settings Modal Enhancement
+### Notification Settings Model Enhancement
 
 - Related issues: #19 (In-app notifications) and #20 (Email notifications).
 - Status: Implemented and automated tests passing; pending PR review.
@@ -350,3 +350,41 @@ Testing results:
 - Targeted RuboCop: 3 files inspected, 0 offenses.
 
 No additional migrations or deployment configuration required.
+### US01 Extension — Household Deletion
+
+**Owner:** Aditi Chidambara
+
+**Status:** Implemented and tested locally; pending PR review,
+merge, and production verification.
+
+#### Completed Functionality
+
+- Admin-only permanent household deletion.
+- Membership-scoped authorization.
+- Danger Zone section in the House Hub.
+- Confirmation warning before deletion.
+- Transactional deletion of household-specific data.
+- Preservation of user accounts and unrelated households.
+- Invalidation of the deleted household's invitation code.
+- Success and error feedback.
+
+#### Verification Evidence
+
+Full local regression suite on December 4, 2026:
+
+- RSpec: 554 examples, 0 failures.
+- Cucumber: 187 scenarios and 982 steps, all passed.
+- RSpec line coverage: 95.44%.
+- RSpec branch coverage: 80.86%.
+- Cucumber line coverage: 90.40%.
+- Cucumber branch coverage: 72.49%.
+
+Repository-wide RuboCop reported 58 formatting offenses
+outside the household deletion files.
+
+Final integration and production verification remain pending.
+
+Combined coverage results:
+- Combined line coverage: 97.39% (2244/2304 lines).
+- Combined branch coverage: 85.04% (671/789 branches).
+- All required line coverage thresholds have been satisfied.
