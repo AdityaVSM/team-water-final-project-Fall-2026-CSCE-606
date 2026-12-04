@@ -32,9 +32,11 @@ The current implementation includes:
 - Each household retains a reference to the user who created it.
 - Every household has a unique invitation code.
 
-The creator reference identifies the household creator. The merged
-calendar/chore module also uses it in `Household#admin?`; household creators
-receive an admin membership when creating a household.
+The creator reference identifies the original household creator.
+Household creators receive an admin membership when creating a household.
+`Household#admin?` checks the user's current household membership role,
+allowing administrative privileges to be transferred independently
+of the original creator.
 
 ### Authentication
 
@@ -343,3 +345,81 @@ Specification, 8). **Implementation Reference:** [PR #34](https://github.com/tam
   - `GET /:id/history`: Chronological audit log of revisions.
 - Authorization enforces session authentication (`require_login`) and household membership (`check_membership`). Accessing rules belonging to another household is rejected with 404 Not Found.
 - Server-rendered HTML styled with standard Roommate OS dashboard classes ensures complete usability across desktop and mobile browsers without requiring JavaScript.
+
+### US01 Household Deletion Design
+
+#### Architecture
+
+The household deletion feature follows the existing Rails MVC
+architecture and uses Active Record associations to remove
+household-specific records.
+
+#### Request Flow
+
+1. An administrator opens the House Hub.
+2. The Danger Zone partial displays the Delete Household action.
+3. Turbo displays a confirmation warning before form submission.
+4. The form submits DELETE /households/:id.
+5. HouseholdsController retrieves the household through
+   the authenticated user's household associations.
+6. Administrator permissions are checked inside a row-lock transaction.
+7. The household and its dependent records are deleted.
+8. The current household session reference is cleared.
+9. The administrator is redirected to the household selection page.
+
+#### Authorization
+
+- Authentication is required.
+- Only current household administrators may delete a household.
+- Authorization depends on the membership role, not the original
+  household creator.
+- Regular members and non-members cannot delete a household.
+- The deletion controls are hidden from regular members.
+- Server-side authorization is enforced independently of the UI.
+
+#### Data Integrity
+
+Household deletion uses Active Record dependent associations
+within a transaction.
+
+Household-specific records include:
+
+- Memberships
+- Events and shared personal events
+- Chores, templates, assignments, and completions
+- Expenses and expense participants
+- Rules, votes, and revision history
+- Inventory and shopping items
+- Inventory activity history
+- Household notifications
+
+Household memberships use dependent: :delete_all during complete
+household deletion to avoid unnecessary rule-voting callbacks.
+Individual membership removal continues to execute its callbacks.
+
+User accounts, unrelated households, private personal events,
+and individual class schedules are preserved.
+
+#### Design Decisions
+
+- Permanent deletion was chosen instead of soft deletion.
+- Existing dependent associations are reused.
+- The RESTful destroy action avoids unnecessary custom routes.
+- The Danger Zone is implemented as a reusable ERB partial.
+- Confirmation warnings reduce accidental deletion.
+- Row locking and transactions help maintain data consistency.
+- No additional database migration is required for this feature.
+
+#### Integration Considerations
+
+Shared resource and reservation cleanup must be verified after
+integration with PR #94.
+
+#### Testing
+
+Deletion-specific RSpec model and request tests cover authorization,
+dependent record deletion, invitation invalidation, UI visibility,
+and preservation of unrelated data.
+
+Cucumber scenarios cover successful deletion, unauthorized deletion,
+and deletion by the final remaining household administrator.

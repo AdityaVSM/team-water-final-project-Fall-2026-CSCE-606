@@ -1,6 +1,6 @@
 class HouseholdsController < ApplicationController
   before_action :require_login
-  before_action :set_household, only: %i[show regenerate_invite_code leave]
+  before_action :set_household, only: %i[show regenerate_invite_code leave destroy]
 
   def index
     redirect_to root_path
@@ -94,6 +94,32 @@ class HouseholdsController < ApplicationController
   end
 end
 
+  def destroy
+  deleted = @household.with_lock do
+    if @household.admin?(current_user)
+      @household.destroy!
+      true
+    else
+      false
+    end
+  end
+
+  if deleted
+    session.delete(:current_household_id)
+
+    redirect_to root_path,
+                notice: "Household deleted successfully.",
+                status: :see_other
+  else
+    redirect_to household_rules_path(@household),
+                alert: "Only an admin can delete the household.",
+                status: :see_other
+  end
+rescue ActiveRecord::RecordNotDestroyed, ActiveRecord::InvalidForeignKey
+  redirect_to household_rules_path(@household),
+              alert: "Unable to delete the household. Please try again.",
+              status: :see_other
+end
   private
 
   def household_params
