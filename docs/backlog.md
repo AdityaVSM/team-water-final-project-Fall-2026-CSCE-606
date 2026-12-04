@@ -373,3 +373,21 @@ Testing:
 - Cucumber branch coverage: 72.22%.
 
 No additional database migrations or deployment configuration required.
+
+### Household Activity History and Rename — Integration
+
+The activity audit logs and household rename features have been
+combined into a single feature branch based on the updated main.
+
+Final integration testing:
+- RSpec: 594 examples, 0 failures.
+- Cucumber: 193 scenarios, 1005 steps, all passed.
+- RSpec line coverage: 95.90%.
+- RSpec branch coverage: 81.77%.
+- Cucumber line coverage: 90.49%.
+- Cucumber branch coverage: 72.17%.
+- Combined line coverage: 97.72%.
+- Combined branch coverage: 85.78%.
+
+Both features passed regression testing alongside the calendar
+category filters introduced in PR #65.
