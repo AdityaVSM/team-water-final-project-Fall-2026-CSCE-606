@@ -377,3 +377,32 @@ For technical setup, database architecture, and deployment details, refer to the
 ---
 
 *This guide describes functionality documented or implemented on the main branch as of November 29, 2026. Features under development may become available after their corresponding pull requests are reviewed, merged, and deployed.*
+
+## 15. Delete a Household
+
+Household administrators can permanently delete a household
+when it is no longer needed.
+
+### Steps to Delete a Household
+
+1. Log in as a household administrator.
+2. Open the household you want to delete.
+3. Navigate to the **House Hub**.
+4. Locate the **Danger Zone** section.
+5. Select **Delete Household**.
+6. Review the confirmation warning and confirm the deletion.
+
+After successful deletion, the administrator is redirected
+to the household selection page.
+
+### Important Information
+
+- Only current household administrators can delete a household.
+- Deletion permanently removes household-specific records and memberships.
+- Existing invitation codes become invalid.
+- User accounts and unrelated households are preserved.
+- Private personal events and individual class schedules are preserved.
+- Household deletion cannot be undone.
+
+**Availability:** Implemented on `feature/delete-household`.
+Available in production after review, merge, and deployment.
