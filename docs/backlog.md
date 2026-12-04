@@ -33,14 +33,14 @@ Final production verification is still required after integrating the remaining 
 
 **Owner:** Bhaumik Patel
 **Tracking:** [Issue #90](https://github.com/tamu-edu-students/team-water-final-project-Fall-2026-CSCE-606/issues/90); estimate remains team-owned.
-**Status:** Implemented in [PR #94](https://github.com/tamu-edu-students/team-water-final-project-Fall-2026-CSCE-606/pull/94), ready for review. Full local verification passed: 565 RSpec examples and 190 Cucumber scenarios. GitHub CI, peer review, and the category-filter dependency (#65) are required before marking the complete story Done.
+**Status:** Implemented in [PR #94](https://github.com/tamu-edu-students/team-water-final-project-Fall-2026-CSCE-606/pull/94), ready for review. Full local verification passed: 582 RSpec examples and 190 Cucumber scenarios. The category filters from merged PR #65 are integrated and tested. GitHub CI, peer review, and merge remain required before marking the complete story Done.
 
 - Admins add household resources; members book slots and view who booked each resource.
 - Overlapping bookings are rejected with conflict feedback; PostgreSQL also protects against simultaneous requests.
 - Bookers/admins can edit or cancel bookings; household access and ownership are enforced.
 - Reservations appear in the household/personal calendar with links and date-prefilled booking forms.
 - Responsive booking UI, dark-mode styles, model/request/concurrency specs, and six acceptance scenarios are included.
-- Category controls remain in PR #65. See [resource reservation implementation and verification](resource-reservations.md).
+- Category controls from merged PR #65 filter reservations across day, week, and month views, including overnight bookings. See [resource reservation implementation and verification](resource-reservations.md).
 
 ### US01 — Household Creation & Invitations
 

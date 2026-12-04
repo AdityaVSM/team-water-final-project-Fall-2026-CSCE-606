@@ -2,7 +2,7 @@
 
 Owner: Bhaumik Patel. Tracking issue: [#90](https://github.com/tamu-edu-students/team-water-final-project-Fall-2026-CSCE-606/issues/90). No story-point estimate is assigned by this document.
 
-Implementation: [PR #94](https://github.com/tamu-edu-students/team-water-final-project-Fall-2026-CSCE-606/pull/94). Full local verification after integrating main `ce00db2`: 565 RSpec examples, 0 failures; 190 Cucumber scenarios and 1,005 steps passed. Peer review and GitHub CI remain the merge checks. Category controls depend on PR #65.
+Implementation: [PR #94](https://github.com/tamu-edu-students/team-water-final-project-Fall-2026-CSCE-606/pull/94). Full local verification after integrating main `fe88198`: 582 RSpec examples, 0 failures; 190 Cucumber scenarios and 1,005 steps passed. Peer review and GitHub CI remain the merge checks. Category controls from merged PR #65 are integrated and tested.
 
 ## User flow
 
@@ -23,7 +23,7 @@ Members can edit or cancel their own reservations. Household admins can edit or 
 
 `CalendarService#reservations_for` supplies `CalendarItem` values with `type: :reservation`, ID, resource name, start/end, booker and resource ID. It reads bookings directly; edits and cancellations require no event synchronization.
 
-The household calendar includes all household reservations. The personal calendar includes the current user's bookings. Multi-day bookings appear on every occupied date, with a midnight end excluded. Day/week views clip each reservation to that day's occupied hours. Calendar items open a specific booking even when it is past or beyond the first list page. Each day's Add menu opens a date-prefilled form. The category-filter acceptance criterion depends on PR #65, which recognizes `reservation`; those category controls are maintained separately. The day/week calendar and imported schedules merged in #86/#93 are preserved.
+The household calendar includes all household reservations. The personal calendar includes the current user's bookings. Multi-day bookings appear on every occupied date, with a midnight end excluded. Day/week views clip each reservation to that day's occupied hours. Calendar items open a specific booking even when it is past or beyond the first list page. Each day's Add menu opens a date-prefilled form. Category controls from merged PR #65 filter items before spreading reservations across occupied dates. Regression tests cover reservation inclusion/exclusion and personal-view scoping in day, week, and month views. The day/week calendar and imported schedules merged in #86/#93 are preserved.
 
 ## Routes
 

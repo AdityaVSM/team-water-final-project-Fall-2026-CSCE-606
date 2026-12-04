@@ -34,6 +34,7 @@
                role="gridcell" aria-label="<%= day[:date].strftime("%A, %B %-d, %Y") %>">
             <div class="dashboard-calendar-day-heading">
               <span class="dashboard-calendar-date"><%= day[:date].day %></span>
+              <span class="calendar-agenda-date"><%= day[:date].strftime("%A, %B %-d") %></span>
             </div>
             <ul class="dashboard-calendar-events">
               <% day[:events].each do |event, household_name| %>
@@ -63,6 +64,11 @@
                     <span class="dashboard-calendar-item-time"><%= event.attributes[:time_range] %></span>
                   <% end %>
                   <span class="dashboard-calendar-event-household"><%= household_name %></span>
+                  <details class="calendar-item-details">
+                    <summary>Details</summary>
+                    <time datetime="<%= event.start_timestamp.iso8601 %>"><%= event.start_timestamp.strftime("%b %-d, %-I:%M %p") %></time>
+                    <% if event.description.present? %><p><%= event.description %></p><% end %>
+                  </details>
                 </li>
               <% end %>
             </ul>
@@ -235,6 +241,6 @@
   <% end %>
 
   <% if @calendar_days.all? { |day| day[:events].empty? } %>
-    <p class="dashboard-calendar-empty">No events scheduled <%= @calendar_period == "day" ? "today." : (@calendar_period == "week" ? "this week." : "this month.") %></p>
+    <p class="dashboard-calendar-empty">No calendar items match these filters for this <%= @calendar_period %>.</p>
   <% end %>
 </section>

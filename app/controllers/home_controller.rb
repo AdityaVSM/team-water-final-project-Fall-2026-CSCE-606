@@ -1,6 +1,11 @@
 class HomeController < ApplicationController
   before_action :require_login
 
+  CALENDAR_CATEGORIES = {
+    "bill" => "Bills", "chore" => "Chores", "event" => "Events",
+    "guest_visit" => "Guest visits", "reservation" => "Reservations"
+  }.freeze
+
   def index
     session[:current_household_id] = nil
     @households = current_user.households.includes(:household_memberships).order(:name, :id)
@@ -23,7 +28,8 @@ class HomeController < ApplicationController
       period: @calendar_period,
       date: @calendar_date.iso8601,
       month: @calendar_month.strftime("%Y-%m"),
-      show_classes: @show_classes ? "1" : "0"
+      show_classes: @show_classes ? "1" : "0",
+      categories: @selected_categories.presence || [ "" ]
     }
   end
 
@@ -59,6 +65,8 @@ class HomeController < ApplicationController
   end
 
   def load_calendar
+    @calendar_categories = CALENDAR_CATEGORIES
+    @selected_categories = params.key?(:categories) ? Array(params[:categories]) & CALENDAR_CATEGORIES.keys : CALENDAR_CATEGORIES.keys
     @calendar_month = @calendar_date.beginning_of_month
     case @calendar_period
     when "day"
@@ -88,6 +96,11 @@ class HomeController < ApplicationController
       events.concat(calendar_service.personal_class_schedules_for(current_user, from:, to:))
     elsif @calendar_view == "household"
       events.concat(calendar_service.household_class_schedules_for(@calendar_households, from:, to:))
+    end
+    events = events.select do |event|
+      category = { "expense" => "bill", "personal_event" => "event" }.fetch(event.type.to_s, event.type.to_s)
+      # Imported schedules have their own visibility toggle.
+      event.type == :class_schedule || @selected_categories.include?(category)
     end
     events_by_date = Hash.new { |hash, date| hash[date] = [] }
     events.each do |event|

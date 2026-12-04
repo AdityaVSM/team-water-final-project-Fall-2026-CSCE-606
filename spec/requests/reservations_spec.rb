@@ -186,4 +186,24 @@ RSpec.describe "Resource reservations", type: :request do
       expect(Nokogiri::HTML(response.body).css(".reservation-item").text).to include("Slot 25")
     end
   end
+
+  %w[day week month].each do |period|
+    it "applies reservation category filters to overnight bookings in #{period} view" do
+      booking = resource.reservations.create!(user: roommate, starts_at: "2027-02-01T23:00", ends_at: "2027-02-03T00:00")
+      sign_in(member)
+      context = { date: "2027-02-02", period: period, household_id: household.id, view: "household" }
+      get calendar_path, params: context.merge(categories: [ "reservation" ])
+      expect(response).to have_http_status(:ok)
+      cards = Nokogiri::HTML(response.body).css(".dashboard-calendar-item--reservation")
+      expect(cards.size).to eq(period == "day" ? 1 : 2)
+      expect(cards.css("a").map { |link| link["href"] }.uniq).to eq([ household_reservation_path(household, booking) ])
+
+      get calendar_path, params: context.merge(categories: [ "bill" ])
+      expect(response).to have_http_status(:ok)
+      expect(Nokogiri::HTML(response.body).css(".dashboard-calendar-item--reservation")).to be_empty
+
+      get calendar_path, params: context.merge(categories: [ "reservation" ], view: "personal")
+      expect(Nokogiri::HTML(response.body).css(".dashboard-calendar-item--reservation")).to be_empty
+    end
+  end
 end
