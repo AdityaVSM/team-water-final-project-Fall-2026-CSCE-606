@@ -2,7 +2,7 @@
 <% content_for :title, "#{calendar_title} | Roommate OS" %>
 <div class="dashboard-shell">
   <%= render "shared/dashboard_header" %>
-  <main id="dashboard-main" class="dashboard-main">
+  <main id="dashboard-main" class="dashboard-main <%= 'hide-class-schedules' unless @show_classes %>">
     <% if defined?(@household) && @household.present? %>
       <nav class="dashboard-breadcrumb" aria-label="Breadcrumb">
         <%= link_to "Your households", root_path %>
@@ -20,6 +20,28 @@
           <%= @calendar_view == "household" ? "The complete schedule for the selected household(s)." : "Events and tasks assigned to you, plus your personal events." %>
         </p>
       </div>
+      <div class="dashboard-heading-actions" data-controller="class-toggle">
+        <label class="class-schedule-toggle" for="toggle-class-schedule" title="Toggle visibility of imported schedules">
+          <input type="checkbox" id="toggle-class-schedule" class="class-schedule-toggle-input"
+                 <%= "checked" if @show_classes %>
+                 data-class-toggle-target="checkbox"
+                 data-action="change->class-toggle#toggle"
+                 aria-label="Show imported schedules">
+          <span class="class-schedule-toggle-slider" aria-hidden="true"></span>
+          <span class="class-schedule-toggle-text">Imported Schedules</span>
+        </label>
+        <button type="button" class="dashboard-button"
+                id="open-upload-schedule-btn"
+                onclick="document.getElementById('upload-schedule-dialog').showModal()"
+                title="Upload .ics schedule file">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" style="margin-right: 0.35rem; vertical-align: -2px;">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="17 8 12 3 7 8"/>
+            <line x1="12" y1="3" x2="12" y2="15"/>
+          </svg>
+          Upload Schedule (.ics)
+        </button>
+      </div>
     </div>
     <div data-controller="calendar-filter"
          data-action="change->calendar-filter#submit turbo:before-cache@document->calendar-filter#reset turbo:fetch-request-error@document->calendar-filter#reset">
@@ -36,6 +58,21 @@
             Household calendar
           </label>
         </fieldset>
+        <fieldset class="dashboard-calendar-period-toggle">
+          <legend>Period</legend>
+          <label class="<%= "is-selected" if @calendar_period == "day" %>">
+            <%= radio_button_tag :period, "day", @calendar_period == "day" %>
+            Today
+          </label>
+          <label class="<%= "is-selected" if @calendar_period == "week" %>">
+            <%= radio_button_tag :period, "week", @calendar_period == "week" %>
+            1 Week
+          </label>
+          <label class="<%= "is-selected" if @calendar_period == "month" %>">
+            <%= radio_button_tag :period, "month", @calendar_period == "month" %>
+            Month
+          </label>
+        </fieldset>
         <% if @households.size > 1 %>
           <div class="dashboard-calendar-household-select">
             <%= label_tag :household_id, "Household" %>
@@ -44,9 +81,8 @@
                                               @selected_household&.id || "all") %>
           </div>
         <% end %>
-        <%= hidden_field_tag :month, @calendar_month.strftime("%Y-%m") %>
         <% if @households.size <= 1 %>
-          <%= hidden_field_tag :household_id, @calendar_params[:household_id] %>
+          <%= hidden_field_tag :household_id, @selected_household&.id || "all" %>
         <% end %>
         <%= hidden_field_tag "categories[]", "", id: nil %>
         <fieldset class="calendar-filters">
@@ -57,8 +93,11 @@
               <%= label %>
             </label>
           <% end %>
-          <%= link_to "Show all", calendar_path(@calendar_params.except(:categories).merge(month: @calendar_month.strftime("%Y-%m"))) %>
+          <%= link_to "Show all", calendar_path(@calendar_params.except(:categories)), class: "calendar-show-all" %>
         </fieldset>
+        <%= hidden_field_tag :date, @calendar_date.iso8601 %>
+        <%= hidden_field_tag :month, @calendar_month.strftime("%Y-%m") %>
+        <%= hidden_field_tag :show_classes, (@show_classes ? "1" : "0"), id: "calendar-show-classes-input" %>
       <% end %>
       <%= render "calendar" %>
       <div class="dashboard-calendar-loading" role="status" aria-live="polite"
@@ -69,5 +108,37 @@
         </div>
       </div>
     </div>
+
+    <!-- Upload Imported Schedule Dialog -->
+    <dialog id="upload-schedule-dialog" class="schedule-upload-dialog" aria-labelledby="upload-dialog-title">
+      <div class="schedule-dialog-header">
+        <h2 id="upload-dialog-title">Upload Schedule (.ics)</h2>
+        <button type="button" class="schedule-dialog-close" onclick="this.closest('dialog').close()" aria-label="Close dialog">&times;</button>
+      </div>
+      <p class="schedule-dialog-desc">
+        Upload a <code>.ics</code> calendar file exported from your school portal (such as Howdy) or any calendar app (Google Calendar, Apple Calendar, Outlook).
+        Your imported schedule blocks will appear on your calendar and be visible to your household roommates.
+      </p>
+      <div class="schedule-dialog-privacy-note">
+        <strong>Privacy Note:</strong> Event titles, course codes, and locations are not stored or displayed. Only busy time blocks will appear on the calendar.
+      </div>
+      <%= form_with url: upload_class_schedule_path, method: :post, multipart: true, class: "schedule-upload-form" do |f| %>
+        <%= hidden_field_tag :view, @calendar_view %>
+        <%= hidden_field_tag :household_id, @selected_household&.id %>
+        <%= hidden_field_tag :period, @calendar_period %>
+        <%= hidden_field_tag :date, @calendar_date.iso8601 %>
+        <%= hidden_field_tag :month, @calendar_month.strftime("%Y-%m") %>
+        <%= hidden_field_tag :show_classes, (@show_classes ? "1" : "0") %>
+        <div class="schedule-upload-file-box">
+          <label for="schedule_file" class="schedule-file-label">Choose .ics file</label>
+          <%= file_field_tag :schedule_file, accept: ".ics,text/calendar", required: true, id: "schedule_file", class: "schedule-file-input" %>
+          <small class="schedule-file-hint">Select a .ics file exported from your calendar or portal</small>
+        </div>
+        <div class="schedule-upload-actions">
+          <button type="button" class="dashboard-button dashboard-button-secondary" onclick="this.closest('dialog').close()">Cancel</button>
+          <%= f.submit "Upload and Import", class: "dashboard-button" %>
+        </div>
+      <% end %>
+    </dialog>
   </main>
 </div>

@@ -69,6 +69,17 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_29_171118) do
     t.check_constraint "frequency::text = ANY (ARRAY['NONE'::character varying, 'DAILY'::character varying, 'WEEKLY'::character varying, 'MONTHLY'::character varying]::text[])", name: "chores_valid_frequency"
   end
 
+  create_table "class_schedules", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.datetime "start_time", null: false
+    t.datetime "end_time", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["start_time", "end_time"], name: "index_class_schedules_on_times"
+    t.index ["user_id", "start_time", "end_time"], name: "index_class_schedules_on_user_and_times"
+    t.index ["user_id"], name: "index_class_schedules_on_user_id"
+  end
+
   create_table "event_attendees", id: false, force: :cascade do |t|
     t.bigint "event_id", null: false
     t.bigint "user_id", null: false
@@ -166,6 +177,23 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_29_171118) do
     t.index ["invite_code"], name: "index_households_on_invite_code", unique: true
   end
 
+  create_table "inventory_activities", force: :cascade do |t|
+    t.bigint "household_id", null: false
+    t.bigint "inventory_item_id"
+    t.bigint "user_id"
+    t.string "action", null: false
+    t.string "item_name", limit: 100, null: false
+    t.string "room", null: false
+    t.jsonb "details", default: {}, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["household_id", "updated_at"], name: "index_inventory_activities_on_household_id_and_updated_at"
+    t.index ["household_id"], name: "index_inventory_activities_on_household_id"
+    t.index ["inventory_item_id"], name: "index_inventory_activities_on_inventory_item_id"
+    t.index ["user_id"], name: "index_inventory_activities_on_user_id"
+    t.check_constraint "action::text = ANY (ARRAY['added'::character varying, 'updated'::character varying, 'removed'::character varying, 'restocked'::character varying]::text[])", name: "inventory_activities_valid_action"
+  end
+
   create_table "inventory_items", force: :cascade do |t|
     t.bigint "household_id", null: false
     t.string "room", null: false
@@ -174,6 +202,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_29_171118) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.integer "low_stock_threshold", default: 0, null: false
+    t.string "owner", limit: 50
     t.index "household_id, room, lower((name)::text)", name: "index_inventory_items_on_household_room_and_name", unique: true
     t.index ["household_id"], name: "index_inventory_items_on_household_id"
     t.check_constraint "low_stock_threshold >= 0 AND low_stock_threshold <= 9999", name: "inventory_items_valid_low_stock_threshold"
@@ -314,6 +343,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_29_171118) do
   add_foreign_key "chore_templates", "users", column: "created_by_id"
   add_foreign_key "chores", "households", on_delete: :cascade
   add_foreign_key "chores", "users", column: "created_by_id"
+  add_foreign_key "class_schedules", "users", on_delete: :cascade
   add_foreign_key "event_attendees", "events", primary_key: "event_id", on_delete: :cascade
   add_foreign_key "event_attendees", "users", on_delete: :cascade
   add_foreign_key "event_exceptions", "events", primary_key: "event_id", on_delete: :cascade
@@ -327,6 +357,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_29_171118) do
   add_foreign_key "household_memberships", "households"
   add_foreign_key "household_memberships", "users"
   add_foreign_key "households", "users", column: "creator_id"
+  add_foreign_key "inventory_activities", "households", on_delete: :cascade
+  add_foreign_key "inventory_activities", "inventory_items", on_delete: :nullify
+  add_foreign_key "inventory_activities", "users", on_delete: :nullify
   add_foreign_key "inventory_items", "households", on_delete: :cascade
   add_foreign_key "notification_preferences", "users"
   add_foreign_key "notifications", "households"

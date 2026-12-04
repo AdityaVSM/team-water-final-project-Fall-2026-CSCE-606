@@ -64,3 +64,12 @@ Feature: Shared calendar integration
     When I create a "NONE" calendar event through the API
     Then invalid single-event updates are rejected
     And the event appears in my calendar and household feed
+
+  Scenario: Weekly and monthly events appear in calendar feed
+    When I create a "WEEKLY" calendar event through the API
+    Then the event appears in my calendar and household feed
+    When I delete the whole event
+    And I create a "MONTHLY" calendar event through the API
+    Then the event appears in my calendar and household feed
+    When I delete the whole event
+

@@ -14,9 +14,11 @@ export default class extends Controller {
 
     this.submitting = true
     this.formTarget.setAttribute("aria-busy", "true")
-    this.element.querySelectorAll(".dashboard-calendar-view-toggle label").forEach((label) => {
-      const selected = label.querySelector("input").checked
-      label.classList.toggle("is-selected", selected)
+    this.element.querySelectorAll(".dashboard-calendar-view-toggle label, .dashboard-calendar-period-toggle label").forEach((label) => {
+      const input = label.querySelector("input")
+      if (input) {
+        label.classList.toggle("is-selected", input.checked)
+      }
     })
     this.statusTarget.hidden = false
     this.formTarget.requestSubmit()

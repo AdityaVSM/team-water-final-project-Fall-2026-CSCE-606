@@ -3,7 +3,8 @@
 <% mine = @chores.count { |chore| chore.assignees.include?(current_user) } %>
 <div class="dashboard-shell">
   <%= render "shared/dashboard_header" %>
-  <main id="dashboard-main" class="dashboard-main chores-page" data-controller="chore-filter chore-templates">
+  <main id="dashboard-main" class="dashboard-main chores-page" data-controller="chore-filter chore-templates"
+        data-chore-templates-existing-value="<%= @chores.select(&:active?).map(&:title).to_json %>">
     <nav class="dashboard-breadcrumb" aria-label="Breadcrumb">
       <%= link_to "Your households", root_path %>
       <span aria-hidden="true">/</span>
@@ -114,6 +115,7 @@
                             class: "chore-template#{' is-selected' if @active_template == template[:key]}#{' chore-template--saved' if saved}",
                             data: { action: "click->chore-templates#apply",
                                     chore_templates_target: "template",
+                                    key: template[:key],
                                     title: template[:title], description: template[:description].to_s,
                                     category: template[:category], frequency: template[:frequency],
                                     turbo: false } do %>

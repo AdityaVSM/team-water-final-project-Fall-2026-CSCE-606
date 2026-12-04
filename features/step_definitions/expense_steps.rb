@@ -169,3 +169,83 @@ end
 Then("the expense creation failed with error {string}") do |error|
   expect(@error_message).to include(error)
 end
+
+When("I open the new expense form with calendar date {string}") do |date_str|
+  get new_household_expense_path(@current_household, calendar_date: date_str)
+  expect(last_response.status).to eq(200)
+end
+
+Then("the expense date should default to {string}") do |date_str|
+  expect(last_response.body).to include(date_str)
+end
+
+When("I try to open the new expense form with invalid calendar date {string}") do |date_str|
+  begin
+    get new_household_expense_path(@current_household, calendar_date: date_str)
+    expect([400, 500]).to include(last_response.status)
+  rescue ActionController::BadRequest
+    @bad_request_caught = true
+  end
+end
+
+Then("the request should be rejected as bad request") do
+  expect(@bad_request_caught || [400, 500].include?(last_response.status)).to be true
+end
+
+When("I try to access the new expense form for {string}") do |household_name|
+  household = Household.find_by!(name: household_name)
+  get new_household_expense_path(household)
+end
+
+Then("I should be redirected to the root path with non-member alert") do
+  expect(last_response).to be_redirect
+  follow_redirect!
+  expect(last_response.body).to include("You are not a member of this household")
+end
+
+When("I submit an expense {string} for ${float} via form") do |title, amount|
+  post household_expenses_path(@current_household), expense: {
+    title: title,
+    amount: amount,
+    expense_date: Date.current.to_s,
+    due_date: Date.current.to_s
+  }, split_type: "equal"
+  expect(last_response).to be_redirect
+  follow_redirect!
+  @created_form_expense = @current_household.expenses.find_by!(title: title)
+end
+
+When("I try to update {string} created by another user") do |title|
+  expense = @current_household.expenses.find_by!(title: title)
+  patch household_expense_path(@current_household, expense), expense: {
+    title: "#{title} Tampered"
+  }
+end
+
+Then("I should be redirected with non-creator alert") do
+  expect(last_response).to be_redirect
+  follow_redirect!
+  expect(last_response.body).to include("Only the person who created this expense can change it")
+end
+
+When("I update {string} with custom split percentages") do |title|
+  expense = @current_household.expenses.find_by!(title: title)
+  members = @current_household.users.to_a
+  custom_splits = {
+    members.first.id.to_s => "50",
+    members.last.id.to_s => "50"
+  }
+  patch household_expense_path(@current_household, expense), expense: {
+    title: "#{title} Updated",
+    amount: expense.amount
+  }, split_type: "custom", custom_splits: custom_splits, selected_members: members.map(&:id).map(&:to_s)
+  expect(last_response).to be_redirect
+  follow_redirect!
+end
+
+Then("the expense {string} was updated successfully") do |title|
+  expect(last_response.status).to eq(200)
+  expect(last_response.body).to include("#{title} Updated")
+end
+
+

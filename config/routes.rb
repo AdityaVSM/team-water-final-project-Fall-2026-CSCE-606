@@ -1,4 +1,5 @@
 Rails.application.routes.draw do
+  resources :notifications, only: %i[update]
   # Define your application routes per the DSL in https://guides.rubyonrails.org/routing.html
 
   # Reveal health status on /up that returns 200 if the app boots with no exceptions, otherwise 500.
@@ -12,6 +13,8 @@ Rails.application.routes.draw do
   # Defines the root path route ("/")
   # root "posts#index"
   get "/calendar", to: "home#calendar", as: :calendar
+  post "/calendar/upload_schedule", to: "class_schedules#create", as: :upload_class_schedule
+  delete "/calendar/clear_schedule", to: "class_schedules#destroy", as: :clear_class_schedule
   resources :personal_events, only: %i[new create show edit update destroy]
   get "households/:household_id/calendar", to: "calendars#show"
   resources :households, only: [] do
@@ -53,6 +56,7 @@ Rails.application.routes.draw do
        patch :adjust
      end
     end
+    resources :inventory_activities, path: "inventory/history", only: :index
     resources :shopping_items, path: "shopping", only: %i[create destroy] do
       member do
         patch :purchase

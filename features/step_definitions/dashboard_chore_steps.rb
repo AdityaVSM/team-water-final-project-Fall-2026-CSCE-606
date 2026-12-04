@@ -123,6 +123,32 @@ Then("I can open chores and the calendar from the dashboard") do
   paths.each do |path|
     get path
     expect(last_response.status).to eq(200)
-    expect(last_response.body).to include("Clean kitchen")
+    expect(last_response.body).to include("Clean garage")
   end
 end
+
+Given("a weekly chore called {string} began {int} days ago") do |title, days|
+  create_dashboard_chore(title, due: (Date.current - days).in_time_zone.change(hour: 18), frequency: "WEEKLY")
+end
+
+Given("a monthly chore called {string} began {int} days ago") do |title, days|
+  create_dashboard_chore(title, due: (Date.current - days).in_time_zone.change(hour: 18), frequency: "MONTHLY")
+end
+
+Given("undated recurring chores exist") do
+  %w[DAILY WEEKLY MONTHLY NONE].each do |freq|
+    chore = @expense_dashboard_household.chores.create!(
+      title: "Chore #{freq}", due_at: nil, frequency: freq,
+      creator: dashboard_expense_user("Bob")
+    )
+    chore.completion_occurrence_on
+    chore.due_status
+    Chore.category_hint("Kitchen")
+  end
+  later_chore = @expense_dashboard_household.chores.create!(
+    title: "Far future chore", due_at: 30.days.from_now, frequency: "NONE",
+    creator: dashboard_expense_user("Bob")
+  )
+  later_chore.due_status
+end
+

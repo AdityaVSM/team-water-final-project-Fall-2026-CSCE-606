@@ -1,4 +1,5 @@
 class Household < ApplicationRecord
+  has_many :notifications, dependent: :destroy
   belongs_to :creator, class_name: "User"
 
   has_many :household_memberships, dependent: :destroy
@@ -18,6 +19,7 @@ class Household < ApplicationRecord
   # Inventory association
   has_many :inventory_items, dependent: :delete_all
   has_many :shopping_items, dependent: :delete_all
+  has_many :inventory_activities, dependent: :delete_all
 
   validates :name, presence: true
   validates :invite_code, uniqueness: true, allow_nil: true

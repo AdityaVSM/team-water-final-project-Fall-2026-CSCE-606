@@ -1,89 +1,238 @@
-<section class="dashboard-calendar" aria-labelledby="calendar-heading">
+<section class="dashboard-calendar" aria-labelledby="calendar-heading" data-controller="calendar-scroll">
   <div class="dashboard-calendar-heading">
     <div>
       <p class="dashboard-eyebrow">Your schedule</p>
       <h2 id="calendar-heading">Calendar</h2>
     </div>
-    <nav class="dashboard-calendar-nav" aria-label="Calendar month">
-      <%= link_to calendar_path(@calendar_params.merge(month: (@calendar_month - 1.month).strftime("%Y-%m"))),
+    <nav class="dashboard-calendar-nav" aria-label="Calendar navigation">
+      <%= link_to "Today", calendar_path(@calendar_params.merge(date: Date.current.iso8601, month: Date.current.strftime("%Y-%m"))),
+                  class: "dashboard-calendar-today-button",
+                  aria: { label: "Jump to today" } %>
+      <%= link_to calendar_path(calendar_nav_prev_params),
                   class: "dashboard-calendar-nav-button",
-                  aria: { label: "Previous month" } do %>
+                  aria: { label: "Previous" } do %>
         <span aria-hidden="true">&larr;</span>
       <% end %>
-      <strong><%= @calendar_month.strftime("%B %Y") %></strong>
-      <%= link_to "Today", calendar_path(@calendar_params.merge(month: Date.current.strftime("%Y-%m"))), class: "dashboard-button dashboard-button-secondary" %>
-      <%= link_to calendar_path(@calendar_params.merge(month: (@calendar_month + 1.month).strftime("%Y-%m"))),
+      <strong><%= calendar_period_title %></strong>
+      <%= link_to calendar_path(calendar_nav_next_params),
                   class: "dashboard-calendar-nav-button",
-                  aria: { label: "Next month" } do %>
+                  aria: { label: "Next" } do %>
         <span aria-hidden="true">&rarr;</span>
       <% end %>
     </nav>
   </div>
-  <div class="dashboard-calendar-scroll">
-    <div class="dashboard-calendar-grid" role="grid" aria-labelledby="calendar-heading">
-      <% %w[Sunday Monday Tuesday Wednesday Thursday Friday Saturday].each do |weekday| %>
-        <div class="dashboard-calendar-weekday" role="columnheader"><%= weekday %></div>
-      <% end %>
-      <% @calendar_days.each do |day| %>
-        <div class="dashboard-calendar-day<%= " is-outside-month" unless day[:date].month == @calendar_month.month %><%= " is-today" if day[:date] == Date.current %>"
-             role="gridcell" aria-label="<%= day[:date].strftime("%A, %B %-d, %Y") %>">
-          <div class="dashboard-calendar-day-heading">
-            <span class="calendar-agenda-date"><%= day[:date].strftime("%A, %B %-d") %></span>
-            <span class="dashboard-calendar-date"><%= day[:date].day %></span>
-          </div>
-          <ul class="dashboard-calendar-events">
-            <% day[:events].each do |event, household_name| %>
-              <li class="dashboard-calendar-item dashboard-calendar-item--<%= event.type %>"
-                  title="<%= "#{event.name} — #{household_name}" %>">
-                <% if event.type != :event %>
-                  <span class="dashboard-calendar-item-type"><%= event.type.to_s.humanize %></span>
-                <% end %>
-                <% if event.type == :expense %>
-                  <%= link_to event.name, household_expense_path(event.household_id, event.id),
-                              class: "dashboard-calendar-event-name" %>
-                  <span class="dashboard-calendar-item-amount"><%= number_to_currency(event.attributes[:amount]) %></span>
-                <% elsif event.type == :chore %>
-                  <%= link_to event.name,
-                              household_chores_path(event.household_id, anchor: "chore-#{event.chore_id}"),
-                              class: "dashboard-calendar-event-name" %>
-                <% elsif event.type == :personal_event %>
-                  <%= link_to event.name, personal_event_path(event.id),
-                              class: "dashboard-calendar-event-name" %>
-                <% else %>
-                  <span class="dashboard-calendar-event-name"><%= event.name %></span>
-                <% end %>
-                <span class="dashboard-calendar-event-household"><%= household_name %></span>
-                <details>
-                  <summary>Details</summary>
-                  <time datetime="<%= event.start_timestamp.iso8601 %>"><%= event.start_timestamp.strftime("%b %-d, %-I:%M %p %Z") %></time>
-                  <% if event.end_timestamp && event.end_timestamp != event.start_timestamp %>
-                    <p>Until <%= event.end_timestamp.strftime("%b %-d, %-I:%M %p %Z") %></p>
+
+  <% if @calendar_period == "month" %>
+    <div class="dashboard-calendar-scroll">
+      <div class="dashboard-calendar-grid" role="grid" aria-labelledby="calendar-heading">
+        <% %w[Sunday Monday Tuesday Wednesday Thursday Friday Saturday].each do |weekday| %>
+          <div class="dashboard-calendar-weekday" role="columnheader"><%= weekday %></div>
+        <% end %>
+        <% @calendar_days.each do |day| %>
+          <div class="dashboard-calendar-day<%= " is-outside-month" unless day[:date].month == @calendar_month.month %><%= " is-today" if day[:date] == Date.current %>"
+               data-date="<%= day[:date].iso8601 %>"
+               role="gridcell" aria-label="<%= day[:date].strftime("%A, %B %-d, %Y") %>">
+            <div class="dashboard-calendar-day-heading">
+              <span class="dashboard-calendar-date"><%= day[:date].day %></span>
+              <span class="calendar-agenda-date"><%= day[:date].strftime("%A, %B %-d") %></span>
+            </div>
+            <ul class="dashboard-calendar-events">
+              <% day[:events].each do |event, household_name| %>
+                <li class="dashboard-calendar-item dashboard-calendar-item--<%= event.type %>"
+                    <% if event.type == :class_schedule && !@show_classes %>hidden aria-hidden="true"<% end %>
+                    title="<%= "#{event.name} — #{household_name}" %>">
+                  <% if event.type != :event %>
+                    <span class="dashboard-calendar-item-type"><%= event.type == :class_schedule ? "Imported schedule" : event.type.to_s.humanize %></span>
                   <% end %>
-                  <% if event.description.present? %><p><%= event.description %></p><% end %>
-                </details>
-              </li>
-            <% end %>
-          </ul>
-          <button type="button" class="dashboard-calendar-add-button"
-                  popovertarget="calendar-add-<%= day[:date].iso8601 %>"
-                  aria-label="Add to <%= day[:date].strftime("%B %-d") %>">+ Add</button>
-          <div id="calendar-add-<%= day[:date].iso8601 %>" class="dashboard-calendar-add-menu" popover>
-            <strong>Add to <%= day[:date].strftime("%B %-d") %></strong>
-            <% @calendar_households.each do |household| %>
-              <div class="dashboard-calendar-add-household">
-                <span><%= household.name %></span>
-                <%= link_to "Chore", household_chores_path(household, due_on: day[:date].iso8601,
-                                                                     anchor: "create-chore-heading") %>
-                <%= link_to "Expense", new_household_expense_path(household, calendar_date: day[:date].iso8601) %>
+                  <% if event.type == :expense %>
+                    <%= link_to event.name, household_expense_path(event.household_id, event.id),
+                                class: "dashboard-calendar-event-name" %>
+                    <span class="dashboard-calendar-item-amount"><%= number_to_currency(event.attributes[:amount]) %></span>
+                  <% elsif event.type == :chore %>
+                    <%= link_to event.name,
+                                household_chores_path(event.household_id, anchor: "chore-#{event.chore_id}"),
+                                class: "dashboard-calendar-event-name" %>
+                  <% elsif event.type == :personal_event %>
+                    <%= link_to event.name, personal_event_path(event.id),
+                                class: "dashboard-calendar-event-name" %>
+                  <% else %>
+                    <span class="dashboard-calendar-event-name"><%= event.name %></span>
+                  <% end %>
+                  <% if event.type == :class_schedule && event.attributes&.dig(:time_range).present? %>
+                    <span class="dashboard-calendar-item-time"><%= event.attributes[:time_range] %></span>
+                  <% end %>
+                  <span class="dashboard-calendar-event-household"><%= household_name %></span>
+                  <details class="calendar-item-details">
+                    <summary>Details</summary>
+                    <time datetime="<%= event.start_timestamp.iso8601 %>"><%= event.start_timestamp.strftime("%b %-d, %-I:%M %p") %></time>
+                    <% if event.description.present? %><p><%= event.description %></p><% end %>
+                  </details>
+                </li>
+              <% end %>
+            </ul>
+            <button type="button" class="dashboard-calendar-add-button"
+                    popovertarget="calendar-add-<%= day[:date].iso8601 %>"
+                    aria-label="Add to <%= day[:date].strftime("%B %-d") %>">+ Add</button>
+            <div id="calendar-add-<%= day[:date].iso8601 %>" class="dashboard-calendar-add-menu" popover>
+              <strong>Add to <%= day[:date].strftime("%B %-d") %></strong>
+              <% @calendar_households.each do |household| %>
+                <div class="dashboard-calendar-add-household">
+                  <span><%= household.name %></span>
+                  <%= link_to "Chore", household_chores_path(household, due_on: day[:date].iso8601,
+                                                                       anchor: "create-chore-heading") %>
+                  <%= link_to "Expense", new_household_expense_path(household, calendar_date: day[:date].iso8601) %>
+                </div>
+              <% end %>
+              <%= link_to "Personal event", new_personal_event_path(date: day[:date].iso8601) %>
+            </div>
+          </div>
+        <% end %>
+      </div>
+    </div>
+  <% else %>
+    <div class="dashboard-calendar-time-view dashboard-calendar-time-view--<%= @calendar_period %>">
+      <!-- Day Header Row -->
+      <div class="dashboard-time-header-row">
+        <div class="dashboard-time-header-corner" aria-hidden="true">Time</div>
+        <div class="dashboard-time-header-days" style="--time-grid-columns: <%= @calendar_days.size %>;">
+          <% @calendar_days.each do |day| %>
+            <div class="dashboard-time-header-day<%= " is-today" if day[:date] == Date.current %>"
+                 data-date="<%= day[:date].iso8601 %>">
+              <span class="dashboard-time-header-weekday"><%= day[:date].strftime("%a") %></span>
+              <span class="dashboard-time-header-number"><%= day[:date].day %></span>
+              <button type="button" class="dashboard-time-header-add"
+                      popovertarget="calendar-add-<%= day[:date].iso8601 %>"
+                      aria-label="Add to <%= day[:date].strftime("%B %-d") %>" title="Add event or task">+</button>
+              <div id="calendar-add-<%= day[:date].iso8601 %>" class="dashboard-calendar-add-menu" popover>
+                <strong>Add to <%= day[:date].strftime("%B %-d") %></strong>
+                <% @calendar_households.each do |household| %>
+                  <div class="dashboard-calendar-add-household">
+                    <span><%= household.name %></span>
+                    <%= link_to "Chore", household_chores_path(household, due_on: day[:date].iso8601,
+                                                                         anchor: "create-chore-heading") %>
+                    <%= link_to "Expense", new_household_expense_path(household, calendar_date: day[:date].iso8601) %>
+                  </div>
+                <% end %>
+                <%= link_to "Personal event", new_personal_event_path(date: day[:date].iso8601) %>
+              </div>
+            </div>
+          <% end %>
+        </div>
+      </div>
+
+      <!-- All-Day Section -->
+      <% has_allday = @calendar_days.any? { |day| day[:events].any? { |e, _| !timed_calendar_event?(e) } } %>
+      <% if has_allday %>
+        <div class="dashboard-time-allday-row">
+          <div class="dashboard-time-allday-label">All-day</div>
+          <div class="dashboard-time-allday-days" style="--time-grid-columns: <%= @calendar_days.size %>;">
+            <% @calendar_days.each do |day| %>
+              <div class="dashboard-time-allday-day">
+                <% allday_events = day[:events].reject { |e, _| timed_calendar_event?(e) } %>
+                <% allday_events.each do |event, household_name| %>
+                  <div class="dashboard-calendar-item dashboard-calendar-item--allday dashboard-calendar-item--<%= event.type %>"
+                       <% if event.type == :class_schedule && !@show_classes %>hidden aria-hidden="true"<% end %>
+                       title="<%= "#{event.name} — #{household_name}" %>">
+                    <% if event.type == :expense %>
+                      <%= link_to event.name, household_expense_path(event.household_id, event.id),
+                                  class: "dashboard-calendar-event-name" %>
+                      <span class="dashboard-calendar-item-amount"><%= number_to_currency(event.attributes[:amount]) %></span>
+                    <% elsif event.type == :chore %>
+                      <%= link_to event.name,
+                                  household_chores_path(event.household_id, anchor: "chore-#{event.chore_id}"),
+                                  class: "dashboard-calendar-event-name" %>
+                    <% elsif event.type == :personal_event %>
+                      <%= link_to event.name, personal_event_path(event.id),
+                                  class: "dashboard-calendar-event-name" %>
+                    <% else %>
+                      <span class="dashboard-calendar-event-name"><%= event.name %></span>
+                    <% end %>
+                  </div>
+                <% end %>
               </div>
             <% end %>
-            <%= link_to "Personal event", new_personal_event_path(date: day[:date].iso8601) %>
           </div>
         </div>
       <% end %>
+
+      <!-- Scrollable 24-Hour Time Grid -->
+      <div class="dashboard-calendar-time-scroll" data-calendar-scroll-target="scrollContainer" tabindex="0" role="region" aria-label="Hourly schedule">
+        <div class="dashboard-time-body">
+          <!-- Time Gutter -->
+          <div class="dashboard-time-gutter" aria-hidden="true">
+            <% (0..23).each do |hour| %>
+              <div class="dashboard-time-hour-label"><%= calendar_hour_label(hour) %></div>
+            <% end %>
+          </div>
+
+          <!-- Day Columns -->
+          <div class="dashboard-time-grid-columns" style="--time-grid-columns: <%= @calendar_days.size %>;">
+            <% @calendar_days.each do |day| %>
+              <div class="dashboard-time-grid-column<%= " is-today" if day[:date] == Date.current %>"
+                   data-date="<%= day[:date].iso8601 %>"
+                   role="gridcell" aria-label="<%= day[:date].strftime("%A, %B %-d, %Y") %>">
+                <!-- Background Hour Slots -->
+                <div class="dashboard-time-grid-slots" aria-hidden="true">
+                  <% (0..23).each do |hour| %>
+                    <div class="dashboard-time-grid-slot" data-hour="<%= hour %>"></div>
+                  <% end %>
+                </div>
+
+                <!-- Now Line if Today -->
+                <% if day[:date] == Date.current %>
+                  <% now = Time.current %>
+                  <% now_offset = (now.hour * 60) + now.min %>
+                  <div class="dashboard-time-now-line" style="top: <%= now_offset %>px;" title="Current time: <%= now.strftime('%-I:%M %p') %>">
+                    <span class="dashboard-time-now-dot"></span>
+                  </div>
+                <% end %>
+
+                <!-- Timed Events Layer -->
+                <div class="dashboard-time-events-layer">
+                  <% timed_items = layout_timed_events(day[:events]) %>
+                  <% timed_items.each do |event, household_name, left_pct, width_pct| %>
+                    <% top = calendar_event_top_offset(event) %>
+                    <% height = calendar_event_height(event) %>
+                    <% time_label = calendar_event_time_label(event) %>
+                    <div class="dashboard-calendar-item dashboard-time-event-card dashboard-calendar-item--<%= event.type %>"
+                         <% if event.type == :class_schedule && !@show_classes %>hidden aria-hidden="true"<% end %>
+                         style="top: <%= top %>px; height: <%= height %>px; left: calc(<%= left_pct %>% + 2px); width: calc(<%= width_pct %>% - 4px);"
+                         data-action="click->calendar-scroll#toggleCard keydown->calendar-scroll#handleKey"
+                         tabindex="0"
+                         role="button"
+                         aria-expanded="false"
+                         title="<%= "#{event.name}#{time_label.present? ? " (#{time_label})" : ""} — #{household_name}" %>">
+                      <div class="dashboard-time-event-title-row">
+                        <% if event.type == :expense %>
+                          <%= link_to event.name, household_expense_path(event.household_id, event.id),
+                                      class: "dashboard-calendar-event-name dashboard-time-event-title" %>
+                        <% elsif event.type == :chore %>
+                          <%= link_to event.name,
+                                      household_chores_path(event.household_id, anchor: "chore-#{event.chore_id}"),
+                                      class: "dashboard-calendar-event-name dashboard-time-event-title" %>
+                        <% elsif event.type == :personal_event %>
+                          <%= link_to event.name, personal_event_path(event.id),
+                                      class: "dashboard-calendar-event-name dashboard-time-event-title" %>
+                        <% else %>
+                          <span class="dashboard-calendar-event-name dashboard-time-event-title"><%= event.name %></span>
+                        <% end %>
+                      </div>
+                      <% if time_label.present? %>
+                        <span class="dashboard-calendar-item-time dashboard-time-event-time"><%= time_label %></span>
+                      <% end %>
+                      <span class="dashboard-calendar-event-household dashboard-time-event-household<%= " is-compact" if height < 48 %>"><%= household_name %></span>
+                    </div>
+                  <% end %>
+                </div>
+              </div>
+            <% end %>
+          </div>
+        </div>
+      </div>
     </div>
-  </div>
+  <% end %>
+
   <% if @calendar_days.all? { |day| day[:events].empty? } %>
-    <p class="dashboard-calendar-empty">No calendar items match the selected categories this month.</p>
+    <p class="dashboard-calendar-empty">No calendar items match these filters for this <%= @calendar_period %>.</p>
   <% end %>
 </section>
