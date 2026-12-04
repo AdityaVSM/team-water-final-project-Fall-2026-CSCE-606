@@ -326,6 +326,71 @@ See the [chores user guide](us04/chores-user-guide.md) and the
 - Mark chores complete and keep completion history (#25)
 - Show expense due dates on the shared calendar (#40)
 
+### Issue #22 — Household Activity Audit Logs
+
+Status: Implemented; automated tests passing; pending review.
+
+Implementation:
+- Centralized household activity model and logging service.
+- Integrated chores, expenses, rules, membership, shopping,
+  and household information changes.
+- Reused existing inventory activity history from PR #77.
+- Added an Activity History button and modal in House Hub.
+- Implemented search, category filtering, and pagination.
+- Restricted history access to current household members.
+- Added RSpec and Cucumber tests.
+- Updated user-facing and technical documentation.
+
+Testing:
+- RSpec: 570 examples, 0 failures.
+- Cucumber: 190 scenarios, 995 steps, all passed.
+- RSpec line coverage: 95.55%.
+- RSpec branch coverage: 80.66%.
+- Cucumber line coverage: 90.41%.
+- Cucumber branch coverage: 71.84%.
+- Combined line coverage: 97.38%.
+- Combined branch coverage: 84.70%.
+- Audit integrity tests: all 7 passed.
+
+Deployment requires a database migration.
+
+### US-01 Extension — Rename Household
+
+Status: Implemented; automated tests passing; pending review.
+
+- Added a Household Name field to the existing Edit Vault & Info modal.
+- Reused existing administrator authorization and model validation.
+- Preserved household memberships, invitation codes, and associated data.
+- Integrated household name changes with centralized activity history.
+- Added 10 RSpec tests and 3 Cucumber acceptance scenarios.
+
+Testing:
+- RSpec: 580 examples, 0 failures.
+- Cucumber: 193 scenarios, 1005 steps, all passed.
+- RSpec line coverage: 95.60%.
+- RSpec branch coverage: 80.99%.
+- Cucumber line coverage: 90.47%.
+- Cucumber branch coverage: 72.22%.
+
+No additional database migrations or deployment configuration required.
+
+### Household Activity History and Rename — Integration
+
+The activity audit logs and household rename features have been
+combined into a single feature branch based on the updated main.
+
+Final integration testing:
+- RSpec: 594 examples, 0 failures.
+- Cucumber: 193 scenarios, 1005 steps, all passed.
+- RSpec line coverage: 95.90%.
+- RSpec branch coverage: 81.77%.
+- Cucumber line coverage: 90.49%.
+- Cucumber branch coverage: 72.17%.
+- Combined line coverage: 97.72%.
+- Combined branch coverage: 85.78%.
+
+Both features passed regression testing alongside the calendar
+category filters introduced in PR #65.
 ### Notification Settings Model Enhancement
 
 - Related issues: #19 (In-app notifications) and #20 (Email notifications).
