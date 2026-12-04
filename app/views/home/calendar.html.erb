@@ -81,6 +81,20 @@
                                               @selected_household&.id || "all") %>
           </div>
         <% end %>
+        <% if @households.size <= 1 %>
+          <%= hidden_field_tag :household_id, @selected_household&.id || "all" %>
+        <% end %>
+        <%= hidden_field_tag "categories[]", "", id: nil %>
+        <fieldset class="calendar-filters">
+          <legend>Calendar categories</legend>
+          <% @calendar_categories.each do |category, label| %>
+            <label class="calendar-filter calendar-tone--<%= category %>">
+              <%= check_box_tag "categories[]", category, @selected_categories.include?(category), id: "calendar-category-#{category}" %>
+              <%= label %>
+            </label>
+          <% end %>
+          <%= link_to "Show all", calendar_path(@calendar_params.except(:categories)), class: "calendar-show-all" %>
+        </fieldset>
         <%= hidden_field_tag :date, @calendar_date.iso8601 %>
         <%= hidden_field_tag :month, @calendar_month.strftime("%Y-%m") %>
         <%= hidden_field_tag :show_classes, (@show_classes ? "1" : "0"), id: "calendar-show-classes-input" %>

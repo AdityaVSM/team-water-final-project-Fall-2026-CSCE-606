@@ -63,7 +63,7 @@ export default class extends Controller {
       hiddenInput.value = isVisible ? "1" : "0"
     }
 
-    document.querySelectorAll(".dashboard-calendar-nav-button").forEach(link => {
+    document.querySelectorAll(".dashboard-calendar-nav-button, .dashboard-calendar-today-button, .calendar-show-all").forEach(link => {
       try {
         const url = new URL(link.href, window.location.origin)
         url.searchParams.set("show_classes", isVisible ? "1" : "0")
