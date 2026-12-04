@@ -391,3 +391,65 @@ Final integration testing:
 
 Both features passed regression testing alongside the calendar
 category filters introduced in PR #65.
+### Notification Settings Model Enhancement
+
+- Related issues: #19 (In-app notifications) and #20 (Email notifications).
+- Status: Implemented and automated tests passing; pending PR review.
+- Removed the email notification settings link from the home page.
+- Added notification settings to the existing household notification panel.
+- Implemented a modal consistent with the profile avatar picker.
+- Added asynchronous preference saving without page navigation.
+- Preserved account-wide email preferences and existing in-app notifications.
+- Added request specs and Cucumber acceptance scenarios.
+- Updated user guide and system design documentation.
+
+Testing results:
+- RSpec: 548 examples, 0 failures.
+- Cucumber: 189 scenarios, 990 steps, all passed.
+- RSpec line coverage: 95.30%.
+- RSpec branch coverage: 80.76%.
+- Cucumber line coverage: 90.26%.
+- Cucumber branch coverage: 72.35%.
+- Combined line coverage: 97.26%.
+- Combined branch coverage: 84.96%.
+- Targeted RuboCop: 3 files inspected, 0 offenses.
+
+No additional migrations or deployment configuration required.
+### US01 Extension — Household Deletion
+
+**Owner:** Aditi Chidambara
+
+**Status:** Implemented and tested locally; pending PR review,
+merge, and production verification.
+
+#### Completed Functionality
+
+- Admin-only permanent household deletion.
+- Membership-scoped authorization.
+- Danger Zone section in the House Hub.
+- Confirmation warning before deletion.
+- Transactional deletion of household-specific data.
+- Preservation of user accounts and unrelated households.
+- Invalidation of the deleted household's invitation code.
+- Success and error feedback.
+
+#### Verification Evidence
+
+Full local regression suite on December 4, 2026:
+
+- RSpec: 554 examples, 0 failures.
+- Cucumber: 187 scenarios and 982 steps, all passed.
+- RSpec line coverage: 95.44%.
+- RSpec branch coverage: 80.86%.
+- Cucumber line coverage: 90.40%.
+- Cucumber branch coverage: 72.49%.
+
+Repository-wide RuboCop reported 58 formatting offenses
+outside the household deletion files.
+
+Final integration and production verification remain pending.
+
+Combined coverage results:
+- Combined line coverage: 97.39% (2244/2304 lines).
+- Combined branch coverage: 85.04% (671/789 branches).
+- All required line coverage thresholds have been satisfied.

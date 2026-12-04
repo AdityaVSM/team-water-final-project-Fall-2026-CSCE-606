@@ -322,17 +322,31 @@ Administrators manage updates to this information.
 
 ## 11. Email Notifications
 
-Roommate OS supports configurable email notifications for selected household activities, including certain expense, chore, membership, and rule-related events.
+Roommate OS supports configurable email notifications for
+selected household activities.
 
-To manage preferences:
+### 11.1 Manage Notification Preferences
 
-1. Log in.
-2. Open **Notification Preferences**.
-3. Review the available email notification settings.
-4. Enable or disable the relevant preferences.
-5. Save your changes.
+1. Log in and open a household.
+2. Click the notification bell in the navigation bar.
+3. Select **Notification Settings** from the notification panel.
+4. Enable or disable the available email notification categories:
+   - Bills & Expenses
+   - Chore Notifications
+   - Household Activities
+5. Select **Save Preferences**.
 
-Successful email delivery depends on the application's email configuration.
+Preferences are saved without navigating away from the current page.
+
+Select **Cancel**, the close icon, or press Escape to discard
+unsaved changes when no save is in progress.
+
+### 11.2 Important Information
+
+- Notification preferences apply across all households.
+- Email preferences do not disable in-app notifications.
+- Both administrators and regular members can manage their own preferences.
+- Successful email delivery depends on the application's email configuration.
 
 ## 12. Common Problems and Troubleshooting
 
@@ -429,3 +443,31 @@ rules, and other household data remain unchanged.
 Household name changes are recorded in Activity History.
 Only household administrators can rename a household.
 Empty household names are not permitted.
+## 15. Delete a Household
+
+Household administrators can permanently delete a household
+when it is no longer needed.
+
+### Steps to Delete a Household
+
+1. Log in as a household administrator.
+2. Open the household you want to delete.
+3. Navigate to the **House Hub**.
+4. Locate the **Danger Zone** section.
+5. Select **Delete Household**.
+6. Review the confirmation warning and confirm the deletion.
+
+After successful deletion, the administrator is redirected
+to the household selection page.
+
+### Important Information
+
+- Only current household administrators can delete a household.
+- Deletion permanently removes household-specific records and memberships.
+- Existing invitation codes become invalid.
+- User accounts and unrelated households are preserved.
+- Private personal events and individual class schedules are preserved.
+- Household deletion cannot be undone.
+
+**Availability:** Implemented on `feature/delete-household`.
+Available in production after review, merge, and deployment.

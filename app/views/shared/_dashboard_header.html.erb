@@ -69,3 +69,10 @@
   </nav>
 </header>
 <%= render "shared/avatar_picker_modal" if current_user %>
+
+<% if current_user && defined?(@household) &&
+      @household&.persisted? &&
+      current_user.households.exists?(id: @household.id) %>
+  <%= render "shared/notification_settings_modal" %>
+<% end %>
+

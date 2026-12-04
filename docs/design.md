@@ -32,9 +32,11 @@ The current implementation includes:
 - Each household retains a reference to the user who created it.
 - Every household has a unique invitation code.
 
-The creator reference identifies the household creator. The merged
-calendar/chore module also uses it in `Household#admin?`; household creators
-receive an admin membership when creating a household.
+The creator reference identifies the original household creator.
+Household creators receive an admin membership when creating a household.
+`Household#admin?` checks the user's current household membership role,
+allowing administrative privileges to be transferred independently
+of the original creator.
 
 ### Authentication
 
@@ -413,3 +415,113 @@ Activity History records the original and updated household names.
 Unchanged names and invalid updates do not generate rename records.
 
 No additional database tables or routes are required.
+### Notification Settings Modal Design
+
+Email notification preferences are accessible through the
+existing household notification dropdown.
+
+#### Implementation
+
+- Removed the standalone settings link from the household
+  selection page.
+- Added a Notification Settings action to the household
+  notification dropdown.
+- Implemented a reusable HTML dialog using the existing
+  avatar picker design system.
+- Used Stimulus controllers to manage modal interactions,
+  asynchronous saving, cancellation, and feedback.
+- Extended NotificationPreferencesController to support
+  JSON responses while preserving existing HTML behavior.
+- Retained the existing NotificationPreference model and
+  email notification delivery services.
+
+#### Security and Data Integrity
+
+- Authentication is required to update preferences.
+- Users can modify only their own notification preferences.
+- Preferences are account-wide rather than household-specific.
+- Unsaved changes are discarded when the dialog closes.
+- Failed requests display an error instead of a success message.
+- Existing in-app notification functionality is preserved.
+
+#### Deployment
+
+No new database migrations, dependencies, or environment
+configuration variables are required.
+### US01 Household Deletion Design
+
+#### Architecture
+
+The household deletion feature follows the existing Rails MVC
+architecture and uses Active Record associations to remove
+household-specific records.
+
+#### Request Flow
+
+1. An administrator opens the House Hub.
+2. The Danger Zone partial displays the Delete Household action.
+3. Turbo displays a confirmation warning before form submission.
+4. The form submits DELETE /households/:id.
+5. HouseholdsController retrieves the household through
+   the authenticated user's household associations.
+6. Administrator permissions are checked inside a row-lock transaction.
+7. The household and its dependent records are deleted.
+8. The current household session reference is cleared.
+9. The administrator is redirected to the household selection page.
+
+#### Authorization
+
+- Authentication is required.
+- Only current household administrators may delete a household.
+- Authorization depends on the membership role, not the original
+  household creator.
+- Regular members and non-members cannot delete a household.
+- The deletion controls are hidden from regular members.
+- Server-side authorization is enforced independently of the UI.
+
+#### Data Integrity
+
+Household deletion uses Active Record dependent associations
+within a transaction.
+
+Household-specific records include:
+
+- Memberships
+- Events and shared personal events
+- Chores, templates, assignments, and completions
+- Expenses and expense participants
+- Rules, votes, and revision history
+- Inventory and shopping items
+- Inventory activity history
+- Household notifications
+
+Household memberships use dependent: :delete_all during complete
+household deletion to avoid unnecessary rule-voting callbacks.
+Individual membership removal continues to execute its callbacks.
+
+User accounts, unrelated households, private personal events,
+and individual class schedules are preserved.
+
+#### Design Decisions
+
+- Permanent deletion was chosen instead of soft deletion.
+- Existing dependent associations are reused.
+- The RESTful destroy action avoids unnecessary custom routes.
+- The Danger Zone is implemented as a reusable ERB partial.
+- Confirmation warnings reduce accidental deletion.
+- Row locking and transactions help maintain data consistency.
+- No additional database migration is required for this feature.
+
+#### Integration Considerations
+
+Shared resource and reservation cleanup must be verified after
+integration with PR #94.
+
+#### Testing
+
+Deletion-specific RSpec model and request tests cover authorization,
+dependent record deletion, invitation invalidation, UI visibility,
+and preservation of unrelated data.
+
+Cucumber scenarios cover successful deletion, unauthorized deletion,
+and deletion by the final remaining household administrator.
