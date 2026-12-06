@@ -2,7 +2,7 @@
 
 Owner: Bhaumik Patel. Tracking issue: [#90](https://github.com/tamu-edu-students/team-water-final-project-Fall-2026-CSCE-606/issues/90). No story-point estimate is assigned by this document.
 
-Implementation: [PR #94](https://github.com/tamu-edu-students/team-water-final-project-Fall-2026-CSCE-606/pull/94). Full local verification after integrating main `fe88198`: 582 RSpec examples, 0 failures; 190 Cucumber scenarios and 1,005 steps passed. Peer review and GitHub CI remain the merge checks. Category controls from merged PR #65 are integrated and tested.
+Implementation: [PR #94](https://github.com/tamu-edu-students/team-water-final-project-Fall-2026-CSCE-606/pull/94). Full local verification after integrating main `ad2d29a`: 667 RSpec examples, 0 failures; 210 Cucumber scenarios and 1,087 steps passed. Peer review and GitHub CI remain the merge checks. Category controls from merged PR #65 are integrated and tested. The household deletion, search, activity history, and notification settings changes from current main are preserved.
 
 ## User flow
 
@@ -18,6 +18,7 @@ Members can edit or cancel their own reservations. Household admins can edit or 
 - Intervals are half-open: `[starts_at, ends_at)`. A booking ending at 11:00 does not conflict with one starting at 11:00. End must be strictly after start.
 - Rails validation provides readable conflict details. Application writes lock the resource before checking availability. A PostgreSQL GiST exclusion constraint on resource ID and `tsrange` prevents overlaps even when validation is bypassed. A savepoint rolls back a database collision before displaying the retry message.
 - Users are taken from the session, never submitted ownership fields. Household and resource lookups are scoped to current membership. Bookings remain visible after a booker leaves; admins can manage them. User deletion is restricted while reservations exist.
+- Deleting a household also destroys its resources and reservations. A request regression test verifies that personal events are still removed, user accounts remain, and another household's bookings are untouched.
 
 ## Calendar integration
 

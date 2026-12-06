@@ -3,6 +3,29 @@
 
 ### Architecture
 
+#### Household search and joining (final sprint)
+
+`GET /join-household?q=...` performs a parameterized PostgreSQL `ILIKE` query
+with escaped wildcard characters, a 100-character query limit, deterministic
+name/id ordering, and at most 20 results. Only household IDs and names are
+selected; existing memberships are excluded. Blank searches list no households.
+This intentionally permits authenticated non-members to discover household names;
+household details and membership data remain protected by existing authorization.
+
+Selecting a result uses `GET /join-household?household_id=...`. The join form
+posts that ID with the invitation code. The server checks both together before
+creating membership, so a valid code for another household cannot bypass the
+selection. Missing/deleted selections return 404. The original code-only POST
+remains supported. Membership creation and notifications reuse the existing flow.
+Shared `?code=...` invitations retain their preview and prefilled code and bind
+the form to the invited household. An explicit search selection takes precedence
+if both ID and code are supplied; the POST still requires a matching pair.
+The existing theme toggle is retained and result links use theme color variables
+with fallbacks for both onboarding palettes. Tests follow the join redirect to
+the final member page, supporting the separate House Hub navigation update.
+No schema changes or JavaScript are required. The form reuses onboarding styles
+and adds responsive result links with keyboard focus indicators.
+
 Roommate OS follows the Model-View-Controller (MVC) architecture
 provided by Ruby on Rails.
 
@@ -40,9 +63,11 @@ See [US-10 implementation, routes, permissions, and deployment](resource-reserva
 - Each household retains a reference to the user who created it.
 - Every household has a unique invitation code.
 
-The creator reference identifies the household creator. The merged
-calendar/chore module also uses it in `Household#admin?`; household creators
-receive an admin membership when creating a household.
+The creator reference identifies the original household creator.
+Household creators receive an admin membership when creating a household.
+`Household#admin?` checks the user's current household membership role,
+allowing administrative privileges to be transferred independently
+of the original creator.
 
 ### Authentication
 
@@ -351,3 +376,183 @@ Specification, 8). **Implementation Reference:** [PR #34](https://github.com/tam
   - `GET /:id/history`: Chronological audit log of revisions.
 - Authorization enforces session authentication (`require_login`) and household membership (`check_membership`). Accessing rules belonging to another household is rejected with 404 Not Found.
 - Server-rendered HTML styled with standard Roommate OS dashboard classes ensures complete usability across desktop and mobile browsers without requiring JavaScript.
+
+### Household Activity Audit Logs — Issue #22
+
+#### Architecture
+
+The household activity history feature provides a unified view
+of activities across multiple household modules.
+
+Components:
+
+- HouseholdActivity: stores centralized activity records.
+- HouseholdActivityLogger: reusable service for recording activities.
+- HouseholdActivityQuery: combines centralized records with
+  existing InventoryActivity records.
+- HouseholdActivitiesController: authenticated, household-scoped
+  JSON endpoint for retrieving activity history.
+- Activity History modal: accessible from House Hub.
+- Stimulus activity-history controller: manages asynchronous
+  loading, searching, filtering, and pagination.
+
+#### Design Decisions
+
+- Applied the Service Object pattern to centralize logging
+  and history retrieval.
+- Reused existing inventory history rather than duplicating records.
+- Integrated activity logging into mutation transactions.
+- Preserved actor names and subject names for historical reference.
+- Used existing avatar dialog styling for UI consistency.
+- Loaded activity records asynchronously when the modal opens.
+- Returned 25 activity records per page.
+
+#### Security and Data Integrity
+
+- Activity history retrieval requires household membership.
+- No public endpoints are provided for editing or deleting
+  individual activity records.
+- Confidential invitation codes and vault values are excluded.
+- User-provided activity descriptions are rendered as text.
+- Household deletion removes associated activity records.
+- Historical records retain actor names after user removal.
+
+#### Limitations
+
+- Combined activity filtering and pagination are performed in memory.
+- Existing inventory history retains its quantity-change aggregation.
+- Non-inventory activities are not retroactively reconstructed.
+- Automatically generated recurring expenses and automatic
+  rule status transitions are not separately logged.
+
+#### Deployment
+
+Requires the CreateHouseholdActivities database migration.
+No additional dependencies or environment variables are required.
+
+### Household Rename
+
+Household renaming extends the existing household management
+functionality using RulesController#update_vault.
+
+The implementation reuses the existing administrator authorization,
+household name validation, and vault editing modal.
+
+Name changes and corresponding activity records are saved within
+the same transaction. The household's primary key, invitation code,
+memberships, and associated records remain unchanged.
+
+Activity History records the original and updated household names.
+Unchanged names and invalid updates do not generate rename records.
+
+No additional database tables or routes are required.
+### Notification Settings Modal Design
+
+Email notification preferences are accessible through the
+existing household notification dropdown.
+
+#### Implementation
+
+- Removed the standalone settings link from the household
+  selection page.
+- Added a Notification Settings action to the household
+  notification dropdown.
+- Implemented a reusable HTML dialog using the existing
+  avatar picker design system.
+- Used Stimulus controllers to manage modal interactions,
+  asynchronous saving, cancellation, and feedback.
+- Extended NotificationPreferencesController to support
+  JSON responses while preserving existing HTML behavior.
+- Retained the existing NotificationPreference model and
+  email notification delivery services.
+
+#### Security and Data Integrity
+
+- Authentication is required to update preferences.
+- Users can modify only their own notification preferences.
+- Preferences are account-wide rather than household-specific.
+- Unsaved changes are discarded when the dialog closes.
+- Failed requests display an error instead of a success message.
+- Existing in-app notification functionality is preserved.
+
+#### Deployment
+
+No new database migrations, dependencies, or environment
+configuration variables are required.
+### US01 Household Deletion Design
+
+#### Architecture
+
+The household deletion feature follows the existing Rails MVC
+architecture and uses Active Record associations to remove
+household-specific records.
+
+#### Request Flow
+
+1. An administrator opens the House Hub.
+2. The Danger Zone partial displays the Delete Household action.
+3. Turbo displays a confirmation warning before form submission.
+4. The form submits DELETE /households/:id.
+5. HouseholdsController retrieves the household through
+   the authenticated user's household associations.
+6. Administrator permissions are checked inside a row-lock transaction.
+7. The household and its dependent records are deleted.
+8. The current household session reference is cleared.
+9. The administrator is redirected to the household selection page.
+
+#### Authorization
+
+- Authentication is required.
+- Only current household administrators may delete a household.
+- Authorization depends on the membership role, not the original
+  household creator.
+- Regular members and non-members cannot delete a household.
+- The deletion controls are hidden from regular members.
+- Server-side authorization is enforced independently of the UI.
+
+#### Data Integrity
+
+Household deletion uses Active Record dependent associations
+within a transaction.
+
+Household-specific records include:
+
+- Memberships
+- Events and shared personal events
+- Chores, templates, assignments, and completions
+- Expenses and expense participants
+- Rules, votes, and revision history
+- Inventory and shopping items
+- Inventory activity history
+- Household notifications
+
+Household memberships use dependent: :delete_all during complete
+household deletion to avoid unnecessary rule-voting callbacks.
+Individual membership removal continues to execute its callbacks.
+
+User accounts, unrelated households, private personal events,
+and individual class schedules are preserved.
+
+#### Design Decisions
+
+- Permanent deletion was chosen instead of soft deletion.
+- Existing dependent associations are reused.
+- The RESTful destroy action avoids unnecessary custom routes.
+- The Danger Zone is implemented as a reusable ERB partial.
+- Confirmation warnings reduce accidental deletion.
+- Row locking and transactions help maintain data consistency.
+- No additional database migration is required for this feature.
+
+#### Integration Considerations
+
+Shared resource and reservation cleanup must be verified after
+integration with PR #94.
+
+#### Testing
+
+Deletion-specific RSpec model and request tests cover authorization,
+dependent record deletion, invitation invalidation, UI visibility,
+and preservation of unrelated data.
+
+Cucumber scenarios cover successful deletion, unauthorized deletion,
+and deletion by the final remaining household administrator.

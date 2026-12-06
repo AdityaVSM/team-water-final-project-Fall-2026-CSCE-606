@@ -12,6 +12,29 @@
 
 ---
 
+### US-01 Extension: Delete a Household
+
+**As a** household administrator,
+**so that** households that are no longer needed can be removed,
+**I want to** permanently delete a household and its associated data.
+
+**Acceptance Criteria:**
+- Given I am a current household administrator, when I confirm
+  household deletion, then the household is permanently removed.
+- Given I am a regular member or non-member, when I attempt to
+  delete the household, then the request is rejected.
+- Given a household contains associated records, when it is deleted,
+  then its household-specific records are removed.
+- Given a household is deleted, then user accounts, unrelated
+  households, and private personal data remain unaffected.
+- Given a household is deleted, then its invitation code
+  is no longer valid.
+
+**Implementation Status:** Implemented and tested locally on
+`feature/delete-household`. Pending pull request review and deployment.
+
+---
+
 ## US-02: Record and split shared expenses
 **As a** roommate, **so that** household finances remain transparent, **I want to** record shared expenses, split bills equally or by custom amounts, and track outstanding balances.
 

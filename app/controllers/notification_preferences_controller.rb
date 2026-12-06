@@ -7,10 +7,30 @@ class NotificationPreferencesController < ApplicationController
 
   def update
     if @notification_preference.update(preference_params)
-      redirect_to notification_preferences_path,
-                  notice: "Notification preferences saved successfully."
+      respond_to do |format|
+        format.html do
+          redirect_to notification_preferences_path,
+                      notice: "Notification preferences saved successfully."
+        end
+
+        format.json do
+          render json: {
+            message: "Notification preferences saved successfully."
+          }
+        end
+      end
     else
-      render :show, status: :unprocessable_content
+      respond_to do |format|
+        format.html do
+          render :show, status: :unprocessable_content
+        end
+
+        format.json do
+          render json: {
+            errors: @notification_preference.errors.full_messages
+          }, status: :unprocessable_content
+        end
+      end
     end
   end
 

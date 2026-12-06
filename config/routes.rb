@@ -43,7 +43,7 @@ Rails.application.routes.draw do
   resource :notification_preferences, only: %i[show update]
   resource :profile, only: %i[update]
 
-  resources :households, only: [ :index, :new, :create, :show ] do
+  resources :households, only: [ :index, :new, :create, :show, :destroy ] do
   member do
    patch :regenerate_invite_code
    delete :leave
@@ -59,6 +59,7 @@ Rails.application.routes.draw do
      end
     end
     resources :inventory_activities, path: "inventory/history", only: :index
+    resources :household_activities, path: "activities", only: :index
     resources :shopping_items, path: "shopping", only: %i[create destroy] do
       member do
         patch :purchase

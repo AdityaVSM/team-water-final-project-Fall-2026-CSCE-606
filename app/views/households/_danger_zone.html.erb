@@ -1,0 +1,27 @@
+<% if @household.admin?(current_user) %>
+  <section class="dashboard-card household-danger-zone"
+           aria-labelledby="household-danger-heading">
+
+    <h2 id="household-danger-heading">Danger Zone</h2>
+
+    <div class="household-danger-content">
+      <div>
+        <h3>Delete Household</h3>
+        <p>
+          Permanently delete this household and all associated
+          data for every member. This action cannot be undone.
+        </p>
+      </div>
+
+      <%= button_to "Delete Household",
+                    household_path(@household),
+                    method: :delete,
+                    class: "dashboard-button household-delete-button",
+                    form: {
+                      data: {
+                        turbo_confirm: "Are you sure you want to permanently delete #{@household.name}? All household data will be lost. This action cannot be undone."
+                      }
+                    } %>
+    </div>
+  </section>
+<% end %>

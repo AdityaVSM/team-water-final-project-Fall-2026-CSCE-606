@@ -33,7 +33,7 @@ Final production verification is still required after integrating the remaining 
 
 **Owner:** Bhaumik Patel
 **Tracking:** [Issue #90](https://github.com/tamu-edu-students/team-water-final-project-Fall-2026-CSCE-606/issues/90); estimate remains team-owned.
-**Status:** Implemented in [PR #94](https://github.com/tamu-edu-students/team-water-final-project-Fall-2026-CSCE-606/pull/94), ready for review. Full local verification passed: 582 RSpec examples and 190 Cucumber scenarios. The category filters from merged PR #65 are integrated and tested. GitHub CI, peer review, and merge remain required before marking the complete story Done.
+**Status:** Implemented in [PR #94](https://github.com/tamu-edu-students/team-water-final-project-Fall-2026-CSCE-606/pull/94), ready for review. Full local verification passed against main `ad2d29a`: 667 RSpec examples and 210 Cucumber scenarios. The category filters from merged PR #65 are integrated and tested, and household deletion removes its resources and bookings without affecting other households. GitHub CI, peer review, and merge remain required before marking the complete story Done.
 
 - Admins add household resources; members book slots and view who booked each resource.
 - Overlapping bookings are rejected with conflict feedback; PostgreSQL also protects against simultaneous requests.
@@ -41,6 +41,26 @@ Final production verification is still required after integrating the remaining 
 - Reservations appear in the household/personal calendar with links and date-prefilled booking forms.
 - Responsive booking UI, dark-mode styles, model/request/concurrency specs, and six acceptance scenarios are included.
 - Category controls from merged PR #65 filter reservations across day, week, and month views, including overnight bookings. See [resource reservation implementation and verification](resource-reservations.md).
+
+### Final sprint: Household Search
+
+**Owner:** Bhaumik Patel. **Status:** Implemented and merged in [PR #78](https://github.com/tamu-edu-students/team-water-final-project-Fall-2026-CSCE-606/pull/78).
+**Estimate:** To be agreed by the team.
+
+As a roommate, I want to search for a household by name and enter its invitation
+code so that I can find and join the correct household securely.
+
+Acceptance criteria:
+- Authenticated users can search by a partial name, ignoring case.
+- Search shows up to 20 household names, excluding existing memberships, with
+  clear empty results and a prompt to narrow broad searches.
+- Selecting a result displays the household name and requires its matching code.
+- Invalid codes retain the selection; another household's code cannot join it.
+- Existing code-only joining and duplicate membership prevention remain available.
+- Results do not disclose invitation codes, email addresses, or member details.
+
+Coverage: `spec/requests/household_search_spec.rb` and
+`features/household_search.feature`.
 
 ### US01 — Household Creation & Invitations
 
@@ -338,3 +358,131 @@ See the [chores user guide](us04/chores-user-guide.md) and the
 #### Remaining Work
 - Mark chores complete and keep completion history (#25)
 - Show expense due dates on the shared calendar (#40)
+
+### Issue #22 — Household Activity Audit Logs
+
+Status: Implemented; automated tests passing; pending review.
+
+Implementation:
+- Centralized household activity model and logging service.
+- Integrated chores, expenses, rules, membership, shopping,
+  and household information changes.
+- Reused existing inventory activity history from PR #77.
+- Added an Activity History button and modal in House Hub.
+- Implemented search, category filtering, and pagination.
+- Restricted history access to current household members.
+- Added RSpec and Cucumber tests.
+- Updated user-facing and technical documentation.
+
+Testing:
+- RSpec: 570 examples, 0 failures.
+- Cucumber: 190 scenarios, 995 steps, all passed.
+- RSpec line coverage: 95.55%.
+- RSpec branch coverage: 80.66%.
+- Cucumber line coverage: 90.41%.
+- Cucumber branch coverage: 71.84%.
+- Combined line coverage: 97.38%.
+- Combined branch coverage: 84.70%.
+- Audit integrity tests: all 7 passed.
+
+Deployment requires a database migration.
+
+### US-01 Extension — Rename Household
+
+Status: Implemented; automated tests passing; pending review.
+
+- Added a Household Name field to the existing Edit Vault & Info modal.
+- Reused existing administrator authorization and model validation.
+- Preserved household memberships, invitation codes, and associated data.
+- Integrated household name changes with centralized activity history.
+- Added 10 RSpec tests and 3 Cucumber acceptance scenarios.
+
+Testing:
+- RSpec: 580 examples, 0 failures.
+- Cucumber: 193 scenarios, 1005 steps, all passed.
+- RSpec line coverage: 95.60%.
+- RSpec branch coverage: 80.99%.
+- Cucumber line coverage: 90.47%.
+- Cucumber branch coverage: 72.22%.
+
+No additional database migrations or deployment configuration required.
+
+### Household Activity History and Rename — Integration
+
+The activity audit logs and household rename features have been
+combined into a single feature branch based on the updated main.
+
+Final integration testing:
+- RSpec: 594 examples, 0 failures.
+- Cucumber: 193 scenarios, 1005 steps, all passed.
+- RSpec line coverage: 95.90%.
+- RSpec branch coverage: 81.77%.
+- Cucumber line coverage: 90.49%.
+- Cucumber branch coverage: 72.17%.
+- Combined line coverage: 97.72%.
+- Combined branch coverage: 85.78%.
+
+Both features passed regression testing alongside the calendar
+category filters introduced in PR #65.
+### Notification Settings Model Enhancement
+
+- Related issues: #19 (In-app notifications) and #20 (Email notifications).
+- Status: Implemented and automated tests passing; pending PR review.
+- Removed the email notification settings link from the home page.
+- Added notification settings to the existing household notification panel.
+- Implemented a modal consistent with the profile avatar picker.
+- Added asynchronous preference saving without page navigation.
+- Preserved account-wide email preferences and existing in-app notifications.
+- Added request specs and Cucumber acceptance scenarios.
+- Updated user guide and system design documentation.
+
+Testing results:
+- RSpec: 548 examples, 0 failures.
+- Cucumber: 189 scenarios, 990 steps, all passed.
+- RSpec line coverage: 95.30%.
+- RSpec branch coverage: 80.76%.
+- Cucumber line coverage: 90.26%.
+- Cucumber branch coverage: 72.35%.
+- Combined line coverage: 97.26%.
+- Combined branch coverage: 84.96%.
+- Targeted RuboCop: 3 files inspected, 0 offenses.
+
+No additional migrations or deployment configuration required.
+### US01 Extension — Household Deletion
+
+**Owner:** Aditi Chidambara
+
+**Status:** Implemented and tested locally; pending PR review,
+merge, and production verification.
+
+#### Completed Functionality
+
+- Admin-only permanent household deletion.
+- Membership-scoped authorization.
+- Danger Zone section in the House Hub.
+- Confirmation warning before deletion.
+- Transactional deletion of household-specific data.
+- Preservation of user accounts and unrelated households.
+- Invalidation of the deleted household's invitation code.
+- Success and error feedback.
+
+#### Verification Evidence
+
+Full local regression suite on December 4, 2026:
+
+- RSpec: 554 examples, 0 failures.
+- Cucumber: 187 scenarios and 982 steps, all passed.
+- RSpec line coverage: 95.44%.
+- RSpec branch coverage: 80.86%.
+- Cucumber line coverage: 90.40%.
+- Cucumber branch coverage: 72.49%.
+
+Repository-wide RuboCop reported 58 formatting offenses
+outside the household deletion files.
+
+Final integration and production verification remain pending.
+
+Combined coverage results:
+- Combined line coverage: 97.39% (2244/2304 lines).
+- Combined branch coverage: 85.04% (671/789 branches).
+- All required line coverage thresholds have been satisfied.
