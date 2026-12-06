@@ -171,6 +171,27 @@ RSpec.describe "Household deletion", type: :request do
         Household.find_by(invite_code: invite_code)
       ).to be_nil
     end
+
+    it "removes reservations and personal events while preserving another household's bookings" do
+      resource = household.shared_resources.create!(name: "Study room")
+      booking = resource.reservations.create!(user: member, starts_at: "2027-02-10T10:00", ends_at: "2027-02-10T11:00")
+      event = household.personal_events.create!(title: "Study group", creator: member, visibility: "shared", event_date: "2027-02-10")
+      other_household = Household.create!(name: "Other Home", creator: admin)
+      other_household.household_memberships.create!(user: admin, role: "admin")
+      other_resource = other_household.shared_resources.create!(name: "Projector")
+      other_booking = other_resource.reservations.create!(user: admin, starts_at: booking.starts_at, ends_at: booking.ends_at)
+
+      login_as(admin)
+      delete household_path(household)
+
+      expect(response).to redirect_to(root_path)
+      expect(Household.exists?(household.id)).to be(false)
+      expect(SharedResource.exists?(resource.id)).to be(false)
+      expect(Reservation.exists?(booking.id)).to be(false)
+      expect(PersonalEvent.exists?(event.id)).to be(false)
+      expect(other_booking.reload.shared_resource).to eq(other_resource)
+      expect(User.exists?(member.id)).to be(true)
+    end
   end
 
   describe "Delete Household controls" do
