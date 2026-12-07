@@ -176,12 +176,14 @@ erDiagram
     EVENTS ||--o{ EVENT_ATTENDEES : invites
     USERS ||--o{ EVENT_ATTENDEES : attends
     EVENTS ||--o{ EVENT_EXCEPTIONS : overrides
+    USERS ||--o{ CLASS_SCHEDULES : imports
 
     USERS {
         bigint id PK
         string name
         string email
         string password_digest
+        string avatar_key
     }
 
     HOUSEHOLDS {
@@ -189,6 +191,13 @@ erDiagram
         string name
         bigint creator_id FK
         string invite_code
+        string wifi_ssid
+        string wifi_password
+        string trash_pickup
+        string landlord_hotline
+        string apartment_name
+        text mailing_address
+        string map_link
     }
 
     HOUSEHOLD_MEMBERSHIPS {
@@ -304,6 +313,13 @@ erDiagram
         timestamptz start_timestamp
         timestamptz end_timestamp
     }
+
+    CLASS_SCHEDULES {
+        bigint id PK
+        bigint user_id FK
+        datetime start_time
+        datetime end_time
+    }
 ```
 
 ### Key Relationships
@@ -314,7 +330,7 @@ erDiagram
 - A household can contain multiple expenses.
 - An expense can have multiple participants.
 - Each expense participant records an amount owed and payment status.
-- A household can contain multiple house rules and agreements.
+- A household can contain multiple house rules and agreements and shared vault/residence details.
 - Household members can vote on proposed rules with a majority threshold.
 - Approved rules support amendments and maintain a complete revision history.
 - A household tracks inventory items by room, each with a low-stock threshold.
@@ -322,6 +338,7 @@ erDiagram
 - Buying a shopping item linked to an inventory item restocks that item.
 - A household has chores, each assigned to one or more members, with optional recurrence.
 - A household has calendar events with attendees; moved or cancelled occurrences of a recurring event are stored as event exceptions.
+- A user can import `.ics` schedules stored as anonymized `ClassSchedule` busy-time intervals and toggle their calendar visibility.
 
 ### Class Diagram
 
@@ -347,6 +364,9 @@ classDiagram
     BalanceCalculator ..> ExpenseParticipant : sums pending shares
     CalendarService ..> Event : expands occurrences
     CalendarService ..> Chore : expands occurrences
+    CalendarService ..> ClassSchedule : projects busy intervals
+    IcsScheduleParser ..> ClassSchedule : parses and expands .ics
+    User "1" --> "*" ClassSchedule
     Household "1" --> "*" ChoreTemplate
     User "1" --> "0..1" NotificationPreference
 ```
@@ -445,14 +465,28 @@ The application is implemented using Ruby on Rails and PostgreSQL.
 - Display due-dated chores in the calendar for their assigned members
 - Provide full-page household chores and chore-edit views
 
-#### Household Rules & Agreements
+#### Household Rules, House Hub & Emergency Vault
 
 - Propose new rules and agreements by any household member
 - Voting mechanism with majority threshold calculation
 - Automatic status transitions (proposed -> approved or rejected)
 - Prominent display of active approved house rules
-- Amendment process for approved agreements
-- Full version tracking and revision history log
+- Amendment process for approved agreements with full version tracking and revision history log
+- Shared House Hub vault storing Wi-Fi SSID/password (show/hide & copy), trash pickup schedule, landlord hotline, apartment details, and validated map links with embedded residence map
+- Dashboard House Hub card linked to active rules, pending votes, and vault access
+
+#### Shared Calendar & Imported `.ics` Schedules
+
+- Multi-timescale views (**Today / Day**, **1 Week**, and **Month**) with 24-hour scrollable schedule grid, overlapping event clustering, and browser local-timezone current-time bar
+- **My calendar** and **Household calendar** views with household selector
+- `.ics` calendar file import (`IcsScheduleParser` + `ClassSchedule`) supporting DST-preserving time zones, `DAILY`/`WEEKLY` recurrence with `INTERVAL`, `EXDATE`, and `DURATION` (5 MB limit, transactional validation)
+- Privacy-preserving display (hides course codes/event titles/locations) and **Imported Schedules** toggle persisted across navigation
+
+#### Profiles, Theme & UI Enhancements
+
+- Customizable profile avatars supporting initials, preset emoji avatars, and Gravatar (`ProfilesController`)
+- Light mode (default) and Dark mode toggle (`dark_theme.css`, `theme_controller.js`) across public and authenticated pages
+- Sticky top navigation header, responsive mobile navigation, and animated dismissible flash notifications (`flash_toast_controller.js`)
 
 #### Inventory & Shopping List
 

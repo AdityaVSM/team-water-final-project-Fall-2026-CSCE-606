@@ -10,3 +10,4 @@ format: title, status, context, decision, and consequences.
 | [0003](0003-invitation-codes-for-joining.md) | Invitation codes for joining a household | Accepted |
 | [0004](0004-recurrence-expanded-on-read.md) | Recurring chores and events expanded on read | Accepted |
 | [0005](0005-url-driven-shopping-list-popup.md) | Shopping list pop-up driven by the URL | Accepted |
+| [0006](0006-privacy-preserving-ics-schedules.md) | Privacy-preserving `.ics` schedule storage | Accepted |

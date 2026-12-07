@@ -27,13 +27,13 @@ Important areas include:
 - User authentication and household membership
 - Household access restrictions and invitations
 - Chore creation, assignment, recurring schedules, and completion
-- Calendar scheduling and recurrence
-- Personal event management and visibility
-- Expense splitting, recurring expenses, and payment tracking
-- Inventory and shopping list operations
-- Household rule voting and amendments
-- Dashboard calculations
-- Email notifications and preferences
+- Calendar scheduling, Day/Week/Month timescale views, `.ics` schedule parsing (`IcsScheduleParser`), and recurrence
+- Personal event management, `.ics` schedule visibility toggling, and shared resource reservations
+- Expense splitting, recurring expenses, analytics, and payment tracking
+- Inventory, activity history, and shopping list operations
+- Household rule voting, amendments, House Hub vault, and residence map links
+- Dashboard calculations, profile avatars (`ProfilesController`), and Light/Dark theme support
+- Email notifications, in-app notifications, and preferences
 
 RSpec tests are located in the `spec/` directory.
 
@@ -67,7 +67,9 @@ During the final testing improvements on `feature/chore-completion`, additional 
 - Recurring expense generation and duplicate prevention
 - Household activity notification delivery
 - Household invitation validation
-- Household rule permissions, voting restrictions, and vault management
+- Household rule permissions, voting restrictions, and House Hub vault management (`features/household_rules_security.feature`, `spec/requests/rules_spec.rb`)
+- `.ics` schedule upload validation, DST/timezone recurrence (`DAILY`/`WEEKLY` + `INTERVAL`), Day/Week/Month views, and **Imported Schedules** toggle (`features/class_schedule.feature`, `spec/services/ics_schedule_parser_spec.rb`, `spec/models/class_schedule_spec.rb`, `spec/requests/class_schedules_spec.rb`, `spec/requests/calendar_class_schedules_spec.rb`, `spec/requests/calendar_timescale_views_spec.rb`)
+- Profile avatar selection and Light/Dark theme support (`spec/requests/profiles_spec.rb`, `spec/requests/theme_spec.rb`)
 
 These scenarios improve acceptance coverage of implemented workflows and provide regression protection for future development.
 
@@ -368,6 +370,25 @@ After the final deployment, verify that:
 - Users cannot access households they do not belong to.
 
 Additional functionality should be tested when its implementation has been merged and deployed.
+
+### 8.6 Integrated Main Branch Verification (December 6, 2026)
+
+Executed locally on integrated `main` (`38a86d5`) after merging all Sprint 4 PRs including House Hub/Vault (#68), Dark Mode (#74), Calendar `.ics` Import & Timescale Views (#86), Timezone & Toggle Rename Fix (#93), Resource Reservations (#94), Household Deletion (#95), Notification Settings (#99), and Household History & Rename (#104):
+
+| Verification | Result | Status |
+|---|---|---|
+| RSpec | 667 examples, 0 failures | Passed |
+| RSpec line coverage | **95.85%** (2,497 / 2,605) | Meets requirement |
+| RSpec branch coverage | 83.04% (730 / 879) | Informational |
+| Cucumber | 210 scenarios, 210 passed | Passed |
+| Cucumber steps | 1,087 steps, 1,087 passed | Passed |
+| Cucumber line coverage | **89.55%** (2,333 / 2,605) | Slightly below 90% on combined `main` |
+| Cucumber branch coverage | 71.55% (629 / 879) | Informational |
+| Combined line coverage | **97.46%** (2,539 / 2,605) | Meets requirement |
+| Combined branch coverage | 86.68% (762 / 879) | Informational |
+| RuboCop | 237 files inspected, 62 offenses detected (34 autocorrectable) | Cleanup needed in newer files |
+
+*Note:* All 24 scenarios in `features/class_schedule.feature` and all specs for `IcsScheduleParser`, `ClassSchedule`, `ClassSchedulesController`, `RulesController`, `ProfilesController`, and theme toggling passed cleanly in this run. Global `main` Cucumber line coverage stands at 89.55% following later feature merges and needs ~12 more covered lines in Cucumber to re-cross the 90% threshold.
 
 ## 9. Test Quality and Maintainability
 

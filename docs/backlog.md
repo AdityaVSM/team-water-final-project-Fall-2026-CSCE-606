@@ -9,9 +9,9 @@ Items are listed in priority order. Detailed story sections follow.
 |---|---|---|---|
 | 1 | US01 Household creation and invitations | Aditi Chidambara | Implemented; additional invitation security and membership management added |
 | 2 | US02 Shared expense management | Wyatt Soper | Implemented |
-| 3 | US04 Chores and shared calendar (#11, #25, #40) | Aditya VSM / Team | Core functionality merged; chore completion and additional calendar testing in PR #83, awaiting merge |
+| 3 | US04 Chores and shared calendar (#11, #25, #40, #84, #85) | Aditya VSM / Dheeraj Sai Madhalam / Team | Implemented and merged (including chore completion PR #83, `.ics` schedule import & Day/Week timescale views PR #86, and local timezone/label fix PR #93) |
 | 4 | US06 Shared shopping list and supply tracking (#14, #45, #13) | Purna Vasanth Repalle | Implemented |
-| 5 | US09 Household rules and agreements (#18, #42, #43) | Dheeraj Sai Madhalam | Implemented |
+| 5 | US09 Household rules, House Hub & UI/UX (#18, #42, #43, #48, #49, #50, #56, #67, #69, #70, #73) | Dheeraj Sai Madhalam | Implemented and merged (PRs #34, #59, #68, #74, #86) |
 | 6 | US08 Household dashboard (#7, #17, #44) | Bhaumik Patel | Core dashboard merged; final integrations require verification |
 | 7 | Production deployment (#24) | Team | Deployed to Heroku; final production verification pending |
 | 8 | Bill tracking and payment management (#15, #16) | Team | Core expense payment tracking implemented; remaining scope to be verified |
@@ -211,7 +211,7 @@ RSpec model, controller, and `BalanceCalculator` service tests cover split round
 - #42 Household Rules/Agreements – Frontend Design System, Dashboard Module Integration (6)
 - #43 Product Ideation, System Architecture & Application Design Specification (8)
 
-**Status:** Implemented and tested ([PR #34](https://github.com/tamu-edu-students/team-water-final-project-Fall-2026-CSCE-606/pull/34), Issue [#18](https://github.com/tamu-edu-students/team-water-final-project-Fall-2026-CSCE-606/issues/18))
+**Status:** Implemented and merged ([PR #34](https://github.com/tamu-edu-students/team-water-final-project-Fall-2026-CSCE-606/pull/34), [PR #59](https://github.com/tamu-edu-students/team-water-final-project-Fall-2026-CSCE-606/pull/59), [PR #68](https://github.com/tamu-edu-students/team-water-final-project-Fall-2026-CSCE-606/pull/68), [PR #74](https://github.com/tamu-edu-students/team-water-final-project-Fall-2026-CSCE-606/pull/74), [PR #86](https://github.com/tamu-edu-students/team-water-final-project-Fall-2026-CSCE-606/pull/86), [PR #93](https://github.com/tamu-edu-students/team-water-final-project-Fall-2026-CSCE-606/pull/93); Issues [#18](https://github.com/tamu-edu-students/team-water-final-project-Fall-2026-CSCE-606/issues/18), [#42](https://github.com/tamu-edu-students/team-water-final-project-Fall-2026-CSCE-606/issues/42), [#43](https://github.com/tamu-edu-students/team-water-final-project-Fall-2026-CSCE-606/issues/43), [#48](https://github.com/tamu-edu-students/team-water-final-project-Fall-2026-CSCE-606/issues/48), [#49](https://github.com/tamu-edu-students/team-water-final-project-Fall-2026-CSCE-606/issues/49), [#50](https://github.com/tamu-edu-students/team-water-final-project-Fall-2026-CSCE-606/issues/50), [#56](https://github.com/tamu-edu-students/team-water-final-project-Fall-2026-CSCE-606/issues/56), [#67](https://github.com/tamu-edu-students/team-water-final-project-Fall-2026-CSCE-606/issues/67), [#69](https://github.com/tamu-edu-students/team-water-final-project-Fall-2026-CSCE-606/issues/69), [#70](https://github.com/tamu-edu-students/team-water-final-project-Fall-2026-CSCE-606/issues/70), [#73](https://github.com/tamu-edu-students/team-water-final-project-Fall-2026-CSCE-606/issues/73), [#84](https://github.com/tamu-edu-students/team-water-final-project-Fall-2026-CSCE-606/issues/84), [#85](https://github.com/tamu-edu-students/team-water-final-project-Fall-2026-CSCE-606/issues/85))
 
 #### Completed Functionality
 - Propose household rules with category tags (`General`, `Noise & Quiet Hours`, `Guests & Visitors`, `Cleanliness & Chores`, `Shared Spaces`, `Food & Kitchen`), title, and description.
@@ -242,9 +242,14 @@ Eight Cucumber scenarios have been implemented and verified in `features/househo
 
 Comprehensive RSpec model and request tests (`spec/models/rule_spec.rb`, `spec/models/rule_vote_spec.rb`, `spec/models/rule_revision_spec.rb`, `spec/requests/rules_spec.rb`) cover validations, odd and even household majority math, tie-breaking, departure re-evaluation hooks, amendment validations, cascading deletes, and multi-tenant security isolation.
 
+#### Sprint 3 & 4 Extensions Completed (Dheeraj Sai Madhalam)
+- **House Hub, Emergency Vault & Dashboard Integration (`#49`, `#50` — PR #59, PR #68):** Connected House Hub Card `04` on the dashboard to active rule counts and open votes awaiting the user; added shared vault storage (`wifi_ssid`, `wifi_password`, `trash_pickup`, `landlord_hotline`, `apartment_name`, `mailing_address`, `map_link`) with admin-only editing (`PATCH /households/:id/rules/vault`), show/hide & copy actions, and embedded map + Google/Apple Maps links (`features/household_rules_security.feature`, `spec/requests/rules_spec.rb`).
+- **Customizable Profile Avatars (`#48` — PR #68):** Added `users.avatar_key`, `ProfilesController#update`, and avatar picker modal supporting initials, 12 emoji presets, and Gravatar (`spec/requests/profiles_spec.rb`).
+- **Dashboard UI/UX Redesign, Sticky Topbar, Flash Toasts & Light/Dark Theme (`#56`, `#67`, `#69`, `#70`, `#73` — PR #59, PR #68, PR #74, PR #86):** Replaced the redundant sidebar with a universal sticky top navigation bar, equalized dashboard card heights, added responsive mobile nav fixes, added animated auto-dismissing flash toast notifications (`flash_toast_controller.js`), and added light-by-default / dark-mode theme support (`dark_theme.css`, `theme_controller.js`, `spec/requests/theme_spec.rb`).
+- **Calendar `.ics` Schedule Upload, Multi-Timescale Views & Timezone Fix (`#84`, `#85` — PR #86, PR #93):** Added Day (`Today`), `1 Week`, and `Month` calendar views with 24-hour scrollable grid, overlapping event layout, browser local-timezone current-time line (`calendar_scroll_controller.js`), privacy-preserving `.ics` parsing (`IcsScheduleParser`, `ClassSchedule`, `ClassSchedulesController`) with DST-aware timezone handling and 5 MB / transactional rollback validation, and persistent **Imported Schedules** toggle (`class_toggle_controller.js`). Verified with `features/class_schedule.feature` (24 scenarios), `spec/services/ics_schedule_parser_spec.rb`, `spec/models/class_schedule_spec.rb`, `spec/requests/class_schedules_spec.rb`, `spec/requests/calendar_class_schedules_spec.rb`, and `spec/requests/calendar_timescale_views_spec.rb`.
+
 #### Future Improvements
 - Optional voting deadlines/expiration for open proposals (e.g., auto-closing after 7 days).
-- Integration into the US08 household dashboard card to highlight proposals requiring the logged-in user's vote.
 - Email and in-app notifications when a new proposal or amendment is submitted.
 
 

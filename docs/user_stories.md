@@ -128,12 +128,22 @@
 ## US-09: Propose and vote on household rules
 **As a** roommate, **so that** household expectations can be discussed clearly, **I want to** propose and vote on a household rule.
 
-**Timeline:** Sprint 2 (October 25 – October 31, 2026)
+**Timeline:** Sprint 2 (October 25 – October 31, 2026); House Hub & Emergency Vault extensions in Sprint 3 (November 2026).
+
+**Implementation Status:** Implemented and merged in [PR #34](https://github.com/tamu-edu-students/team-water-final-project-Fall-2026-CSCE-606/pull/34), [PR #59](https://github.com/tamu-edu-students/team-water-final-project-Fall-2026-CSCE-606/pull/59), and [PR #68](https://github.com/tamu-edu-students/team-water-final-project-Fall-2026-CSCE-606/pull/68) (Issues #18, #42, #43, #49, #50). Includes rule proposals, democratic majority voting, amendments with revision history, dashboard House Hub card integration, and the shared Household Info & Emergency Vault with residence map links.
 
 **Acceptance criteria**
 - Given I submit a rule proposal, when it is saved, then all roommates can see it and vote.
 - Given I have already voted, when I try to vote again, then my vote is not counted twice.
 - Given all roommates have voted or the voting period ends, when results are tallied, then the outcome is shown as accepted or rejected.
+
+---
+
+### Sprint 3 & 4 Calendar, Profile & Theme Enhancements (Issues #48, #56, #67, #69, #70, #73, #84, #85)
+
+- **Calendar Multi-Timescale Views & `.ics` Schedule Upload ([PR #86](https://github.com/tamu-edu-students/team-water-final-project-Fall-2026-CSCE-606/pull/86), [PR #93](https://github.com/tamu-edu-students/team-water-final-project-Fall-2026-CSCE-606/pull/93)):** Implemented **Today (Day)**, **1 Week**, and **Month** calendar views, browser local-timezone current-time indicator, privacy-preserving `.ics` schedule upload (with DST-preserving `TZID`, `DAILY`/`WEEKLY` + `INTERVAL`, 5 MB limit, and transactional validation), and the persistent **Imported Schedules** toggle.
+- **Customizable Profile Avatars ([PR #68](https://github.com/tamu-edu-students/team-water-final-project-Fall-2026-CSCE-606/pull/68)):** Users can select Initials, 12 curated Emoji Presets, or Gravatar from the avatar modal (`PATCH /profile`).
+- **Light/Dark Theme & Responsive UI ([PR #59](https://github.com/tamu-edu-students/team-water-final-project-Fall-2026-CSCE-606/pull/59), [PR #68](https://github.com/tamu-edu-students/team-water-final-project-Fall-2026-CSCE-606/pull/68), [PR #74](https://github.com/tamu-edu-students/team-water-final-project-Fall-2026-CSCE-606/pull/74), [PR #86](https://github.com/tamu-edu-students/team-water-final-project-Fall-2026-CSCE-606/pull/86)):** Added Light Mode (default) and Dark Mode toggle across all pages, universal sticky topbar navigation, responsive mobile fixes, and animated flash toast notifications.
 
 ---
 

@@ -530,3 +530,28 @@ The team still needed to coordinate outstanding pull request reviews, complete i
 - Update Sprint 4 Review, Retrospective, backlog, and final quality documentation using integrated test results.
 
 **Related PRs:** [#76](https://github.com/tamu-edu-students/team-water-final-project-Fall-2026-CSCE-606/pull/76), [#78](https://github.com/tamu-edu-students/team-water-final-project-Fall-2026-CSCE-606/pull/78), [#81](https://github.com/tamu-edu-students/team-water-final-project-Fall-2026-CSCE-606/pull/81), [#83](https://github.com/tamu-edu-students/team-water-final-project-Fall-2026-CSCE-606/pull/83)
+
+---
+
+## Daily Scrum 17 — November 30–December 1, 2026
+
+**Scrum:** Sprint 4 — Calendar Timescale Views, `.ics` Schedule Import, Theme & Post-Merge Fixes
+
+**Format:** GitHub PR reviews and integration checkpoint (asynchronous)
+
+**Participants:** Dheeraj Sai Madhalam, Aditi Chidambara, Wyatt Soper, Bhaumik Patel, Aditya VSM
+
+**Overview:**
+
+Following earlier integration of Dark Mode ([PR #74](https://github.com/tamu-edu-students/team-water-final-project-Fall-2026-CSCE-606/pull/74)) and House Hub/Avatars ([PR #68](https://github.com/tamu-edu-students/team-water-final-project-Fall-2026-CSCE-606/pull/68)), Dheeraj completed and merged [PR #86](https://github.com/tamu-edu-students/team-water-final-project-Fall-2026-CSCE-606/pull/86), adding `.ics` schedule upload (`IcsScheduleParser`, `ClassSchedule`, `ClassSchedulesController`), **Today (Day)** and **1 Week** 24-hour calendar timescale views, universal sticky topbar navigation (removing the redundant sidebar), and dashboard equal-height card alignment.
+
+During code review on PR #86, feedback addressed DST-preserving timezone recurrence expansion, `DAILY`/`WEEKLY` `INTERVAL` validation, 5 MB file size and transactional upload rollback, persistent client/DOM toggle visibility across navigation, and ≥90% Cucumber acceptance coverage (`features/class_schedule.feature`).
+
+A follow-up fix ([PR #93](https://github.com/tamu-edu-students/team-water-final-project-Fall-2026-CSCE-606/pull/93)) resolved a timezone mismatch on the Day/Week current-time red indicator bar (computing position from browser local time via `calendar_scroll_controller.js`) and renamed the visibility toggle and upload labels from **Class Schedule** to **Imported Schedules**.
+
+**Actionable plan:**
+
+- Merge remaining late-sprint PRs and run the full test and coverage suite on `main`.
+- Keep user-facing documentation, design diagrams, backlog, and quality reports synchronized with all merged increments.
+
+**Related PRs:** [#74](https://github.com/tamu-edu-students/team-water-final-project-Fall-2026-CSCE-606/pull/74), [#86](https://github.com/tamu-edu-students/team-water-final-project-Fall-2026-CSCE-606/pull/86), [#93](https://github.com/tamu-edu-students/team-water-final-project-Fall-2026-CSCE-606/pull/93)

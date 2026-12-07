@@ -14,11 +14,12 @@ Instead of using separate applications or group chats to manage chores, shared e
 - Household creation and invitation management
 - Shared household dashboard
 - Chore creation, assignment, and recurring schedules
-- Shared calendar and personal events
+- Shared calendar, timescale views, and imported `.ics` schedules
 - Expense splitting and payment tracking
 - Household inventory and shopping lists
-- Household rules, voting, and amendments
+- House Hub: household rules, voting, amendments, and emergency vault
 - Email notification preferences
+- Customizable profile avatars and Light/Dark theme support
 
 ## 2. Getting Started
 
@@ -165,9 +166,10 @@ This allows households to manage ongoing responsibilities without manually creat
 
 ### 6.1 View the Calendar
 
-1. Open the shared calendar using the navigation or dashboard.
-2. Navigate between calendar dates or months.
-3. Review scheduled household activities.
+1. Open the shared calendar using the calendar icon in the top navigation bar or from the dashboard.
+2. Choose **My calendar** (your assigned chores, personal events, and your own imported schedule) or **Household calendar** (shared household schedule across members).
+3. Switch between **Today** (24-hour day grid), **1 Week** (7-day hourly grid), and **Month** views, and use **Today** or the arrow controls to navigate dates.
+4. In **Today** and **1 Week** views, a red current-time line marks your browser's local time and the grid automatically scrolls near your current time or first scheduled event.
 
 The calendar brings together relevant scheduled items, such as:
 
@@ -175,6 +177,17 @@ The calendar brings together relevant scheduled items, such as:
 - Chore due dates
 - Expense due dates
 - Personal events where applicable
+- Shared resource reservations
+- Imported `.ics` schedule blocks (shown anonymously without exposing course codes or event titles)
+
+### 6.2 Import `.ics` Schedules and Toggle Visibility
+
+1. On the Calendar page, click **Upload Schedule (.ics)**.
+2. Choose a `.ics` file (up to 5 MB) exported from your school portal (e.g., Howdy) or calendar app (Google Calendar, Apple Calendar, Outlook).
+3. Click **Upload and Import**. Invalid or unsupported files are rejected with an error message without removing your existing schedule.
+4. Use the **Imported Schedules** switch in the calendar header to show or hide imported schedule blocks at any time; your preference persists across view changes and page navigation.
+
+**Privacy Note:** Event titles, course codes, and locations from uploaded `.ics` files are never saved or shown—only busy time intervals appear on the calendar.
 
 ### 6.2 Create and Manage Events
 
@@ -314,11 +327,21 @@ Approved rules can be amended through a new proposal.
 
 The application maintains revision history for household agreements.
 
-### 10.5 Household Information
+### 10.5 House Hub, Emergency Vault & Residence Info
 
-The household rules area also includes shared household information and vault details, such as Wi-Fi information, trash pickup, and landlord contact details where configured.
+The **House Hub** (`House Hub` tab in the navigation bar or Card `04` on the dashboard) also stores shared household reference and emergency details:
 
-Administrators manage updates to this information.
+- **Wi-Fi Network (SSID) & Password:** Toggle **Show** / **Hide** to reveal the Wi-Fi password or click **Copy** to copy it to your clipboard.
+- **Trash & Recycling Pickup:** View scheduled pickup days and times.
+- **Landlord / Maintenance Hotline:** Copy the emergency contact number in one click.
+- **Apartment / Residence Address & Map:** View the apartment name and mailing address alongside an embedded map preview and quick links to **Google Maps** or **Apple Maps**.
+
+Household administrators can click **Edit Vault & Info** in House Hub to update vault details, household name, or the map link (`http://` or `https://`).
+
+### 10.6 Profile Avatars and Appearance (Light / Dark Mode)
+
+- **Customize Profile Avatar:** Click your avatar icon in the top navigation bar (or **Edit Avatar** next to your name on the dashboard) to choose **Initials**, one of 12 curated **Emoji Presets**, or **Gravatar** (`SHA-256` email lookup), then select **Save Avatar**.
+- **Switch Light / Dark Mode:** Use the sun/moon theme button in the top navigation bar (also available on login, signup, and household onboarding pages) to toggle between **Light Mode** (default) and **Dark Mode**. Your preference is saved in your browser (`roommate_theme`).
 
 ## 11. Email Notifications
 

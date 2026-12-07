@@ -1,10 +1,8 @@
 # Calendar Module API
 
-Part of **Roommate OS**. The calendar is an in-app shared calendar for a household. It shows custom events, chore due dates, and unpaid expenses with a due date. Fully paid expenses are omitted; expenses with at least one unpaid share remain visible. The service can accept additional timestamped item types for future integrations.
+Part of **Roommate OS**. The calendar is an in-app shared calendar for a household. It shows custom events, chore due dates, unpaid expenses with a due date, shared resource reservations, personal events, and anonymized imported `.ics` schedule intervals (`class_schedule`). Fully paid expenses and completed chore occurrences are omitted.
 
-On the monthly calendar, each date offers shortcuts to add a chore or expense to a household, with that date prefilled in the existing form. Users can also add date-only personal events that are private or shared with selected members of one of their households.
-
-External calendar sync (Google/Apple) is out of scope for the MVP. See `../db/events.md` for the event database design and `../db/chores.md` for the chore database design.
+On the `/calendar` UI, users can switch between **Today (Day)**, **1 Week**, and **Month** views (`period=day|week|month`), toggle between **My calendar** (`view=personal`) and **Household calendar** (`view=household`), filter by household and category, toggle **Imported Schedules** visibility (`show_classes=1|0`), and upload `.ics` calendar files. Each date also offers shortcuts to add a chore, expense, reservation, or personal event with that date prefilled. See `../db/events.md` for the event database design and `../db/chores.md` for the chore database design.
 
 ## Conventions
 
@@ -159,6 +157,16 @@ For a single (non-recurring) event, `scope` is ignored and the event is deleted.
 
 ---
 
+### 6. Imported `.ics` Schedule Endpoints (UI HTML Redirects)
+
+- `POST /calendar/upload_schedule`: Imports a `.ics` calendar file (max 5 MB) for the signed-in user via `ClassSchedulesController#create` and `IcsScheduleParser`.
+  - Params: `schedule_file` (`.ics` multipart file), plus optional calendar view state (`view`, `household_id`, `period`, `date`, `month`, `show_classes`).
+  - Expands `DAILY`/`WEEKLY` recurrences (with positive `INTERVAL`, `COUNT`, `UNTIL`, `EXDATE`, `DURATION`, and DST-preserving `TZID`), validates all intervals before replacing the user's existing schedule in a transaction, and omits titles/locations/course codes.
+  - Household feed (`GET /households/{hid}/calendar`) exposes matching roommate intervals anonymously as `type: "class_schedule"` (e.g., `"Class Hours - Alice"`).
+- `DELETE /calendar/clear_schedule`: Deletes all imported schedule intervals for the signed-in user (`ClassSchedulesController#destroy`).
+
+---
+
 ## Errors
 
 | Status | When |
@@ -175,7 +183,7 @@ For a single (non-recurring) event, `scope` is ignored and the event is deleted.
 
 ## Not in the MVP
 
-- Linking Google or Apple calendars
+- Two-way OAuth / real-time sync with external Google or Apple Calendar APIs (one-way `.ics` file upload is supported instead)
 - Email invites and RSVP/accept flow for events (can be added later with a status column on `event_attendees`)
 - "This and all following occurrences" edits
 - Different attendees for a single occurrence

@@ -136,11 +136,14 @@ The following changes were developed or reviewed during the sprint:
 |---|---|---|
 | Password recovery | [PR #66](https://github.com/tamu-edu-students/team-water-final-project-Fall-2026-CSCE-606/pull/66) | Open, awaiting integration |
 | Household search | [PR #78](https://github.com/tamu-edu-students/team-water-final-project-Fall-2026-CSCE-606/pull/78) | Open, awaiting integration |
-| Calendar category filters | [PR #65](https://github.com/tamu-edu-students/team-water-final-project-Fall-2026-CSCE-606/pull/65) | Open, awaiting integration |
-| Household interface improvements | [PR #79](https://github.com/tamu-edu-students/team-water-final-project-Fall-2026-CSCE-606/pull/79) | Open, awaiting integration |
-| Inventory enhancements | [PR #76](https://github.com/tamu-edu-students/team-water-final-project-Fall-2026-CSCE-606/pull/76), [PR #77](https://github.com/tamu-edu-students/team-water-final-project-Fall-2026-CSCE-606/pull/77) | Open, awaiting integration |
-| In-app notifications | [PR #81](https://github.com/tamu-edu-students/team-water-final-project-Fall-2026-CSCE-606/pull/81) | Open, awaiting integration |
-| Chore completion and history | [PR #83](https://github.com/tamu-edu-students/team-water-final-project-Fall-2026-CSCE-606/pull/83) | Open, awaiting integration |
+| Calendar category filters | [PR #65](https://github.com/tamu-edu-students/team-water-final-project-Fall-2026-CSCE-606/pull/65) | Merged into `main` |
+| House Hub, emergency vault, avatars, flash toasts, mobile nav | [PR #68](https://github.com/tamu-edu-students/team-water-final-project-Fall-2026-CSCE-606/pull/68) | Merged into `main` |
+| Dark Mode and Light Mode theme support | [PR #74](https://github.com/tamu-edu-students/team-water-final-project-Fall-2026-CSCE-606/pull/74) | Merged into `main` |
+| Household interface improvements | [PR #79](https://github.com/tamu-edu-students/team-water-final-project-Fall-2026-CSCE-606/pull/79) | Merged into `main` |
+| Inventory enhancements | [PR #76](https://github.com/tamu-edu-students/team-water-final-project-Fall-2026-CSCE-606/pull/76), [PR #77](https://github.com/tamu-edu-students/team-water-final-project-Fall-2026-CSCE-606/pull/77) | Merged into `main` |
+| In-app notifications | [PR #81](https://github.com/tamu-edu-students/team-water-final-project-Fall-2026-CSCE-606/pull/81) | Merged into `main` |
+| Chore completion and history | [PR #83](https://github.com/tamu-edu-students/team-water-final-project-Fall-2026-CSCE-606/pull/83) | Merged into `main` |
+| Calendar `.ics` schedule upload, Day/Week views, and sticky header | [PR #86](https://github.com/tamu-edu-students/team-water-final-project-Fall-2026-CSCE-606/pull/86), [PR #93](https://github.com/tamu-edu-students/team-water-final-project-Fall-2026-CSCE-606/pull/93) | Merged into `main` |
 
 These pull requests demonstrate development progress. They are not counted as merged or deployed Increments until integration and verification are complete.
 

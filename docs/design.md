@@ -190,13 +190,39 @@ creator or a household admin can edit or delete them.
 
 **Routes:** Chore pages are nested under `/households/:household_id/chores`.
 Events use a JSON API (`/households/:household_id/events` and `/events/:id`),
-and `/households/:household_id/calendar` returns a combined JSON feed of events
-and chores. `/calendar` renders a month view across all of the user's
-households. All lookups are scoped to the user's households.
+and `/households/:household_id/calendar` returns a combined JSON feed of events,
+chores, reservations, and imported schedules. `/calendar` supports **Today (Day)**,
+**1 Week**, and **Month** views (`period=day|week|month`) across either the logged-in
+user's personal schedule (`view=personal`) or household members (`view=household`),
+filtered by household and category. All lookups are scoped to the user's households.
 
-**Limits:** Chore completion (#25) and expense due dates on the calendar (#40)
-are not yet on `main`. See the [US04 database](us04/db/chores.md) and
-[API](us04/api/calendar.md) references for details.
+#### Multi-Timescale Views & `.ics` Schedule Import (PR #86, PR #93 — Issues #84, #85)
+
+- **Day & Week Time Grid (`HomeHelper`, `calendar_scroll_controller.js`):**
+  Renders a 24-hour scrollable hourly grid alongside an All-Day row, clusters
+  overlapping timed items side-by-side (`HomeHelper#layout_timed_events`), auto-scrolls
+  to the current time or first event, and computes the red current-time line and
+  `is-today` highlights using the browser's local timezone (`new Date()`), keeping
+  the indicator accurate regardless of server UTC timezone.
+- **Privacy-Preserving `.ics` Import (`ClassSchedule`, `IcsScheduleParser`, `ClassSchedulesController`):**
+  - `POST /calendar/upload_schedule` accepts `.ics` files up to **5 MB** (`MAX_FILE_SIZE`),
+    normalizes UTF-8 encoding, rejects empty/non-`.ics`/malformed files, and expands
+    `VEVENT` blocks in memory via `IcsScheduleParser` without saving raw files, titles,
+    course codes, or locations.
+  - Supports `TZID` timezone resolution across Daylight Saving Time transitions,
+    `DURATION`, `EXDATE`, and `DAILY`/`WEEKLY` `RRULE`s with positive `INTERVAL`, `COUNT`,
+    and `UNTIL`; explicitly raises `UnsupportedRecurrenceError` for unsupported frequencies
+    (e.g., `MONTHLY`, `YEARLY`).
+  - `ClassSchedule.import_for_user` validates all built intervals before replacing the
+    user's existing schedules inside a transaction, preserving prior valid schedules on failure.
+  - `DELETE /calendar/clear_schedule` removes the user's imported schedule intervals.
+- **Imported Schedules Visibility Toggle (`class_toggle_controller.js`):**
+  `HomeController#calendar` keeps imported schedule intervals in the rendered DOM so
+  the **Imported Schedules** switch (`show_classes=1|0`, backed by `localStorage` and URL
+  query state) toggles visibility immediately across Day/Week/Month navigation without
+  re-fetching.
+
+See the [US04 database](us04/db/chores.md) and [API](us04/api/calendar.md) references for details.
 
 ### US06 Shared Shopping List and Supply Tracking Design
 
@@ -376,6 +402,28 @@ Specification, 8). **Implementation Reference:** [PR #34](https://github.com/tam
   - `GET /:id/history`: Chronological audit log of revisions.
 - Authorization enforces session authentication (`require_login`) and household membership (`check_membership`). Accessing rules belonging to another household is rejected with 404 Not Found.
 - Server-rendered HTML styled with standard Roommate OS dashboard classes ensures complete usability across desktop and mobile browsers without requiring JavaScript.
+
+### House Hub, Emergency Vault & Dashboard Connection (PR #59, PR #68 — Issues #49, #50)
+
+- **Dashboard Integration (`DashboardsController#show`, `app/views/dashboards/show.html.erb`):**
+  Card `04` (**House Hub**) displays live status for the current user's open vote count, active voting state, or enacted rule count, and links directly to `household_rules_path(@household)`.
+- **Emergency Vault & Property Info (`Households` columns, `RulesController#update_vault`):**
+  - Stores shared household metadata on `households`: `wifi_ssid`, `wifi_password`, `trash_pickup`, `landlord_hotline`, `apartment_name`, `mailing_address`, and `map_link`.
+  - Validates `map_link` URLs to `http://` or `https://` schemes (`Household` validation).
+  - Restricts updates (`PATCH /households/:household_id/rules/vault`) to current household administrators inside a row-lock transaction and logs non-confidential changes via `HouseholdActivityLogger`.
+  - Provides show/hide Wi-Fi password controls, one-click copy buttons for credentials and hotline numbers, and an embedded residence map preview with external Google Maps / Apple Maps links.
+
+### Profile Avatars, Theme System & UI Polish (PR #59, PR #68, PR #74, PR #86 — Issues #48, #56, #67, #69, #70, #73)
+
+- **Customizable Profile Avatars (`ProfilesController#update`, `User`, `ApplicationHelper#user_avatar_tag`):**
+  - `users.avatar_key` defaults to `"initials"` and supports 12 curated emoji presets (`User::AVATAR_PRESETS`), SHA-256 Gravatar URLs (`"gravatar"`), or user initials.
+  - Accessible from the shared top navigation bar and dashboard member list via `_avatar_picker_modal.html.erb` (`PATCH /profile`).
+- **Light & Dark Theme (`app/assets/stylesheets/dark_theme.css`, `theme_controller.js`):**
+  - Defaults to **Light Mode** (`roommate_theme` in `localStorage`) with an inline `<head>` initialization script in `app/views/layouts/application.html.erb` to prevent flash of unstyled content (FOUC).
+  - Accessible across public auth pages, onboarding, and authenticated dashboard views via `_theme_toggle.html.erb`, applying `data-theme="dark"` CSS variable overrides and custom dark palette rules.
+- **Sticky Navigation Header, Responsive Mobile UI & Flash Toasts:**
+  - Replaced the redundant left sidebar with a single universal sticky topbar (`_dashboard_header.html.erb`) featuring household switcher dropdown, module quick-tabs, calendar shortcut, notifications, theme toggle, avatar trigger, and responsive mobile layout rules.
+  - Added animated auto-dismissing flash toast notifications (`flash_toast_controller.js`) in `application.html.erb` with hover-pause and manual dismiss controls.
 
 ### Household Activity Audit Logs — Issue #22
 
