@@ -20,6 +20,7 @@ Roommate OS integrates these workflows into a unified, responsive interface with
 - [Technical Setup and Deployment Guide](docs/technical-setup.md)
 - [Testing, Quality Assurance, and Definition of Done](docs/testing-and-quality.md)
 - [System Design](docs/design.md)
+- [US09 Architecture & UI/UX Design Mockups (Story #43)](docs/us09/README.md)
 - [Architecture Decision Records](docs/adr/README.md)
 - [User Stories](docs/user_stories.md)
 - [Product Backlog](docs/backlog.md)

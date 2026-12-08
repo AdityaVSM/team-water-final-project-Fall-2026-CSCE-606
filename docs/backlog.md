@@ -218,7 +218,7 @@ RSpec model, controller, and `BalanceCalculator` service tests cover split round
 - **Sprint 2 (22):**
   - #18 Household Rules/Agreements – Core Backend Engine, Multi-Table Schema & Voting API (8)
   - #42 Household Rules/Agreements – Frontend Design System, Dashboard Module Integration (6)
-  - #43 Product Ideation, System Architecture & Application Design Specification (8)
+  - #43 Product Ideation, System Architecture & Application Design Specification (8) — see [architecture diagrams and UI/UX mockups](us09/README.md)
 - **Sprint 3 & 4 (28):**
   - #67 Dashboard and Home Page Frontend Design and Implementation (6)
   - #49 Househub, vault and info (5)

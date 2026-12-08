@@ -150,7 +150,7 @@ Final production verification is tracked separately from source-code integration
 
 **Timeline:** Sprint 2 (October 25 – October 31, 2026); House Hub & Emergency Vault extensions in Sprint 3 (November 2026).
 
-**Implementation Status:** Implemented and merged in [PR #34](https://github.com/tamu-edu-students/team-water-final-project-Fall-2026-CSCE-606/pull/34), [PR #59](https://github.com/tamu-edu-students/team-water-final-project-Fall-2026-CSCE-606/pull/59), and [PR #68](https://github.com/tamu-edu-students/team-water-final-project-Fall-2026-CSCE-606/pull/68) (Issues #18, #42, #43, #49, #50). Includes rule proposals, democratic majority voting, amendments with revision history, dashboard House Hub card integration, and the shared Household Info & Emergency Vault with residence map links.
+**Implementation Status:** Implemented and merged in [PR #34](https://github.com/tamu-edu-students/team-water-final-project-Fall-2026-CSCE-606/pull/34), [PR #59](https://github.com/tamu-edu-students/team-water-final-project-Fall-2026-CSCE-606/pull/59), and [PR #68](https://github.com/tamu-edu-students/team-water-final-project-Fall-2026-CSCE-606/pull/68) (Issues #18, #42, #43, #49, #50). Includes rule proposals, democratic majority voting, amendments with revision history, dashboard House Hub card integration, and the shared Household Info & Emergency Vault with residence map links. See [US09 Architecture & UI/UX Mockups](us09/README.md) for Story #43 design artifacts.
 
 **Acceptance criteria**
 - Given I submit a rule proposal, when it is saved, then all roommates can see it and vote.

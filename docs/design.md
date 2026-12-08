@@ -355,7 +355,7 @@ acceptance and delivery tasks are listed in the [US08 backlog](backlog.md#us08--
 Rules/Agreements – Core Backend Engine, Multi-Table Schema & Voting API, 8; #42
 Household Rules/Agreements – Frontend Design System, Dashboard Module
 Integration, 6; #43 Product Ideation, System Architecture & Application Design
-Specification, 8). **Implementation Reference:** [PR #34](https://github.com/tamu-edu-students/team-water-final-project-Fall-2026-CSCE-606/pull/34), Issue [#18](https://github.com/tamu-edu-students/team-water-final-project-Fall-2026-CSCE-606/issues/18).
+Specification, 8). **Implementation Reference:** [PR #34](https://github.com/tamu-edu-students/team-water-final-project-Fall-2026-CSCE-606/pull/34), Issue [#18](https://github.com/tamu-edu-students/team-water-final-project-Fall-2026-CSCE-606/issues/18), and [US09 Architecture & UI/UX Mockups](us09/README.md).
 
 #### Data Model & Architecture
 
