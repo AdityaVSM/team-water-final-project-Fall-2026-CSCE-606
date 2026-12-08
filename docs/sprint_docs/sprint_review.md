@@ -122,59 +122,96 @@ The sprint moved Roommate OS from separate features to a product people can use.
 **Reprioritized:** Access-related items (search, room management, admin leaving) move up, since they decide who can enter a household
 **Risk Identified:** Deployment depends on one teammate's Heroku account, so collaborator access and documented deploy steps are needed. The free hosting tiers can sleep or expire between study sessions
 
+
 ## Sprint 4 Review: Refinement from the User Study
 
 ### Overview
 
-Sprint 4 focused on improving Roommate OS based on feedback gathered during the user study. Priorities included account recovery, household search, calendar improvements, user interface refinements, notifications, and enhanced household management.
+Sprint 4 focused on addressing usability feedback, completing outstanding functionality, improving application reliability, and preparing Roommate OS for final delivery.
 
-### Implementation and Integration Status
+The team prioritized account recovery, household access, calendar integration, chore completion, notifications, household management, and user interface improvements.
 
-The following changes were developed or reviewed during the sprint:
+### Completed Functionality
 
 | Feature | GitHub Evidence | Status |
 |---|---|---|
-| Password recovery | [PR #66](https://github.com/tamu-edu-students/team-water-final-project-Fall-2026-CSCE-606/pull/66) | Open, awaiting integration |
-| Household search | [PR #78](https://github.com/tamu-edu-students/team-water-final-project-Fall-2026-CSCE-606/pull/78) | Open, awaiting integration |
-| Calendar category filters | [PR #65](https://github.com/tamu-edu-students/team-water-final-project-Fall-2026-CSCE-606/pull/65) | Merged into `main` |
-| House Hub, emergency vault, avatars, flash toasts, mobile nav | [PR #68](https://github.com/tamu-edu-students/team-water-final-project-Fall-2026-CSCE-606/pull/68) | Merged into `main` |
-| Dark Mode and Light Mode theme support | [PR #74](https://github.com/tamu-edu-students/team-water-final-project-Fall-2026-CSCE-606/pull/74) | Merged into `main` |
-| Household interface improvements | [PR #79](https://github.com/tamu-edu-students/team-water-final-project-Fall-2026-CSCE-606/pull/79) | Merged into `main` |
-| Inventory enhancements | [PR #76](https://github.com/tamu-edu-students/team-water-final-project-Fall-2026-CSCE-606/pull/76), [PR #77](https://github.com/tamu-edu-students/team-water-final-project-Fall-2026-CSCE-606/pull/77) | Merged into `main` |
-| In-app notifications | [PR #81](https://github.com/tamu-edu-students/team-water-final-project-Fall-2026-CSCE-606/pull/81) | Merged into `main` |
-| Chore completion and history | [PR #83](https://github.com/tamu-edu-students/team-water-final-project-Fall-2026-CSCE-606/pull/83) | Merged into `main` |
-| Calendar `.ics` schedule upload, Day/Week views, and sticky header | [PR #86](https://github.com/tamu-edu-students/team-water-final-project-Fall-2026-CSCE-606/pull/86), [PR #93](https://github.com/tamu-edu-students/team-water-final-project-Fall-2026-CSCE-606/pull/93) | Merged into `main` |
+| Password recovery | [PR #66](https://github.com/tamu-edu-students/team-water-final-project-Fall-2026-CSCE-606/pull/66) | Integrated |
+| Household search | [PR #78](https://github.com/tamu-edu-students/team-water-final-project-Fall-2026-CSCE-606/pull/78) | Integrated |
+| Calendar category filters | [PR #65](https://github.com/tamu-edu-students/team-water-final-project-Fall-2026-CSCE-606/pull/65) | Integrated |
+| House Hub, Emergency Vault, avatars, and mobile navigation | [PR #68](https://github.com/tamu-edu-students/team-water-final-project-Fall-2026-CSCE-606/pull/68) | Integrated |
+| Light and Dark Mode | [PR #74](https://github.com/tamu-edu-students/team-water-final-project-Fall-2026-CSCE-606/pull/74) | Integrated |
+| Household interface improvements | [PR #79](https://github.com/tamu-edu-students/team-water-final-project-Fall-2026-CSCE-606/pull/79) | Integrated |
+| Inventory enhancements and history | [PR #76](https://github.com/tamu-edu-students/team-water-final-project-Fall-2026-CSCE-606/pull/76), [PR #77](https://github.com/tamu-edu-students/team-water-final-project-Fall-2026-CSCE-606/pull/77) | Integrated |
+| In-app notifications | [PR #81](https://github.com/tamu-edu-students/team-water-final-project-Fall-2026-CSCE-606/pull/81) | Integrated |
+| Chore completion and history | [PR #83](https://github.com/tamu-edu-students/team-water-final-project-Fall-2026-CSCE-606/pull/83) | Integrated |
+| Calendar schedule imports and timescale views | [PR #86](https://github.com/tamu-edu-students/team-water-final-project-Fall-2026-CSCE-606/pull/86), [PR #93](https://github.com/tamu-edu-students/team-water-final-project-Fall-2026-CSCE-606/pull/93) | Integrated |
+| Shared resource reservations | [PR #94](https://github.com/tamu-edu-students/team-water-final-project-Fall-2026-CSCE-606/pull/94) | Integrated |
+| Administrator-only household deletion | [PR #95](https://github.com/tamu-edu-students/team-water-final-project-Fall-2026-CSCE-606/pull/95) | Integrated |
+| Notification settings modal | [PR #99](https://github.com/tamu-edu-students/team-water-final-project-Fall-2026-CSCE-606/pull/99) | Integrated |
+| Household activity history and renaming | [PR #104](https://github.com/tamu-edu-students/team-water-final-project-Fall-2026-CSCE-606/pull/104) | Integrated |
+| Final RuboCop cleanup and password recovery acceptance tests | Final quality cleanup | Integrated |
 
-These pull requests demonstrate development progress. They are not counted as merged or deployed Increments until integration and verification are complete.
+### User Study Feedback and Outcomes
 
-### Testing and Quality
+| Feedback or Improvement Area | Implementation Outcome |
+|---|---|
+| Forgotten password recovery | Secure email-based password recovery |
+| Difficulty finding households | Household name search with invitation-code verification |
+| Simplifying chore creation | Predefined chore templates and custom chores |
+| Calendar usability | Category filters, day/week/month views, and imported schedules |
+| Household access management | Invitation security, member management, and administrator succession |
+| Interface consistency | Responsive navigation, avatars, and light/dark themes |
+| Tracking shared responsibilities | Chore completion history, notifications, and centralized activity history |
 
-The `feature/chore-completion` branch was verified locally on November 29, 2026:
+### Final Testing and Quality
 
-- RSpec: 382 examples, 0 failures; 94.87% line coverage.
-- Cucumber: 150 scenarios and 744 steps passed; 91.68% line coverage.
-- Combined line coverage: 97.10%.
-- RuboCop: 168 files inspected, 0 offenses.
+The final local regression testing performed on December 7, 2026, produced the following results:
 
-These results apply to the tested feature branch and do not establish final quality compliance for the integrated `main` branch.
+| Metric | Result |
+|---|---|
+| RSpec examples | 667 |
+| RSpec failures | 0 |
+| RSpec line coverage | 95.85% |
+| RSpec branch coverage | 83.04% |
+| Cucumber scenarios | 215, all passed |
+| Cucumber steps | 1,107, all passed |
+| Cucumber line coverage | 90.71% |
+| Cucumber branch coverage | 72.35% |
+| Combined line coverage | 97.46% |
+| Combined branch coverage | 86.68% |
+| RuboCop | 238 files inspected, 0 offenses |
 
-### Progress Towards the Product Goal
+All locally verified automated testing, line coverage, and lint requirements were satisfied.
 
-The team made progress toward improving usability, reducing household coordination effort, and addressing feedback from the user study.
+The final quality cleanup addressed 62 RuboCop offenses and increased Cucumber line coverage from 89.55% to 90.71% through five additional password recovery acceptance scenarios.
 
-Several improvements remain under review and require integration before they can be demonstrated as completed product Increments.
+See the [Testing and Quality Assurance Guide](../testing-and-quality.md) for detailed verification evidence.
 
 ### Product Backlog Adjustments
 
-The team prioritized account recovery, household access improvements, calendar filtering, notifications, and completion tracking.
+Core household management functionality and usability-driven improvements were prioritized for final delivery.
 
-Final backlog statuses will be reconciled after the corresponding pull requests are reviewed and merged.
+Full external calendar synchronization, dedicated guest management, general document storage, and additional reservation enhancements remain potential future improvements.
 
-### Remaining Work
+The [Product Backlog](../backlog.md) and [User Stories](../user_stories.md) document the final implementation scope.
 
-- Complete reviews and integrate approved pull requests.
-- Run automated testing on the integrated application.
-- Confirm coverage and code quality requirements.
-- Deploy the final changes.
-- Verify user-facing workflows in production.
-- Record the final Sprint Review outcome and stakeholder feedback.
+### Sprint Outcome
+
+Sprint 4 delivered an expanded and refined version of Roommate OS that addresses major usability concerns identified during the user study.
+
+The application includes integrated household management, chores, expenses, calendars, inventory, shopping lists, rules, resource reservations, notifications, and activity history.
+
+The source-code integration and local quality verification support final project delivery. Production smoke testing and verification of scheduled reminder execution remain separate release-verification activities.
+
+### Final Delivery Evidence
+
+- [Deployed Roommate OS Application](https://roommate-os-f05137c13f1c.herokuapp.com/)
+- [GitHub Project Board](https://github.com/orgs/tamu-edu-students/projects/203)
+- [GitHub Actions](https://github.com/tamu-edu-students/team-water-final-project-Fall-2026-CSCE-606/actions)
+- [User Guide](../user-guide.md)
+- [System Design](../design.md)
+- [Testing and Quality Assurance](../testing-and-quality.md)
+- [Usability Study](../user-study.md)
+
+**Last Updated:** December 7, 2026.
+
