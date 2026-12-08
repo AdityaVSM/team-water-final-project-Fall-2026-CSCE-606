@@ -92,34 +92,75 @@ Sprint 3 focused on deploying Roommate OS and bringing every feature to an MVP t
 ### Retrospective Outcome
 Sprint 3 delivered a deployed MVP of all core features and a user study that gave direct, actionable feedback. The main risks going forward are the dependence on one deployment account and the integration effort between independently built modules. The team will take the study findings into Sprint 4.
 
+
 ## Sprint 4 Retrospective: Refinement from User Study
 
 ### Overview
 
-Sprint 4 focused on improving Roommate OS based on user-study feedback. The team prioritized account recovery, household access, chore management, calendar functionality, notifications, and interface improvements.
+Sprint 4 focused on refining Roommate OS based on user-study feedback, completing outstanding features, resolving integration issues, and preparing the application for final project delivery.
 
-### Progress and Observations
+### What Went Well
 
-- **Feature Development:** New functionality was developed across separate feature branches and submitted for review.
-- **Collaboration:** Team members coordinated through group-chat updates, GitHub pull requests, and code reviews.
-- **Testing and Quality:** Expanded acceptance testing on `feature/chore-completion` achieved 94.87% RSpec line coverage, 91.68% Cucumber line coverage, and 97.10% combined line coverage.
-- **Code Review:** Reviews identified integration, security, and maintainability concerns that required changes before merging.
+- User-study feedback was translated into practical application improvements.
+- The team integrated password recovery, household search, chore completion, calendar improvements, notifications, resource reservations, household deletion, and centralized activity history.
+- Feature branches and pull requests supported parallel development and peer review.
+- Automated testing identified regressions and helped preserve functionality during integration.
+- Additional password recovery acceptance tests increased Cucumber line coverage above the required 90% threshold.
+- Safe RuboCop autocorrections resolved all 62 previously reported formatting offenses.
+- Technical documentation, user guides, database diagrams, architecture decision records, and backlog documentation were updated to reflect the integrated application.
+
+### Final Quality Achievements
+
+The final local verification on December 7, 2026, achieved:
+
+- 667 RSpec examples with zero failures.
+- 215 passing Cucumber scenarios.
+- 1,107 passing Cucumber steps.
+- 95.85% RSpec line coverage.
+- 90.71% Cucumber line coverage.
+- 97.46% combined line coverage.
+- 86.68% combined branch coverage.
+- Zero RuboCop offenses across 238 inspected files.
 
 ### Challenges Encountered
 
-- Multiple feature branches required coordination to avoid integration conflicts.
-- Changes to shared controllers, views, and stylesheets introduced merge conflicts.
-- New functionality required additional acceptance tests to maintain the 90% coverage target.
-- Several features were still awaiting integration and production verification.
+- Parallel development introduced merge conflicts in shared controllers, views, routes, and stylesheets.
+- Integrating independently developed modules required regression testing and coordination.
+- Additional features temporarily reduced acceptance test coverage below the required threshold.
+- Production email delivery required environment-specific configuration.
+- Documentation required repeated updates as features were integrated.
+- Coordinating development, testing, deployment, and presentation preparation increased the workload toward the end of the sprint.
 
-### Improvements Identified for Discussion
+### Lessons Learned
 
-- Coordinate changes to shared files before implementation.
-- Review and merge smaller pull requests more frequently.
-- Run the full automated test suite after integrating feature branches.
-- Verify deployment and production functionality before declaring an Increment complete.
-- Keep documentation synchronized with the current implementation.
+- Integrating smaller changes frequently reduces the complexity of merge conflicts.
+- Acceptance tests should be developed alongside new functionality.
+- Running the complete regression suite after integration helps identify cross-module issues.
+- Database constraints provide important safeguards for concurrent operations.
+- Deployment configuration and production verification should be treated as part of feature delivery.
+- Documentation should evolve alongside the implementation rather than being postponed until the final sprint.
 
-### Retrospective Status
+### Recommended Process Improvements
 
-Sprint 4 polished the application based on feedback gained during the user study to make it more usable across the board. With this sprint completed, the team is satisfied with this state of the application and is ready to present our work. Additionally, discussions will be held regarding future improvements along with feedback gained in the demonstrations to come.
+| Improvement | Expected Benefit |
+|---|---|
+| Smaller and more frequent pull requests | Reduced integration conflicts |
+| Earlier coordination of shared-file changes | Less duplicated effort |
+| Automated RuboCop execution in CI | Earlier detection of formatting issues |
+| Continuous coverage monitoring | Prevention of late coverage regressions |
+| Regular documentation updates | Improved implementation traceability |
+| Repeatable production smoke tests | Greater deployment confidence |
+| Earlier configuration of production background jobs | More reliable scheduled notifications |
+
+### Retrospective Outcome
+
+Sprint 4 brought together the major Roommate OS modules into an integrated application with improved usability, security, and maintainability.
+
+The final local testing results demonstrate that automated testing, coverage, and lint requirements were satisfied.
+
+The development experience highlights the importance of continuous integration, meaningful automated tests, collaborative code review, incremental development, and maintaining documentation throughout the software development lifecycle.
+
+Future development could extend external calendar synchronization, guest management, document storage, reservation functionality, and production notification operations.
+
+**Last Updated:** December 7, 2026.
+
