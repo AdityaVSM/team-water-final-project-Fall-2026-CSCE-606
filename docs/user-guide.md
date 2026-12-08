@@ -10,16 +10,27 @@ Instead of using separate applications or group chats to manage chores, shared e
 
 ### Main Features
 
-- User registration and authentication
-- Household creation and invitation management
+- User registration, authentication, and password recovery
+- Household creation, search, and secure invitation management
+- Household member management and role-based permissions
+- Household renaming and administrator-only deletion
 - Shared household dashboard
-- Chore creation, assignment, and recurring schedules
-- Shared calendar, timescale views, and imported `.ics` schedules
-- Expense splitting and payment tracking
-- Household inventory and shopping lists
-- House Hub: household rules, voting, amendments, and emergency vault
-- Email notification preferences
-- Customizable profile avatars and Light/Dark theme support
+- Chore creation, assignment, predefined templates, and recurring schedules
+- Chore completion tracking and completion history
+- Personal and household calendars with day, week, and month views
+- Calendar category filters and imported `.ics` schedules
+- Shared expense splitting, recurring expenses, and payment tracking
+- Expense analytics and roommate balance summaries
+- Household inventory, item ownership, and inventory history
+- Shared shopping lists and automatic inventory restocking
+- Household rules, voting, amendments, and revision history
+- House Hub and Emergency Vault
+- Shared resource reservations and booking conflict prevention
+- In-app notifications and configurable email preferences
+- Centralized household activity history
+- Customizable profile avatars and light/dark mode
+- Responsive desktop and mobile interfaces
+
 
 ## 2. Getting Started
 
@@ -45,6 +56,24 @@ Authentication is required to access household-specific features.
 ### 2.3 Log Out
 
 Use the **Log Out** option to securely end your session.
+
+### 2.4 Reset a Forgotten Password
+
+If you forget your password:
+
+1. Open the Roommate OS login page.
+2. Select **Forgot Password**.
+3. Enter the email address associated with your account.
+4. Submit the password reset request.
+5. Check your email for the password reset link.
+6. Open the link and enter a new password.
+7. Return to the login page and sign in with your new password.
+
+Password reset links expire for security reasons. If a link is invalid or expired, submit a new password reset request.
+
+If the email does not arrive, check your spam folder and verify that you entered the correct email address.
+
+Password recovery depends on the application's email delivery configuration.
 
 ## 3. Household Management
 
@@ -86,6 +115,30 @@ Roommate OS supports two household roles:
 All members can participate in supported household activities, subject to feature-specific permissions.
 
 For example, household administrators can edit or delete any chore, while regular members can edit or delete chores they created.
+
+### 3.5 Find a Household by Name
+
+Users can search for an existing household before joining it.
+
+1. Log in to Roommate OS.
+2. Open the option to join an existing household.
+3. Enter the household name or part of its name in the search field.
+4. Select the correct household from the search results.
+5. Enter the invitation code provided by its administrator.
+6. Submit the join request.
+
+Household search is case-insensitive and supports partial names.
+
+Selecting a household does not automatically grant access. A valid invitation code belonging to the selected household is still required.
+
+For security and privacy:
+
+- Search results display household names without revealing invitation codes or member details.
+- Households the user already belongs to are excluded from the search results.
+- A code belonging to another household cannot be used to join the selected household.
+- Invalid invitation codes do not create memberships.
+
+Users can also continue to join households directly using invitation codes or shared invitation links.
 
 ## 4. Household Dashboard
 
@@ -160,7 +213,47 @@ Chores configured with daily, weekly, or monthly frequencies generate recurring 
 
 This allows households to manage ongoing responsibilities without manually creating a new chore each time.
 
-**Implementation note:** Chore completion tracking, completed-history filtering, and automatic seven-day visibility rules are being developed separately and are not yet part of the current main branch.
+### 5.5 Complete a Chore
+
+Assigned household members can mark chores as completed.
+
+1. Open your household.
+2. Navigate to the **Chores** page.
+3. Locate a chore assigned to you.
+4. Select **Mark Complete**.
+
+The application records the completed occurrence, the responsible household member, and the completion time.
+
+Completed occurrences are removed from upcoming responsibilities in the household dashboard and calendar.
+
+Only assigned household members can complete a chore. Duplicate completion of the same occurrence is prevented.
+
+### 5.6 View Completed Chores
+
+The chores page provides views for active and completed responsibilities.
+
+- **Active & Recent:** Displays active chores and recently completed one-time chores.
+- **Completed History:** Displays recorded chore completions.
+
+Completed one-time chores remain visible in the active and recent view for seven days before appearing only in completion history.
+
+### 5.7 Completing Recurring Chores
+
+Recurring chores are completed one occurrence at a time.
+
+For example, completing a weekly kitchen-cleaning chore does not cancel next week's scheduled occurrence.
+
+The application records each completed occurrence separately and preserves future scheduled responsibilities.
+
+### 5.8 Predefined Chores and Duplicate Prevention
+
+Roommate OS provides predefined chore templates for common household responsibilities.
+
+Users can select an existing template or create a custom chore when necessary.
+
+The application checks for similar chore names to reduce duplicate entries caused by minor spelling differences, capitalization, or punctuation.
+
+Selecting a predefined chore preserves its associated name and category.
 
 ## 6. Calendar Management
 
@@ -189,7 +282,7 @@ The calendar brings together relevant scheduled items, such as:
 
 **Privacy Note:** Event titles, course codes, and locations from uploaded `.ics` files are never saved or shown—only busy time intervals appear on the calendar.
 
-### 6.2 Create and Manage Events
+### 6.3 Create and Manage Events
 
 Users can create household events with event names, descriptions, start times, and end times.
 
@@ -199,11 +292,41 @@ Recurring events support daily, weekly, and monthly schedules.
 
 Authorized users can update or delete events. For recurring events, supported actions include editing or removing an individual occurrence or the whole series.
 
-### 6.3 Calendar Updates
+### 6.4 Calendar Updates
 
 Changes to chore schedules, events, or applicable expense due dates are reflected through their associated calendar data.
 
 The calendar helps household members coordinate responsibilities and avoid scheduling conflicts.
+
+### 6.5 Filter Calendar Categories
+
+The calendar provides category filters that allow users to control which scheduled responsibilities are displayed.
+
+Available categories include:
+
+- Bills
+- Chores
+- Events
+- Guest visits
+- Reservations
+
+Users can enable or disable individual categories according to their preferences.
+
+Selecting **Show All** restores all calendar categories.
+
+Category selections are preserved when navigating between dates and switching between day, week, and month views.
+
+Imported schedule visibility is controlled separately using the **Imported Schedules** toggle.
+
+### 6.6 Personal and Household Calendars
+
+Roommate OS supports personal and household calendar views.
+
+The personal calendar displays relevant responsibilities belonging to the current user, including assigned chores, personal events, applicable bills, imported schedules, and personal resource bookings.
+
+The household calendar displays shared activities and reservations belonging to the selected household.
+
+Calendar visibility is restricted according to household membership and the applicable event access permissions.
 
 ## 7. Expense Management
 
@@ -246,6 +369,46 @@ Expense creators can edit or delete expenses, subject to payment-related restric
 
 This helps prevent unauthorized changes to shared financial records.
 
+### 7.6 Recurring Expenses
+
+Recurring expenses allow households to manage regular payments such as rent, internet bills, utilities, and subscriptions.
+
+When creating an expense, users can select a supported recurring frequency:
+
+- Weekly
+- Every two weeks
+- Monthly
+- Yearly
+
+A due date is required for recurring expenses.
+
+Upcoming expense occurrences are generated automatically when the relevant application pages are accessed. Generated expenses preserve the applicable amount and participant shares.
+
+The application prevents duplicate generation of the same recurring bill.
+
+### 7.7 Expense Analytics
+
+The Expenses page provides spending analytics to help household members understand their shared financial responsibilities.
+
+Users can select a reporting period of three, six, or twelve months.
+
+The analytics section includes:
+
+- Total household spending during the selected period.
+- Spending during the current month.
+- Average expense amount.
+- Outstanding repayments.
+- Monthly spending comparisons.
+- Completed and outstanding repayment summaries.
+- Balances between household members.
+- Contributions compared with each member's share of expenses.
+
+Charts and available table views help users review financial information in different formats.
+
+Expense analytics are restricted to the applicable household.
+
+Roommate OS records shared financial responsibilities and payment status. It does not directly transfer money between users or process bank transactions.
+
 ## 8. Inventory Management
 
 ### 8.1 View Household Inventory
@@ -271,6 +434,36 @@ Users can:
 Items are flagged when their quantities fall below the configured threshold.
 
 The household dashboard displays inventory alerts so roommates can identify supplies that need replenishment.
+
+### 8.4 Assign Inventory Ownership
+
+Inventory items can optionally have an owner.
+
+When adding or editing an inventory item, users can specify its owner. Items without an assigned owner are displayed as **Shared**.
+
+Ownership labels help roommates distinguish personal belongings from shared household supplies.
+
+### 8.5 View Inventory History
+
+Roommate OS maintains a history of changes made to household inventory.
+
+1. Navigate to the household inventory page.
+2. Open the relevant room.
+3. Locate the **Item History** section.
+4. Select **View Full History**.
+
+Inventory history includes information such as:
+
+- Date and time of the activity.
+- Household member responsible for the activity.
+- Item name and room.
+- Type of inventory change.
+- Quantity or ownership changes.
+- Item additions, removals, and restocking.
+
+Users can filter inventory history by room.
+
+Inventory-related changes are also available through the centralized Activity History feature in House Hub.
 
 ## 9. Shared Shopping List
 
@@ -343,7 +536,7 @@ Household administrators can click **Edit Vault & Info** in House Hub to update 
 - **Customize Profile Avatar:** Click your avatar icon in the top navigation bar (or **Edit Avatar** next to your name on the dashboard) to choose **Initials**, one of 12 curated **Emoji Presets**, or **Gravatar** (`SHA-256` email lookup), then select **Save Avatar**.
 - **Switch Light / Dark Mode:** Use the sun/moon theme button in the top navigation bar (also available on login, signup, and household onboarding pages) to toggle between **Light Mode** (default) and **Dark Mode**. Your preference is saved in your browser (`roommate_theme`).
 
-## 11. Email Notifications
+## 11. Notifications
 
 Roommate OS supports configurable email notifications for
 selected household activities.
@@ -370,6 +563,48 @@ unsaved changes when no save is in progress.
 - Email preferences do not disable in-app notifications.
 - Both administrators and regular members can manage their own preferences.
 - Successful email delivery depends on the application's email configuration.
+
+### 11.3 In-App Notifications
+
+Roommate OS provides in-app notifications to help household members stay informed about important responsibilities and updates.
+
+Supported notifications include:
+
+- Chore assignments and reassignments.
+- Low inventory alerts.
+- Upcoming chore reminders.
+- Upcoming unpaid bill reminders.
+
+### 11.4 View Notifications
+
+1. Log in and open a household.
+2. Locate the notification bell in the navigation bar.
+3. Review the unread notification count.
+4. Click the bell to open the notification panel.
+5. Review recent notifications and mark notifications as read using the available controls.
+
+Notifications are scoped to the relevant user and household.
+
+### 11.5 Upcoming Responsibility Reminders
+
+The application includes a reminder service that generates notifications for assigned chores and outstanding bill payments due the following day.
+
+Duplicate reminder notifications are prevented.
+
+Automatic scheduled reminders depend on the reminder job being configured and executed in the production environment.
+
+### 11.6 Email and In-App Notification Differences
+
+Email notifications and in-app notifications are separate delivery mechanisms.
+
+| Feature | Email Notifications | In-App Notifications |
+|---|---|---|
+| Delivery | Registered email address | Application notification panel |
+| Preferences | Configurable by the user | Separate from email preferences |
+| External email provider required | Yes | No |
+| Access | Email inbox | Roommate OS application |
+
+Disabling an email notification category does not disable the corresponding in-app notification functionality.
 
 ## 12. Common Problems and Troubleshooting
 
@@ -410,10 +645,6 @@ Users should keep their passwords private and avoid publicly sharing household i
 **Live Application:** https://roommate-os-f05137c13f1c.herokuapp.com/
 
 For technical setup, database architecture, and deployment details, refer to the repository README and the technical documentation in the `docs/` directory.
-
----
-
-*This guide describes functionality documented or implemented on the main branch as of November 29, 2026. Features under development may become available after their corresponding pull requests are reviewed, merged, and deployed.*
 
 ## Household Activity History
 
@@ -466,6 +697,7 @@ rules, and other household data remain unchanged.
 Household name changes are recorded in Activity History.
 Only household administrators can rename a household.
 Empty household names are not permitted.
+
 ## 15. Delete a Household
 
 Household administrators can permanently delete a household
@@ -492,5 +724,82 @@ to the household selection page.
 - Private personal events and individual class schedules are preserved.
 - Household deletion cannot be undone.
 
-**Availability:** Implemented on `feature/delete-household`.
-Available in production after review, merge, and deployment.
+## 16. Shared Resource Reservations
+
+Roommate OS allows household members to reserve shared resources and avoid scheduling conflicts.
+
+Examples of shared resources include washing machines, study rooms, projectors, parking spaces, and other household equipment.
+
+### 16.1 Add a Shared Resource
+
+Only household administrators can create shared resources.
+
+1. Open your household.
+2. Navigate to **Reservations**.
+3. Locate the option to add a resource.
+4. Enter a descriptive resource name.
+5. Save the resource.
+
+Resource names must be unique within the household.
+
+### 16.2 Reserve a Resource
+
+1. Navigate to the household's **Reservations** page.
+2. Select an available resource.
+3. Enter the reservation start and end times.
+4. Enter an optional purpose.
+5. Submit the reservation.
+
+The application displays existing reservations, their time ranges, and the household members who made them.
+
+Reservation times use the application time zone displayed on the booking form.
+
+### 16.3 Reservation Conflict Prevention
+
+Roommate OS prevents overlapping reservations for the same resource.
+
+If a requested time overlaps an existing reservation, the application rejects the request and displays conflict information.
+
+For example:
+
+- Existing reservation: 10:00 AM to 11:00 AM.
+- Requested reservation: 10:30 AM to 11:30 AM.
+
+The requested reservation is rejected because the time slots overlap.
+
+A new reservation beginning at 11:00 AM is permitted because the previous reservation has ended.
+
+### 16.4 Edit or Cancel a Reservation
+
+Household members can edit or cancel their own reservations.
+
+Household administrators can manage any reservation within their household.
+
+Cancelling a reservation releases its time slot for other household members.
+
+### 16.5 View and Filter Reservations
+
+The reservations page supports filtering by resource and past or upcoming bookings.
+
+Users can review reservation details, including the resource, booking time, responsible household member, and optional purpose.
+
+### 16.6 Calendar Integration
+
+Reservations are integrated into the Roommate OS calendar.
+
+- Household calendars display reservations belonging to the selected household.
+- Personal calendars display reservations made by the current user.
+- Reservations can be viewed in day, week, and month views.
+- Calendar category filters can show or hide reservations.
+- Editing or cancelling a reservation updates the associated calendar information.
+
+### 16.7 Current Reservation Limitations
+
+The current reservation implementation does not include recurring bookings, approval queues, resource editing or removal, or reservation-specific email notifications.
+
+For additional implementation details, refer to the [Resource Reservations Documentation](resource-reservations.md).
+---
+
+**Last Updated:** December 7, 2026.
+
+This guide describes the functionality integrated into the Roommate OS main branch. Availability in the hosted application depends on the current production release and applicable deployment configuration.
