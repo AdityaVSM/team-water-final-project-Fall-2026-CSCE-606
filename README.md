@@ -1,11 +1,18 @@
-
 # Roommate OS
 
-Roommate OS is a cloud-hosted Ruby on Rails application for managing shared households. Roommates can coordinate chores, schedules, expenses, inventory, shopping lists, and household rules in one place.
+Roommate OS is a cloud-hosted Ruby on Rails application designed to simplify shared household management. It provides roommates with a centralized platform for coordinating household responsibilities, shared expenses, schedules, inventory, shopping lists, resource reservations, and household agreements.
 
-Live application: [Roommate OS on Heroku](https://roommate-os-f05137c13f1c.herokuapp.com/)
+The application addresses common challenges in shared living environments, including forgotten chores, unclear financial responsibilities, scheduling conflicts, and inefficient communication across multiple platforms.
 
-Implementation note: This README describes the main application and the documentation work in docs/final-submission. The separately committed chore-completion feature is not yet merged or deployed.
+Roommate OS integrates these workflows into a unified, responsive interface with household-based access control, customizable notifications, activity history, and light and dark mode support.
+
+**Live Application:** [Roommate OS on Heroku](https://roommate-os-f05137c13f1c.herokuapp.com/)
+
+**Course:** CSCE 606 — Software Engineering, Fall 2026
+
+**Team:** Team Water
+
+**Project Board:** [GitHub Projects](https://github.com/orgs/tamu-edu-students/projects/203)
 
 ## Documentation
 
@@ -147,7 +154,9 @@ flowchart TD
 
 ### Database Relationship Diagram
 
-The application uses PostgreSQL with the following core database relationships on main. The unmerged ChoreCompletion model is intentionally excluded.
+The following diagram illustrates the core database relationships in Roommate OS. PostgreSQL provides persistent storage, relational constraints, and data integrity across the application's household management modules.
+
+The complete database structure, including table definitions, foreign keys, indexes, and constraints, is maintained in [db/schema.rb](db/schema.rb).
 
 ```mermaid
 erDiagram
@@ -340,38 +349,75 @@ erDiagram
 - A household has calendar events with attendees; moved or cancelled occurrences of a recurring event are stored as event exceptions.
 - A user can import `.ics` schedules stored as anonymized `ClassSchedule` busy-time intervals and toggle their calendar visibility.
 
+
 ### Class Diagram
 
-The main models and services and how they relate:
+The following diagram illustrates the primary domain models and application services in Roommate OS.
 
 ```mermaid
 classDiagram
     User "1" --> "*" HouseholdMembership
     Household "1" --> "*" HouseholdMembership
-    Household "1" --> "*" Expense
-    Expense "1" --> "*" ExpenseParticipant
+
     Household "1" --> "*" Chore
     Chore "1" --> "*" ChoreAssignment
+    User "1" --> "*" ChoreAssignment
+    Chore "1" --> "*" ChoreCompletion
+    Household "1" --> "*" ChoreTemplate
+
+    Household "1" --> "*" Expense
+    Expense "1" --> "*" ExpenseParticipant
+    User "1" --> "*" ExpenseParticipant
+
     Household "1" --> "*" Event
     Event "1" --> "*" EventAttendee
     Event "1" --> "*" EventException
+
+    User --> PersonalEvent
+    PersonalEvent "1" --> "*" PersonalEventAttendee
+    User "1" --> "*" ClassSchedule
+
+    Household "1" --> "*" InventoryItem
+    Household "1" --> "*" ShoppingItem
+    Household "1" --> "*" InventoryActivity
+    InventoryItem "0..1" --> "*" ShoppingItem
+
     Household "1" --> "*" Rule
     Rule "1" --> "*" RuleVote
     Rule "1" --> "*" RuleRevision
-    Household "1" --> "*" InventoryItem
-    Household "1" --> "*" ShoppingItem
-    InventoryItem "0..1" --> "*" ShoppingItem
-    BalanceCalculator ..> ExpenseParticipant : sums pending shares
-    CalendarService ..> Event : expands occurrences
-    CalendarService ..> Chore : expands occurrences
-    CalendarService ..> ClassSchedule : projects busy intervals
-    IcsScheduleParser ..> ClassSchedule : parses and expands .ics
-    User "1" --> "*" ClassSchedule
-    Household "1" --> "*" ChoreTemplate
+
+    Household "1" --> "*" SharedResource
+    SharedResource "1" --> "*" Reservation
+    User --> Reservation
+
+    Household "1" --> "*" HouseholdActivity
+    User --> Notification
     User "1" --> "0..1" NotificationPreference
+
+    BalanceCalculator ..> ExpenseParticipant
+    ExpenseAnalytics ..> Expense
+    CalendarService ..> Event
+    CalendarService ..> Chore
+    CalendarService ..> Reservation
+    CalendarService ..> ClassSchedule
+    IcsScheduleParser ..> ClassSchedule
+    ChoreTitleMatcher ..> Chore
+
+    HouseholdActivityLogger ..> HouseholdActivity
+    HouseholdActivityQuery ..> HouseholdActivity
+    HouseholdActivityQuery ..> InventoryActivity
+
+    HouseholdNotificationDispatcher ..> NotificationPreference
+    InAppNotificationDispatcher ..> Notification
+    NotificationReminderJob ..> InAppDueReminderService
+    InAppDueReminderService ..> Notification
 ```
 
-Architecture Decision Records are kept in [docs/adr](docs/adr/). The detailed module design is documented in [design.md](docs/design.md).
+The application follows the Model-View-Controller architecture provided by Ruby on Rails. Reusable service objects encapsulate complex domain logic, including expense balance calculation, calendar recurrence, notification delivery, and household activity logging.
+
+Database persistence is managed through Active Record and PostgreSQL.
+
+For detailed architectural decisions and module-level design, refer to the [System Design Documentation](docs/design.md) and [Architecture Decision Records](docs/adr/README.md).
 
 ## Production Deployment
 
@@ -416,13 +462,24 @@ For step-by-step instructions covering account creation, household invitations, 
 
 ## Feature Integration Status
 
-The core household management, expenses, chores, calendar, inventory, shopping list, and household rules modules are integrated into `main`.
+Roommate OS integrates its core household management features into the `main` branch.
 
-Chore completion tracking, completion history, recurring chore handling, and completion-aware dashboard/calendar updates are implemented and tested in [PR #83](https://github.com/tamu-edu-students/team-water-final-project-Fall-2026-CSCE-606/pull/83).
+| Module | Functionality | Integration Status |
+|---|---|---|
+| Authentication | Registration, login, logout, and password recovery | Integrated |
+| Household Management | Creation, search, invitations, member management, renaming, and deletion | Integrated |
+| Chores | Assignment, predefined templates, recurring chores, completion tracking, and history | Integrated |
+| Calendar | Personal and household events, recurring events, category filters, and imported schedules | Integrated |
+| Expenses | Expense splitting, recurring expenses, payment tracking, balances, and analytics | Integrated |
+| Inventory | Room-based inventory, ownership, low-stock alerts, and activity history | Integrated |
+| Shopping List | Shared shopping items, purchase tracking, and inventory restocking | Integrated |
+| Household Rules | Rule proposals, voting, amendments, and revision history | Integrated |
+| Resource Reservations | Resource management, booking, conflict prevention, and calendar integration | Integrated |
+| Notifications | In-app notifications, email notifications, and configurable preferences | Integrated |
+| Household Activity History | Centralized activity logging, search, and category filtering | Integrated |
+| User Interface | Responsive navigation, customizable avatars, and light/dark themes | Integrated |
 
-These changes are awaiting merge and are not yet confirmed as deployed.
-
-After the feature is merged and deployed, the architectural diagrams and user-facing documentation should be updated to include the `ChoreCompletion` model and associated workflows.
+Integration status refers to functionality merged into the main branch. Production availability depends on the deployed Heroku release and successful production verification.
 
 ## Current Implementation
 
@@ -525,38 +582,48 @@ These role-based chore permissions are part of the calendar and chore management
 
 ## Current Development Status
 
-The main branch contains household authentication and invitations, role-based permissions, dashboards, expense splitting and payment tracking, recurring chore scheduling, calendars, inventory, shopping lists, rules, voting, and revision history.
+The Roommate OS application has progressed through four development sprints, including initial infrastructure development, core feature implementation, MVP deployment, usability evaluation, and final product refinement.
 
-The household dashboard presents scoped summaries of members, scheduled chores, bills and balances, inventory alerts, and rule/voting activity. The separate feature/chore-completion branch adds completion records, recent-completion visibility, history, sorting, and calendar/dashboard filtering; those changes are not part of main or the deployed Heroku release.
+The integrated application supports household management, shared expenses, chore completion, calendar coordination, inventory management, shopping lists, household rules, resource reservations, notification preferences, and centralized household activity history.
 
-The application is hosted on Heroku with PostgreSQL. Production functionality and release status should be verified against the deployed application before final submission.
+The final sprint focused on addressing usability-study feedback, improving accessibility and interface consistency, strengthening household permissions, and integrating additional features into the main application.
+
+Automated regression testing is performed using RSpec and Cucumber through GitHub Actions.
+
+The application is hosted on Heroku with PostgreSQL. Production verification and release-specific testing evidence are maintained separately from source-code integration status.
+
+Future development opportunities include expanded external calendar synchronization, dedicated guest management, shared document storage, and further usability improvements.
+
 
 ## Quality and Coverage Evidence
 
-Roommate OS uses RSpec, Cucumber, SimpleCov, RuboCop, and GitHub Actions to verify application quality.
+Roommate OS uses automated testing, continuous integration, code reviews, and coverage analysis to maintain application quality.
 
-The latest locally verified results from `feature/chore-completion` on November 29, 2026, are:
+### Latest Verified GitHub Actions Results
 
-| Quality Check | Result |
+The following results were recorded on December 6, 2026 (Central Time), corresponding to December 7, 2026 (UTC), on the integrated main branch.
+
+- **Commit:** `94e69c13e`
+- **Workflow:** Roommate OS CI
+- **Status:** Passed
+- **Evidence:** [GitHub Actions Run](https://github.com/tamu-edu-students/team-water-final-project-Fall-2026-CSCE-606/actions/runs/47722404849)
+
+| Quality Metric | Result |
 |---|---|
-| RSpec | 382 examples, 0 failures |
-| RSpec line coverage | 94.87% |
-| Cucumber | 150 scenarios, 150 passed |
-| Cucumber steps | 744 steps, 744 passed |
-| Cucumber line coverage | 91.68% |
-| Combined line coverage | 97.10% |
-| RuboCop | 168 files inspected, 0 offenses |
+| RSpec examples | 667 |
+| RSpec failures | 0 |
+| RSpec line coverage | 95.85% |
+| RSpec branch coverage | 83.04% |
+| Cucumber scenarios | 210 |
+| Cucumber scenarios passed | 210 |
+| Cucumber steps passed | 1,087 |
+| Cucumber line coverage | 90.74% |
+| Cucumber branch coverage | 71.55% |
 
-All three line coverage measurements exceed the required 90% threshold.
+Both automated test suites passed successfully and exceeded the required 90% line coverage threshold.
 
-These results were verified locally on the feature branch. They must be rerun and confirmed on the final integrated `main` branch before submission.
+An earlier local integrated-main verification recorded 97.46% combined line coverage. Combined coverage and RuboCop results are verified separately because they are not currently executed by the GitHub Actions workflow.
 
-The current GitHub Actions workflow automatically executes RSpec and Cucumber. Combined coverage and RuboCop are verified separately.
-
-For detailed test execution instructions, historical results, quality requirements, and the Definition of Done, see [Testing, Quality Assurance, and Definition of Done](docs/testing-and-quality.md).
-
-Additional project evidence is available in the [Sprint Documentation](docs/sprint_docs/), [User Stories](docs/user_stories.md), and [GitHub Project Board](https://github.com/orgs/tamu-edu-students/projects/203).
-
-The final project requires at least 90% RSpec, Cucumber, and combined code coverage, passing tests, relevant RuboCop compliance, and deployed Increments. Do not treat coverage on a local, unmerged feature branch as evidence for the deployed main version. Record verified results from the final submission revision.
+The project maintains detailed testing procedures, historical results, quality requirements, and the Definition of Done in the [Testing and Quality Assurance Guide](docs/testing-and-quality.md).
 
 Review [Sprint Documentation](docs/sprint_docs/), [User Stories](docs/user_stories.md), and the GitHub Project Board for Scrum and delivery evidence.
