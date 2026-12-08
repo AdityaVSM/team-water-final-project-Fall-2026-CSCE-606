@@ -18,7 +18,7 @@ RSpec.describe "Household search", type: :request do
   end
 
   it "does not list households before a search or for blank input" do
-    [nil, "   "].each do |query|
+    [ nil, "   " ].each do |query|
       get join_household_path, params: { q: query }
       expect(response.body).not_to include("Water House")
     end
@@ -116,7 +116,7 @@ RSpec.describe "Household search", type: :request do
 
   it "requires login for search, selection, and joining" do
     delete logout_path
-    [{ q: "Water" }, { household_id: household.id }].each do |query|
+    [ { q: "Water" }, { household_id: household.id } ].each do |query|
       get join_household_path, params: query
       expect(response).to redirect_to(login_path)
     end

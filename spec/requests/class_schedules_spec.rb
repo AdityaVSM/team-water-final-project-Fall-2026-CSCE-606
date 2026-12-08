@@ -46,7 +46,7 @@ RSpec.describe "Class Schedules Upload & Management", type: :request do
 
     it "rejects files exceeding the 5MB size limit" do
       login
-      tempfile = Tempfile.new(["huge", ".ics"])
+      tempfile = Tempfile.new([ "huge", ".ics" ])
       tempfile.write("X" * (5.megabytes + 10))
       tempfile.rewind
       large_file = Rack::Test::UploadedFile.new(tempfile.path, "text/calendar", original_filename: "huge.ics")

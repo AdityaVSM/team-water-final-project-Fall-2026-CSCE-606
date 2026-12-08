@@ -151,4 +151,3 @@ Given("undated recurring chores exist") do
   )
   later_chore.due_status
 end
-

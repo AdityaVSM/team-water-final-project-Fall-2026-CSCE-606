@@ -182,14 +182,14 @@ end
 When("I try to open the new expense form with invalid calendar date {string}") do |date_str|
   begin
     get new_household_expense_path(@current_household, calendar_date: date_str)
-    expect([400, 500]).to include(last_response.status)
+    expect([ 400, 500 ]).to include(last_response.status)
   rescue ActionController::BadRequest
     @bad_request_caught = true
   end
 end
 
 Then("the request should be rejected as bad request") do
-  expect(@bad_request_caught || [400, 500].include?(last_response.status)).to be true
+  expect(@bad_request_caught || [ 400, 500 ].include?(last_response.status)).to be true
 end
 
 When("I try to access the new expense form for {string}") do |household_name|
@@ -247,5 +247,3 @@ Then("the expense {string} was updated successfully") do |title|
   expect(last_response.status).to eq(200)
   expect(last_response.body).to include("#{title} Updated")
 end
-
-

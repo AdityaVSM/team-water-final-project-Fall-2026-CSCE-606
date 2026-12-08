@@ -50,7 +50,7 @@ RSpec.describe "Chore in-app notifications", type: :request do
           title: "Wash the dishes",
           frequency: "NONE",
           category: "Kitchen",
-          assignee_ids: [roommate.id.to_s]
+          assignee_ids: [ roommate.id.to_s ]
         }
       }
     }.to change {
@@ -73,7 +73,7 @@ RSpec.describe "Chore in-app notifications", type: :request do
           title: "Take out trash",
           frequency: "NONE",
           category: "Trash",
-          assignee_ids: [creator.id.to_s]
+          assignee_ids: [ creator.id.to_s ]
         }
       }
     }.to change {
@@ -103,7 +103,7 @@ RSpec.describe "Chore in-app notifications", type: :request do
           title: "Clean the kitchen",
           frequency: "NONE",
           category: "Kitchen",
-          assignee_ids: [creator.id.to_s, roommate.id.to_s]
+          assignee_ids: [ creator.id.to_s, roommate.id.to_s ]
         }
       }
     }.to change {
@@ -130,12 +130,11 @@ RSpec.describe "Chore in-app notifications", type: :request do
           title: "Wash the dishes",
           frequency: "NONE",
           category: "Kitchen",
-          assignee_ids: [roommate.id.to_s]
+          assignee_ids: [ roommate.id.to_s ]
         }
       }
     }.not_to change(Notification, :count)
 
     expect(response).to redirect_to(household_chores_path(household))
   end
-
 end

@@ -164,7 +164,7 @@ RSpec.describe HomeHelper, type: :helper do
         end_timestamp: Time.zone.local(2026, 11, 10, 10, 30)
       )
 
-      layout = helper.layout_timed_events([[event1, "Household 1"], [event2, "Household 2"]])
+      layout = helper.layout_timed_events([ [ event1, "Household 1" ], [ event2, "Household 2" ] ])
       expect(layout.size).to eq(2)
       # Event 1 takes left 0%, width 50%
       expect(layout[0][2]).to eq(0.0)
@@ -186,7 +186,7 @@ RSpec.describe HomeHelper, type: :helper do
         end_timestamp: Time.zone.local(2026, 11, 10, 14, 0)
       )
 
-      layout = helper.layout_timed_events([[event1, "Household 1"], [event2, "Household 2"]])
+      layout = helper.layout_timed_events([ [ event1, "Household 1" ], [ event2, "Household 2" ] ])
       expect(layout.size).to eq(2)
       expect(layout[0][3]).to eq(100.0)
       expect(layout[1][3]).to eq(100.0)
