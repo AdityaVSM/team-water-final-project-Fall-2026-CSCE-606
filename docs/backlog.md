@@ -5,19 +5,25 @@ reducing confusion, forgotten responsibilities, and conflicts between roommates.
 
 Items are listed in priority order. Detailed story sections follow.
 
-| Priority | Item | Owner | Status |
+
+| Priority | Item | Owner | Final Integration Status |
 |---|---|---|---|
-| 1 | US01 Household creation and invitations | Aditi Chidambara | Implemented; additional invitation security and membership management added |
-| 2 | US02 Shared expense management | Wyatt Soper | Implemented |
-| 3 | US04 Chores and shared calendar (#11, #25, #40, #84, #85) | Aditya VSM / Dheeraj Sai Madhalam / Team | Implemented and merged (including chore completion PR #83, `.ics` schedule import & Day/Week timescale views PR #86, and local timezone/label fix PR #93) |
-| 4 | US06 Shared shopping list and supply tracking (#14, #45, #13) | Purna Vasanth Repalle | Implemented |
-| 5 | US09 Household rules, House Hub & UI/UX (#18, #42, #43, #48, #49, #50, #56, #67, #69, #70, #73) | Dheeraj Sai Madhalam | Implemented and merged (PRs #34, #59, #68, #74, #86) |
-| 6 | US08 Household dashboard (#7, #17, #44) | Bhaumik Patel | Core dashboard merged; final integrations require verification |
-| 7 | Production deployment (#24) | Team | Deployed to Heroku; final production verification pending |
-| 8 | Bill tracking and payment management (#15, #16) | Team | Core expense payment tracking implemented; remaining scope to be verified |
-| 9 | In-app notifications and email reminders (#19, #20) | Aditi Chidambara | Partial implementation; final scope and integration to be verified |
-| 10 | Expense analytics (#21) | Wyatt Soper | Final implementation status to be confirmed |
-| 11 | Activity audit logs (#22) | Team | Final implementation status to be confirmed |
+| 1 | US01 Household creation and invitations | Aditi Chidambara | Integrated; includes invitation security, member management, renaming, and deletion |
+| 2 | US02 Shared expense management | Wyatt Soper | Integrated; includes expense splitting, recurring expenses, and balance calculations |
+| 3 | US04 Chores and shared calendar (#11, #25, #40, #84, #85) | Aditya VSM / Dheeraj Sai Madhalam / Team | Integrated; includes chore completion, recurrence, calendar filters, and schedule imports |
+| 4 | US06 Shared shopping list and supply tracking (#14, #45, #13) | Purna Vasanth Repalle | Integrated; includes inventory ownership, inventory history, and automatic restocking |
+| 5 | US09 Household rules, House Hub & UI/UX (#18, #42, #43, #48, #49, #50, #56, #67, #69, #70, #73) | Dheeraj Sai Madhalam | Integrated; includes voting, amendments, House Hub, Emergency Vault, and UI enhancements |
+| 6 | US08 Household dashboard (#7, #17, #44) | Bhaumik Patel | Integrated; dashboard summaries and cross-module integrations implemented |
+| 7 | Production deployment (#24) | Team | Deployed to Heroku; final release verification tracked separately |
+| 8 | Bill tracking and payment management (#15, #16) | Team | Integrated; includes payment status, outstanding balances, and recurring bills |
+| 9 | In-app notifications and email reminders (#19, #20) | Aditi Chidambara | In-app and email notification features integrated; scheduled reminder execution requires production verification |
+| 10 | Expense analytics (#21) | Wyatt Soper | Integrated; includes spending charts, repayment summaries, and reporting periods |
+| 11 | Activity audit logs (#22) | Team | Integrated through PR #104 |
+| 12 | US10 Shared resource reservations (#90) | Bhaumik Patel | Integrated through PR #94; includes booking conflict prevention and calendar integration |
+
+**Status interpretation:** Integrated indicates that the corresponding functionality is included in the main branch. Final completion under the project's Definition of Done additionally requires applicable testing, peer review, deployment, and production verification.
+
+**Last Updated:** December 7, 2026.
 
 ### Production Deployment Status
 
@@ -104,10 +110,13 @@ RSpec model and request tests also pass.
 - #17 Dashboard Integration (8)
 - #44 Clear Unpaid Balances and Payment Status on Dashboard (6)
 
-**Status (November 2, 2026; main `e7d1eb3`):** Dashboard foundation, expense
-follow-up, and scheduled-chore integration are merged. PR #33 received peer
-approval and passed CI before merging. The full US08 acceptance criteria are
-not yet complete, even though tracker issue #17 is currently closed.
+**Current Status:** Implemented and integrated into `main`.
+
+The household dashboard provides centralized summaries of household members, chores, expenses, outstanding balances, inventory alerts, household rules, and voting activity.
+
+Subsequent integrations include chore completion tracking, recurring expense handling, House Hub navigation, notification access, and responsive interface improvements.
+
+The historical implementation and verification records below document the development of the dashboard across multiple sprints.
 
 #### Bhaumik's Completed Work
 
@@ -132,9 +141,8 @@ not yet complete, even though tracker issue #17 is currently closed.
 - The teammate-owned US06 PRs #35 and #38 supply inventory and its dashboard
   card: household item counts and up to five items at or below their per-item
   low-stock threshold.
-- The teammate-owned US09 PR #34 supplies rules/voting pages and models.
-  The dashboard voting card still displays **Not available yet**; pending-vote
-  summaries have not been connected.
+- Household rules and pending voting activity are integrated through the dashboard's House Hub summary and navigation.
+- Completed chore occurrences are excluded from upcoming responsibilities through the chore completion integration.
 
 #### Verification Evidence
 
@@ -394,13 +402,11 @@ Deployment requires a database migration.
 
 ### US-01 Extension — Rename Household
 
-Status: Implemented; automated tests passing; pending review.
+**Status:** Implemented and merged into `main` through [PR #104](https://github.com/tamu-edu-students/team-water-final-project-Fall-2026-CSCE-606/pull/104).
 
-- Added a Household Name field to the existing Edit Vault & Info modal.
-- Reused existing administrator authorization and model validation.
-- Preserved household memberships, invitation codes, and associated data.
-- Integrated household name changes with centralized activity history.
-- Added 10 RSpec tests and 3 Cucumber acceptance scenarios.
+Household administrators can rename existing households through the Edit Vault & Info interface without affecting associated memberships, invitation codes, or household records.
+
+Name changes are recorded in the centralized household activity history.
 
 Testing:
 - RSpec: 580 examples, 0 failures.
@@ -457,8 +463,11 @@ No additional migrations or deployment configuration required.
 
 **Owner:** Aditi Chidambara
 
-**Status:** Implemented and tested locally; pending PR review,
-merge, and production verification.
+**Status:** Implemented and merged into `main` through [PR #95](https://github.com/tamu-edu-students/team-water-final-project-Fall-2026-CSCE-606/pull/95) on December 4, 2026.
+
+The implementation provides administrator-only household deletion, confirmation warnings, transactional cleanup of household-specific records, and preservation of unrelated households and user accounts.
+
+Production availability and deletion behavior are subject to final release verification.
 
 #### Completed Functionality
 
@@ -485,7 +494,7 @@ Full local regression suite on December 4, 2026:
 Repository-wide RuboCop reported 58 formatting offenses
 outside the household deletion files.
 
-Final integration and production verification remain pending.
+Source-code integration is complete. Final production verification is tracked separately.
 
 Combined coverage results:
 - Combined line coverage: 97.39% (2244/2304 lines).
