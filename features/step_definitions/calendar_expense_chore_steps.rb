@@ -97,7 +97,7 @@ Given("I have a weekly recurring chore {string} due tomorrow") do |title|
     frequency: "WEEKLY",
     due_at: 1.day.from_now.beginning_of_hour,
     creator: user,
-    assignees: [user]
+    assignees: [ user ]
   )
 end
 
@@ -108,7 +108,7 @@ Given("I have a monthly recurring chore {string} due tomorrow") do |title|
     frequency: "MONTHLY",
     due_at: 1.day.from_now.beginning_of_hour,
     creator: user,
-    assignees: [user]
+    assignees: [ user ]
   )
 end
 

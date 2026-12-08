@@ -98,8 +98,8 @@ module HomeHelper
       50
     end
     top = calendar_event_top_offset(event)
-    height = [duration, 38].max
-    [height, 1440 - top].min
+    height = [ duration, 38 ].max
+    [ height, 1440 - top ].min
   end
 
   def layout_timed_events(events)
@@ -109,7 +109,7 @@ module HomeHelper
     sorted = timed.sort_by do |event, _|
       start_m = event.start_timestamp.hour * 60 + event.start_timestamp.min
       end_m = calendar_event_end_offset(event)
-      [start_m, end_m]
+      [ start_m, end_m ]
     end
 
     clusters = []
@@ -122,11 +122,11 @@ module HomeHelper
       event_end = calendar_event_end_offset(event)
 
       if current_cluster.empty? || event_start < current_cluster_end
-        current_cluster << [item, event_start, event_end]
-        current_cluster_end = [current_cluster_end || event_end, event_end].max
+        current_cluster << [ item, event_start, event_end ]
+        current_cluster_end = [ current_cluster_end || event_end, event_end ].max
       else
         clusters << current_cluster
-        current_cluster = [[item, event_start, event_end]]
+        current_cluster = [ [ item, event_start, event_end ] ]
         current_cluster_end = event_end
       end
     end
@@ -138,7 +138,7 @@ module HomeHelper
       cluster.each_with_index do |(item, _s, _e), idx|
         width_pct = (100.0 / total_cols).round(2)
         left_pct = (idx * width_pct).round(2)
-        results << [item.first, item.second, left_pct, width_pct]
+        results << [ item.first, item.second, left_pct, width_pct ]
       end
     end
     results

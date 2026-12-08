@@ -8,7 +8,7 @@ class CreateClassSchedules < ActiveRecord::Migration[8.1]
       t.timestamps
     end
 
-    add_index :class_schedules, [:user_id, :start_time, :end_time], name: "index_class_schedules_on_user_and_times"
-    add_index :class_schedules, [:start_time, :end_time], name: "index_class_schedules_on_times"
+    add_index :class_schedules, [ :user_id, :start_time, :end_time ], name: "index_class_schedules_on_user_and_times"
+    add_index :class_schedules, [ :start_time, :end_time ], name: "index_class_schedules_on_times"
   end
 end

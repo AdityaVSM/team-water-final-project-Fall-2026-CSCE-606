@@ -111,4 +111,3 @@ end
 Then("I should see an unprocessable response") do
   expect(last_response.status).to eq(422)
 end
-

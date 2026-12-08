@@ -103,7 +103,7 @@ When("I attempt to upload an .ics file containing no events") do
 end
 
 When("I attempt to upload an oversized .ics file") do
-  tempfile = Tempfile.new(["huge", ".ics"])
+  tempfile = Tempfile.new([ "huge", ".ics" ])
   tempfile.write("X" * (5.megabytes + 10))
   tempfile.rewind
   file = Rack::Test::UploadedFile.new(tempfile.path, "text/calendar", original_filename: "huge.ics")
