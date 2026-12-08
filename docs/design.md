@@ -1,4 +1,3 @@
-
 ## Household Management System Design
 
 ### Architecture
@@ -53,7 +52,17 @@ The current implementation includes:
 
 Application validation explains conflicts, while a PostgreSQL exclusion constraint prevents overlapping time ranges for the same resource under concurrent writes. Adjacent bookings are allowed. `CalendarService` projects reservations directly into typed calendar items, avoiding duplicated events and synchronization jobs. Personal view selects the booker's reservations; household view displays all household bookings. The month grid expands reservations across occupied dates.
 
-See [US-10 implementation, routes, permissions, and deployment](resource-reservations.md) for details. Implementation is on `feature/resource-reservations`, pending final verification/review; tracked in [issue #90](https://github.com/tamu-edu-students/team-water-final-project-Fall-2026-CSCE-606/issues/90).
+
+The resource reservation functionality was implemented and merged into `main` through [PR #94](https://github.com/tamu-edu-students/team-water-final-project-Fall-2026-CSCE-606/pull/94) on December 6, 2026.
+
+The implementation uses Rails model validation, resource-level locking, database transactions, and PostgreSQL exclusion constraints to prevent conflicting reservations.
+
+Resource reservations are integrated into the personal and household calendars and support day, week, and month views.
+
+See the [Resource Reservations Documentation](resource-reservations.md) for implementation details, routes, permissions, concurrency handling, and deployment requirements.
+
+Tracking issue: [Issue #90](https://github.com/tamu-edu-students/team-water-final-project-Fall-2026-CSCE-606/issues/90).
+
 
 ### Model Relationships
 
@@ -601,6 +610,274 @@ integration with PR #94.
 Deletion-specific RSpec model and request tests cover authorization,
 dependent record deletion, invitation invalidation, UI visibility,
 and preservation of unrelated data.
+
+
+### Notification System Architecture — Issues #19 and #20
+
+Roommate OS implements two independent notification delivery mechanisms: in-app notifications and email notifications.
+
+#### Architecture Components
+
+| Component | Responsibility |
+|---|---|
+| Notification | Stores persistent in-app notifications and read status |
+| NotificationPreference | Stores account-wide email notification preferences |
+| InAppNotificationDispatcher | Generates notifications for chore assignments and low inventory |
+| HouseholdNotificationDispatcher | Selects email recipients based on household activity and preferences |
+| HouseholdNotificationMailer | Constructs household notification emails |
+| NotificationReminderJob | Executes upcoming responsibility reminder processing |
+| InAppDueReminderService | Generates notifications for chores and unpaid bills due the following day |
+| NotificationsController | Handles authorized notification read-status updates |
+| NotificationPreferencesController | Handles user notification preference updates |
+
+#### Notification Architecture Diagram
+
+```mermaid
+flowchart TD
+    A["Household activity"] --> B["Rails Controller"]
+
+    B --> C["InAppNotificationDispatcher"]
+    C --> D[("Notifications")]
+
+    B --> E["HouseholdNotificationDispatcher"]
+    E --> F[("Notification Preferences")]
+    F --> G["HouseholdNotificationMailer"]
+    G --> H["Active Job"]
+    H --> I["SMTP Provider"]
+    I --> J["Recipient Email"]
+
+    K["Configured Scheduler"] -.-> L["NotificationReminderJob"]
+    L --> M["InAppDueReminderService"]
+    M --> N["Upcoming Chores and Bills"]
+    M --> D
+
+    D --> O["Household Notification Panel"]
+    O --> P["NotificationsController"]
+    P --> D
+```
+
+#### Email Notification Design
+
+Email preferences are stored per user rather than per household.
+
+Users can independently enable or disable:
+
+- Bills and expense notifications.
+- Chore notifications.
+- Household activity notifications.
+
+The email dispatcher identifies relevant recipients, excludes the actor from supported activity notifications, and checks recipient preferences before scheduling email delivery.
+
+Household notification emails are submitted asynchronously using Action Mailer and Active Job.
+
+#### In-App Notification Design
+
+In-app notifications are persisted in PostgreSQL and associated with a specific user and household.
+
+Supported notification categories include:
+
+- Chore assignment.
+- Upcoming chore reminders.
+- Upcoming bill reminders.
+- Low inventory alerts.
+
+The notification panel displays unread notifications and allows users to update their read status.
+
+Email notification preferences do not disable in-app notifications.
+
+#### Reminder Deduplication
+
+Upcoming responsibility reminders use a deduplication key containing the reminder category, associated record, occurrence date, and recipient identifier.
+
+A unique database index on `notifications.dedupe_key` prevents repeated reminder records when the reminder service is executed multiple times.
+
+Low inventory alerts are generated when an item transitions into a low-stock state, reducing repeated alerts for an item that is already low.
+
+#### Authorization and Privacy
+
+- Notifications are associated with individual recipients.
+- Notifications are restricted to households accessible to the current user.
+- Users cannot mark another user's notifications as read.
+- Users can modify only their own email preferences.
+
+#### Production Considerations
+
+Email delivery requires a correctly configured SMTP provider and functioning Active Job execution.
+
+Scheduled in-app reminders require periodic execution of the notification reminder job.
+
+The notification functionality is implemented in the application. Automatic reminder scheduling and successful email delivery must be verified separately in the production environment.
+
+### Password Recovery and Account Security
+
+Password recovery allows registered users to securely regain access to their accounts through email-based reset links.
+
+#### Architecture Components
+
+- PasswordResetsController
+- PasswordResetMailer
+- User model
+- Rails secure password and password reset token functionality
+- Configured SMTP email provider
+
+#### Password Recovery Flow
+
+```mermaid
+sequenceDiagram
+    actor User
+    participant Controller as PasswordResetsController
+    participant Model as User Model
+    participant Mailer as PasswordResetMailer
+    participant SMTP as Email Provider
+
+    User->>Controller: Submit password reset request
+    Controller->>Model: Find registered email
+
+    alt Registered email
+        Controller->>Mailer: Generate password reset email
+        Mailer->>SMTP: Deliver reset link
+    end
+
+    Controller-->>User: Generic confirmation response
+
+    User->>Controller: Open password reset link
+    Controller->>Model: Validate reset token
+
+    alt Valid token
+        Controller-->>User: Display password reset form
+        User->>Controller: Submit new password
+        Controller->>Model: Validate and save password
+        Model-->>Controller: Password updated
+        Controller-->>User: Redirect to login
+    else Invalid or expired token
+        Controller-->>User: Redirect to password recovery
+    end
+```
+
+#### Security Design
+
+- Passwords are stored as secure password digests rather than plaintext.
+- Password reset tokens expire.
+- Successfully changing a password invalidates the previously issued reset token.
+- Generic reset-request responses prevent disclosure of whether an email address is registered.
+- Password reset requests are rate-limited.
+- Invalid password submissions are rejected without replacing the existing password.
+- Successful password resets clear the current session.
+
+#### Automated Verification
+
+RSpec request tests verify password reset requests, valid and invalid tokens, expired tokens, password validation, and successful password changes.
+
+Additional Cucumber acceptance scenarios developed during the final quality cleanup verify password recovery workflows from the application interaction perspective.
+
+See the [Testing and Quality Assurance Guide](testing-and-quality.md) for verification results and integration status.
+
+### Password Recovery and Account Security
+
+Password recovery allows registered users to securely regain access to their accounts through email-based reset links.
+
+#### Architecture Components
+
+- PasswordResetsController
+- PasswordResetMailer
+- User model
+- Rails secure password and password reset token functionality
+- Configured SMTP email provider
+
+#### Password Recovery Flow
+
+```mermaid
+sequenceDiagram
+    actor User
+    participant Controller as PasswordResetsController
+    participant Model as User Model
+    participant Mailer as PasswordResetMailer
+    participant SMTP as Email Provider
+
+    User->>Controller: Submit password reset request
+    Controller->>Model: Find registered email
+
+    alt Registered email
+        Controller->>Mailer: Generate password reset email
+        Mailer->>SMTP: Deliver reset link
+    end
+
+    Controller-->>User: Generic confirmation response
+
+    User->>Controller: Open password reset link
+    Controller->>Model: Validate reset token
+
+    alt Valid token
+        Controller-->>User: Display password reset form
+        User->>Controller: Submit new password
+        Controller->>Model: Validate and save password
+        Model-->>Controller: Password updated
+        Controller-->>User: Redirect to login
+    else Invalid or expired token
+        Controller-->>User: Redirect to password recovery
+    end
+```
+
+#### Security Design
+
+- Passwords are stored as secure password digests rather than plaintext.
+- Password reset tokens expire.
+- Successfully changing a password invalidates the previously issued reset token.
+- Generic reset-request responses prevent disclosure of whether an email address is registered.
+- Password reset requests are rate-limited.
+- Invalid password submissions are rejected without replacing the existing password.
+- Successful password resets clear the current session.
+
+#### Automated Verification
+
+RSpec request tests verify password reset requests, valid and invalid tokens, expired tokens, password validation, and successful password changes.
+
+Additional Cucumber acceptance scenarios developed during the final quality cleanup verify password recovery workflows from the application interaction perspective.
+
+See the [Testing and Quality Assurance Guide](testing-and-quality.md) for verification results and integration status.
+
+### Architectural Patterns and Design Rationale
+
+Roommate OS combines the architectural conventions provided by Ruby on Rails with reusable application-level design patterns.
+
+| Pattern | Application Example | Rationale |
+|---|---|---|
+| Model-View-Controller (MVC) | Rails models, controllers, and ERB views | Separates persistence, request handling, and presentation |
+| Active Record | User, Household, Expense, Chore, Rule, and other domain models | Encapsulates relational persistence, associations, and validations |
+| Service Object | BalanceCalculator, CalendarService, ExpenseAnalytics, HouseholdActivityLogger | Separates complex domain logic from controllers |
+| Query Object | HouseholdActivityQuery | Centralizes activity history retrieval, filtering, and aggregation |
+| Background Job | NotificationReminderJob and asynchronous mail delivery | Separates deferred processing from interactive requests |
+| Database Transaction | Household deletion, resource booking, and activity logging | Preserves consistency when related operations must succeed together |
+| Database Constraint | Reservation exclusion constraint, unique indexes, and foreign keys | Enforces critical data-integrity rules at the persistence layer |
+
+#### Major Technology Choices
+
+| Technology | Justification |
+|---|---|
+| Ruby on Rails | Provides an integrated MVC framework, routing, authentication support, database migrations, and testing conventions |
+| PostgreSQL | Supports relational data integrity, transactions, indexing, and exclusion constraints |
+| ERB | Enables server-rendered HTML using Rails application data |
+| Stimulus | Adds targeted interactive behavior without requiring a separate frontend application |
+| CSS | Supports consistent responsive styling and light/dark themes |
+| Action Mailer | Provides structured email construction and delivery |
+| Active Job | Provides a standardized interface for deferred processing |
+| RSpec | Supports focused model, service, request, and integration verification |
+| Cucumber | Supports executable acceptance scenarios linked to user-facing requirements |
+| SimpleCov | Measures automated test coverage |
+| RuboCop | Enforces consistent Ruby code quality and formatting |
+| GitHub Actions | Automatically executes regression tests during integration |
+| Heroku | Provides managed application hosting and PostgreSQL integration |
+
+#### Overall Design Assessment
+
+The architecture prioritizes maintainability, household-scoped security, consistent data management, and incremental feature development.
+
+Server-rendered views reduce frontend complexity, while targeted JavaScript supports interactive features such as dialogs, notifications, calendar controls, and preference updates.
+
+Reusable services and database constraints support separation of concerns and provide additional safeguards for complex household operations.
+
+The architecture allows future functionality to be introduced through additional models, controllers, services, and views without requiring a complete redesign.
+
 
 Cucumber scenarios cover successful deletion, unauthorized deletion,
 and deletion by the final remaining household administrator.
