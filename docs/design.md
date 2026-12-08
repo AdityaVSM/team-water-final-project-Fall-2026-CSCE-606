@@ -422,7 +422,7 @@ Specification, 8). **Implementation Reference:** [PR #34](https://github.com/tam
   - Restricts updates (`PATCH /households/:household_id/rules/vault`) to current household administrators inside a row-lock transaction and logs non-confidential changes via `HouseholdActivityLogger`.
   - Provides show/hide Wi-Fi password controls, one-click copy buttons for credentials and hotline numbers, and an embedded residence map preview with external Google Maps / Apple Maps links.
 
-### Profile Avatars, Theme System & UI Polish (PR #59, PR #68, PR #74, PR #86 — Issues #48, #56, #67, #69, #70, #73)
+### Profile Avatars, Theme System & UI Polish (PR #59, PR #68, PR #74, PR #86 — Issues #48, #67, #69, #70, #73)
 
 - **Customizable Profile Avatars (`ProfilesController#update`, `User`, `ApplicationHelper#user_avatar_tag`):**
   - `users.avatar_key` defaults to `"initials"` and supports 12 curated emoji presets (`User::AVATAR_PRESETS`), SHA-256 Gravatar URLs (`"gravatar"`), or user initials.

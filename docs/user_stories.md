@@ -159,7 +159,7 @@ Final production verification is tracked separately from source-code integration
 
 ---
 
-### Sprint 3 & 4 Calendar, Profile & Theme Enhancements (Issues #48, #56, #67, #69, #70, #73, #84, #85)
+### Sprint 3 & 4 Calendar, Profile & Theme Enhancements (Issues #48, #67, #69, #70, #73, #84, #85)
 
 - **Calendar Multi-Timescale Views & `.ics` Schedule Upload ([PR #86](https://github.com/tamu-edu-students/team-water-final-project-Fall-2026-CSCE-606/pull/86), [PR #93](https://github.com/tamu-edu-students/team-water-final-project-Fall-2026-CSCE-606/pull/93)):** Implemented **Today (Day)**, **1 Week**, and **Month** calendar views, browser local-timezone current-time indicator, privacy-preserving `.ics` schedule upload (with DST-preserving `TZID`, `DAILY`/`WEEKLY` + `INTERVAL`, 5 MB limit, and transactional validation), and the persistent **Imported Schedules** toggle.
 - **Customizable Profile Avatars ([PR #68](https://github.com/tamu-edu-students/team-water-final-project-Fall-2026-CSCE-606/pull/68)):** Users can select Initials, 12 curated Emoji Presets, or Gravatar from the avatar modal (`PATCH /profile`).
