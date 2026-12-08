@@ -62,6 +62,33 @@ RSpec.describe "Household shopping list", type: :request do
       expect(dialog.at_css("#to-buy-heading").text).to eq("To buy (1)")
       expect(dialog.text).to include("Milk", "Added by Alice", "Dish soap", "Kitchen · 0 left", "Bought by Alice")
     end
+
+    it "has a bought amount field next to each item, starting at the planned quantity" do
+      milk
+      get shopping_list_path
+
+      field = dialog.at_css("#shopping-item-#{milk.id} input[name='quantity']")
+      expect(field["value"]).to eq("2")
+    end
+
+    it "suggests enough to get back above the alert level" do
+      household.inventory_items.create!(room: "kitchen", name: "Sponges", quantity: 1, low_stock_threshold: 3)
+      get shopping_list_path
+
+      button = dialog.at_css("button[aria-label='Add Sponges to the shopping list']").parent
+      expect(button.at_css("input[name='shopping_item[quantity]']")["value"]).to eq("3")
+    end
+
+    it "hides only the suggestion that was added when two rooms have the same item" do
+      bedroom = household.inventory_items.create!(room: "bedroom", name: "Towels", quantity: 0)
+      household.inventory_items.create!(room: "bathroom", name: "Towels", quantity: 0)
+      household.shopping_items.create!(name: "Towels", inventory_item: bedroom, added_by: member)
+
+      get shopping_list_path
+
+      expect(dialog.at_css("#running-low-heading").parent.text).to include("Towels", "Bathroom · 0 left")
+      expect(dialog.at_css("#running-low-heading").parent.text).not_to include("Bedroom")
+    end
   end
 
   describe "POST /households/:household_id/shopping" do
@@ -98,11 +125,58 @@ RSpec.describe "Household shopping list", type: :request do
       expect(soap.reload.quantity).to eq(3)
     end
 
-    it "cannot buy the same item twice" do
+    it "restocks the amount actually bought" do
+      item = household.shopping_items.create!(name: "Dish soap", quantity: 3, inventory_item: soap, added_by: member)
+
+      patch purchase_household_shopping_item_path(household, item), params: { room: "kitchen", quantity: 5 }
+
+      expect(item.reload.quantity).to eq(5)
+      expect(soap.reload.quantity).to eq(5)
+    end
+
+    it "keeps the item on the list when the bought amount is invalid" do
+      patch purchase_household_shopping_item_path(household, milk), params: { room: "kitchen", quantity: 0 }
+
+      expect(response).to redirect_to(shopping_list_path)
+      expect(flash[:alert]).to eq("Quantity must be greater than or equal to 1")
+      expect(milk.reload.purchased_at).to be_nil
+    end
+
+    it "returns to the list when a roommate already bought it" do
       milk.purchase!(member)
 
-      patch purchase_household_shopping_item_path(household, milk)
-      expect(response).to have_http_status(:not_found)
+      patch purchase_household_shopping_item_path(household, milk), params: { room: "kitchen" }
+      expect(response).to redirect_to(shopping_list_path)
+      expect(flash[:alert]).to eq("That item was already bought or removed by a roommate.")
+    end
+
+    context "when a roommate acts on it at the same moment" do
+      # Runs the given change right after the controller loads the item, before it is bought.
+      def change_after_load(&change)
+        allow_any_instance_of(ShoppingItemsController).to receive(:set_item).and_wrap_original do |original, *args|
+          original.call(*args)
+          change.call
+        end
+      end
+
+      it "restocks only once when both press Bought" do
+        item = household.shopping_items.create!(name: "Dish soap", quantity: 3, inventory_item: soap, added_by: member)
+        change_after_load { item.purchase!(member) }
+
+        patch purchase_household_shopping_item_path(household, item), params: { room: "kitchen" }
+
+        expect(flash[:alert]).to eq("That item was already bought or removed by a roommate.")
+        expect(soap.reload.quantity).to eq(3)
+      end
+
+      it "returns to the list when the item was just removed" do
+        change_after_load { ShoppingItem.where(id: milk.id).delete_all }
+
+        patch purchase_household_shopping_item_path(household, milk), params: { room: "kitchen" }
+
+        expect(response).to redirect_to(shopping_list_path)
+        expect(flash[:alert]).to eq("That item was already bought or removed by a roommate.")
+      end
     end
   end
 
@@ -114,6 +188,14 @@ RSpec.describe "Household shopping list", type: :request do
 
       expect(response).to redirect_to(shopping_list_path)
       expect(ShoppingItem.exists?(milk.id)).to be false
+    end
+
+    it "returns to the list when a roommate already removed it" do
+      milk.destroy!
+
+      delete household_shopping_item_path(household, milk), params: { room: "kitchen" }
+      expect(response).to redirect_to(shopping_list_path)
+      expect(flash[:alert]).to eq("That item was already bought or removed by a roommate.")
     end
   end
 end

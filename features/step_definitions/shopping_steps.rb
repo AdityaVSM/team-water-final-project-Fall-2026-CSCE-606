@@ -37,6 +37,11 @@ When("I mark {string} as bought") do |name|
   follow_redirect! if last_response.redirect?
 end
 
+When("I mark {string} as bought with quantity {int}") do |name, quantity|
+  patch "/households/#{@household.id}/shopping/#{shopping_item(name).id}/purchase", quantity: quantity
+  follow_redirect! if last_response.redirect?
+end
+
 When("I remove {string} from the shopping list") do |name|
   get "/households/#{@household.id}/inventory", cart: "open"
   delete "/households/#{@household.id}/shopping/#{shopping_item(name).id}"

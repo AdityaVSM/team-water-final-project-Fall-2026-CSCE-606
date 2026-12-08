@@ -357,7 +357,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_04_155245) do
     t.datetime "purchased_at"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.index "household_id, lower((name)::text)", name: "index_shopping_items_on_household_and_open_name", unique: true, where: "(purchased_at IS NULL)"
+    t.index "household_id, lower((name)::text), inventory_item_id", name: "index_shopping_items_on_household_open_name_and_item", unique: true, where: "(purchased_at IS NULL)"
     t.index ["added_by_id"], name: "index_shopping_items_on_added_by_id"
     t.index ["household_id"], name: "index_shopping_items_on_household_id"
     t.index ["inventory_item_id"], name: "index_shopping_items_on_inventory_item_id"

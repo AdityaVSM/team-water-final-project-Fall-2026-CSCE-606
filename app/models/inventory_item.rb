@@ -59,4 +59,9 @@ class InventoryItem < ApplicationRecord
   def stock_label
     quantity.zero? ? "Out of stock" : "Low stock"
   end
+
+  # How many to buy to get back above the alert level.
+  def restock_amount
+    (low_stock_threshold - quantity + 1).clamp(1, MAX_QUANTITY)
+  end
 end

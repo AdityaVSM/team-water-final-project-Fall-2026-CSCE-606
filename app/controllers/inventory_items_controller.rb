@@ -108,6 +108,8 @@ class InventoryItemsController < ApplicationController
   end
 
   def item_already_removed
+    return render file: Rails.public_path.join("404.html"), status: :not_found, layout: false unless @item
+
     redirect_to room_inventory_path(@item.room), alert: "#{@item.name} was already removed by someone else."
   end
 

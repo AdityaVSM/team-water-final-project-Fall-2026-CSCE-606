@@ -38,6 +38,26 @@ RSpec.describe ShoppingItem, type: :model do
       expect(build_item(name: "milk")).to be_valid
     end
 
+    it "allows the same name twice when each restocks a different inventory item" do
+      bedroom_towels = household.inventory_items.create!(room: "bedroom", name: "Towels", quantity: 0)
+      bathroom_towels = household.inventory_items.create!(room: "bathroom", name: "Towels", quantity: 0)
+      build_item(name: "Towels", inventory_item: bedroom_towels).save!
+
+      expect(build_item(name: "Towels", inventory_item: bathroom_towels)).to be_valid
+      expect(build_item(name: "towels", inventory_item: bedroom_towels)).not_to be_valid
+    end
+
+    it "keeps list entries when their inventory items are removed, even with the same name" do
+      bedroom_towels = household.inventory_items.create!(room: "bedroom", name: "Towels", quantity: 0)
+      bathroom_towels = household.inventory_items.create!(room: "bathroom", name: "Towels", quantity: 0)
+      build_item(name: "Towels").save!
+      build_item(name: "Towels", inventory_item: bedroom_towels).save!
+      build_item(name: "Towels", inventory_item: bathroom_towels).save!
+
+      expect { [ bedroom_towels, bathroom_towels ].each(&:destroy!) }.not_to raise_error
+      expect(household.shopping_items.to_buy.pluck(:name, :inventory_item_id)).to all(eq([ "Towels", nil ]))
+    end
+
     it "only links inventory items from the same household" do
       other = Household.create!(name: "Other House", creator: alice)
       other_soap = other.inventory_items.create!(room: "kitchen", name: "Dish soap", quantity: 1)
@@ -61,6 +81,47 @@ RSpec.describe ShoppingItem, type: :model do
     it "does not change inventory for an unlinked item" do
       build_item.tap(&:save!).purchase!(bob)
       expect(soap.reload.quantity).to eq(1)
+    end
+
+    it "records and restocks the amount actually bought" do
+      item = build_item(name: "Dish soap", quantity: 3, inventory_item: soap).tap(&:save!)
+
+      expect(item.purchase!(bob, "5")).to be true
+      expect(item.reload.quantity).to eq(5)
+      expect(soap.reload.quantity).to eq(6)
+    end
+
+    it "does nothing when a roommate already bought it" do
+      item = build_item(name: "Dish soap", quantity: 3, inventory_item: soap).tap(&:save!)
+      stale_copy = ShoppingItem.find(item.id)
+      item.purchase!(alice)
+
+      expect(stale_copy.purchase!(bob)).to be false
+      expect(stale_copy.purchased_by).to eq(alice)
+      expect(soap.reload.quantity).to eq(4)
+    end
+
+    it "rejects an invalid bought amount without restocking" do
+      item = build_item(name: "Dish soap", inventory_item: soap).tap(&:save!)
+
+      expect { item.purchase!(bob, 0) }.to raise_error(ActiveRecord::RecordInvalid)
+      expect(item.reload.purchased_at).to be_nil
+      expect(soap.reload.quantity).to eq(1)
+    end
+  end
+
+  describe "linking a typed item to inventory" do
+    it "links the only inventory item with the same name" do
+      soap
+      expect(build_item(name: "dish SOAP").tap(&:save!).inventory_item).to eq(soap)
+    end
+
+    it "stays unlinked when no item or several items share the name" do
+      household.inventory_items.create!(room: "bedroom", name: "Towels", quantity: 1)
+      household.inventory_items.create!(room: "bathroom", name: "Towels", quantity: 1)
+
+      expect(build_item(name: "Towels").tap(&:save!).inventory_item).to be_nil
+      expect(build_item(name: "Milk").tap(&:save!).inventory_item).to be_nil
     end
   end
 

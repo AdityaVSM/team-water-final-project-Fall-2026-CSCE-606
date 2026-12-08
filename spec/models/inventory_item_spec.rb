@@ -77,6 +77,13 @@ RSpec.describe InventoryItem, type: :model do
       expect(household.inventory_items.low_stock).to contain_exactly(low, empty)
       expect([ low.stock_label, empty.stock_label ]).to eq([ "Low stock", "Out of stock" ])
     end
+
+    it "suggests buying enough to get back above the threshold" do
+      expect(build_item(quantity: 1, low_stock_threshold: 3).restock_amount).to eq(3)
+      expect(build_item(quantity: 0, low_stock_threshold: 0).restock_amount).to eq(1)
+      expect(build_item(quantity: 0, low_stock_threshold: InventoryItem::MAX_QUANTITY).restock_amount)
+        .to eq(InventoryItem::MAX_QUANTITY)
+    end
   end
 
   describe "Household#ensure_default_inventory!" do

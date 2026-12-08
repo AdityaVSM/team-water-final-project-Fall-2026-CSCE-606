@@ -19,8 +19,15 @@ module InventoryPage
     @member_names = @household.users.order(:name).pluck(:name).uniq
     @to_buy = @household.shopping_items.to_buy.includes(:added_by, :inventory_item).to_a
     @recently_bought = @household.shopping_items.purchased.includes(:purchased_by).limit(10)
-    on_list = @to_buy.map { |item| item.name.downcase }
-    @low_stock_suggestions = items.low_stock.order(:room, :name).reject { |item| on_list.include?(item.name.downcase) }
+    @low_stock_suggestions = items.low_stock.order(:room, :name).reject { |item| on_list?(item) }
     @shopping_item ||= ShoppingItem.new(quantity: 1)
+  end
+
+  # A low item is already covered if the list restocks it, or has an unlinked entry with its name.
+  def on_list?(item)
+    @to_buy.any? do |entry|
+      entry.inventory_item_id == item.id ||
+        (entry.inventory_item_id.nil? && entry.name.casecmp?(item.name))
+    end
   end
 end
