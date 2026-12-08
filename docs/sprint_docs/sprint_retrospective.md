@@ -122,4 +122,4 @@ Sprint 4 focused on improving Roommate OS based on user-study feedback. The team
 
 ### Retrospective Status
 
-This section summarizes documented development and review observations. The team's final Sprint 4 retrospective outcome, agreed action items, and any additional team feedback should be recorded after the retrospective discussion takes place.
+Sprint 4 polished the application based on feedback gained during the user study to make it more usable across the board. With this sprint completed, the team is satisfied with this state of the application and is ready to present our work. Additionally, discussions will be held regarding future improvements along with feedback gained in the demonstrations to come.
