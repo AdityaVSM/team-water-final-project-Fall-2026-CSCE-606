@@ -152,203 +152,127 @@ flowchart TD
 - **Email:** Application mailers and notification dispatching use a configured SMTP provider.
 - **Hosting:** Heroku runs the Rails application with Heroku Postgres in production.
 
+
 ### Database Relationship Diagram
 
-The following diagram illustrates the core database relationships in Roommate OS. PostgreSQL provides persistent storage, relational constraints, and data integrity across the application's household management modules.
+Roommate OS uses PostgreSQL as its relational database. The database is organized around users, households, household memberships, and associated functional modules.
 
-The complete database structure, including table definitions, foreign keys, indexes, and constraints, is maintained in [db/schema.rb](db/schema.rb).
+The following entity-relationship diagram represents the application tables and their principal foreign-key relationships.
 
 ```mermaid
 erDiagram
     USERS ||--o{ HOUSEHOLDS : creates
-    USERS ||--o{ HOUSEHOLD_MEMBERSHIPS : has
+    USERS ||--o{ HOUSEHOLD_MEMBERSHIPS : joins
     HOUSEHOLDS ||--o{ HOUSEHOLD_MEMBERSHIPS : contains
-    HOUSEHOLDS ||--o{ EXPENSES : has
+
+    HOUSEHOLDS ||--o{ CHORES : contains
+    USERS ||--o{ CHORES : creates
+    CHORES ||--o{ CHORE_ASSIGNMENTS : has
+    USERS ||--o{ CHORE_ASSIGNMENTS : receives
+    CHORES ||--o{ CHORE_COMPLETIONS : records
+    USERS ||--o{ CHORE_COMPLETIONS : completes
+    HOUSEHOLDS ||--o{ CHORE_TEMPLATES : defines
+    USERS ||--o{ CHORE_TEMPLATES : creates
+
+    HOUSEHOLDS ||--o{ EXPENSES : contains
     USERS ||--o{ EXPENSES : creates
     EXPENSES ||--o{ EXPENSE_PARTICIPANTS : includes
-    USERS ||--o{ EXPENSE_PARTICIPANTS : owes
-    HOUSEHOLDS ||--o{ RULES : has
+    USERS ||--o{ EXPENSE_PARTICIPANTS : participates
+    EXPENSES |o--o{ EXPENSES : generates
+
+    HOUSEHOLDS ||--o{ EVENTS : schedules
+    USERS ||--o{ EVENTS : creates
+    EVENTS ||--o{ EVENT_ATTENDEES : includes
+    USERS ||--o{ EVENT_ATTENDEES : attends
+    EVENTS ||--o{ EVENT_EXCEPTIONS : overrides
+
+    USERS ||--o{ PERSONAL_EVENTS : creates
+    HOUSEHOLDS |o--o{ PERSONAL_EVENTS : shares
+    PERSONAL_EVENTS ||--o{ PERSONAL_EVENT_ATTENDEES : includes
+    USERS ||--o{ PERSONAL_EVENT_ATTENDEES : attends
+    USERS ||--o{ CLASS_SCHEDULES : imports
+
+    HOUSEHOLDS ||--o{ INVENTORY_ITEMS : stores
+    HOUSEHOLDS ||--o{ SHOPPING_ITEMS : lists
+    INVENTORY_ITEMS |o--o{ SHOPPING_ITEMS : restocks
+    USERS ||--o{ SHOPPING_ITEMS : adds
+    USERS |o--o{ SHOPPING_ITEMS : purchases
+
+    HOUSEHOLDS ||--o{ INVENTORY_ACTIVITIES : records
+    INVENTORY_ITEMS |o--o{ INVENTORY_ACTIVITIES : tracks
+    USERS |o--o{ INVENTORY_ACTIVITIES : performs
+
+    HOUSEHOLDS ||--o{ RULES : defines
     USERS ||--o{ RULES : proposes
     RULES ||--o{ RULE_VOTES : receives
     USERS ||--o{ RULE_VOTES : casts
     RULES ||--o{ RULE_REVISIONS : tracks
-    HOUSEHOLDS ||--o{ INVENTORY_ITEMS : stocks
-    HOUSEHOLDS ||--o{ SHOPPING_ITEMS : lists
-    USERS ||--o{ SHOPPING_ITEMS : adds
-    INVENTORY_ITEMS |o--o{ SHOPPING_ITEMS : restocked_by
-    HOUSEHOLDS ||--o{ CHORES : has
-    USERS ||--o{ CHORES : creates
-    CHORES ||--o{ CHORE_ASSIGNMENTS : assigned_through
-    USERS ||--o{ CHORE_ASSIGNMENTS : assigned
-    HOUSEHOLDS ||--o{ EVENTS : schedules
-    USERS ||--o{ EVENTS : creates
-    EVENTS ||--o{ EVENT_ATTENDEES : invites
-    USERS ||--o{ EVENT_ATTENDEES : attends
-    EVENTS ||--o{ EVENT_EXCEPTIONS : overrides
-    USERS ||--o{ CLASS_SCHEDULES : imports
+    USERS ||--o{ RULE_REVISIONS : proposes
+    RULES |o--o{ RULES : amends
 
-    USERS {
-        bigint id PK
-        string name
-        string email
-        string password_digest
-        string avatar_key
-    }
+    HOUSEHOLDS ||--o{ SHARED_RESOURCES : contains
+    SHARED_RESOURCES ||--o{ RESERVATIONS : receives
+    USERS ||--o{ RESERVATIONS : books
 
-    HOUSEHOLDS {
-        bigint id PK
-        string name
-        bigint creator_id FK
-        string invite_code
-        string wifi_ssid
-        string wifi_password
-        string trash_pickup
-        string landlord_hotline
-        string apartment_name
-        text mailing_address
-        string map_link
-    }
+    HOUSEHOLDS ||--o{ NOTIFICATIONS : contains
+    USERS ||--o{ NOTIFICATIONS : receives
+    USERS ||--o| NOTIFICATION_PREFERENCES : configures
 
-    HOUSEHOLD_MEMBERSHIPS {
-        bigint id PK
-        bigint user_id FK
-        bigint household_id FK
-        string role
-    }
-
-    EXPENSES {
-        bigint id PK
-        bigint household_id FK
-        bigint created_by_id FK
-        string title
-        decimal amount
-        date due_date
-    }
-
-    EXPENSE_PARTICIPANTS {
-        bigint id PK
-        bigint expense_id FK
-        bigint user_id FK
-        decimal amount_owed
-        string payment_status
-    }
-
-    RULES {
-        bigint id PK
-        bigint household_id FK
-        bigint created_by_id FK
-        string title
-        text description
-        string category
-        string status
-        datetime approved_at
-    }
-
-    RULE_VOTES {
-        bigint id PK
-        bigint rule_id FK
-        bigint user_id FK
-        string decision
-    }
-
-    RULE_REVISIONS {
-        bigint id PK
-        bigint rule_id FK
-        bigint proposed_by_id FK
-        text description
-        text reason
-        integer version
-        datetime approved_at
-    }
-
-    INVENTORY_ITEMS {
-        bigint id PK
-        bigint household_id FK
-        string room
-        string name
-        integer quantity
-        integer low_stock_threshold
-    }
-
-    SHOPPING_ITEMS {
-        bigint id PK
-        bigint household_id FK
-        bigint inventory_item_id FK
-        bigint added_by_id FK
-        bigint purchased_by_id FK
-        string name
-        integer quantity
-        integer priority
-        string category
-        datetime purchased_at
-    }
-
-    CHORES {
-        bigint id PK
-        bigint household_id FK
-        bigint created_by_id FK
-        string title
-        text description
-        timestamptz due_at
-        string frequency
-    }
-
-    CHORE_ASSIGNMENTS {
-        bigint chore_id FK
-        bigint user_id FK
-    }
-
-    EVENTS {
-        bigint event_id PK
-        bigint household_id FK
-        bigint created_by FK
-        string name
-        timestamptz start_timestamp
-        timestamptz end_timestamp
-        boolean all_day
-        string recurring
-        date recurrence_until
-    }
-
-    EVENT_ATTENDEES {
-        bigint event_id FK
-        bigint user_id FK
-    }
-
-    EVENT_EXCEPTIONS {
-        bigint event_id FK
-        timestamptz original_start
-        boolean is_cancelled
-        timestamptz start_timestamp
-        timestamptz end_timestamp
-    }
-
-    CLASS_SCHEDULES {
-        bigint id PK
-        bigint user_id FK
-        datetime start_time
-        datetime end_time
-    }
+    HOUSEHOLDS ||--o{ HOUSEHOLD_ACTIVITIES : records
+    USERS |o--o{ HOUSEHOLD_ACTIVITIES : performs
 ```
 
-### Key Relationships
+### Database Tables by Functional Module
 
-- A user can create multiple households.
-- A user can belong to multiple households.
-- Each household can have multiple members.
-- A household can contain multiple expenses.
-- An expense can have multiple participants.
-- Each expense participant records an amount owed and payment status.
-- A household can contain multiple house rules and agreements and shared vault/residence details.
-- Household members can vote on proposed rules with a majority threshold.
-- Approved rules support amendments and maintain a complete revision history.
-- A household tracks inventory items by room, each with a low-stock threshold.
-- A household has a shared shopping list; each item records who added and bought it.
-- Buying a shopping item linked to an inventory item restocks that item.
-- A household has chores, each assigned to one or more members, with optional recurrence.
-- A household has calendar events with attendees; moved or cancelled occurrences of a recurring event are stored as event exceptions.
-- A user can import `.ics` schedules stored as anonymized `ClassSchedule` busy-time intervals and toggle their calendar visibility.
+| Module | Database Tables |
+|---|---|
+| Authentication | users |
+| Household Management | households, household_memberships |
+| Chores | chores, chore_assignments, chore_completions, chore_templates |
+| Expenses | expenses, expense_participants |
+| Household Calendar | events, event_attendees, event_exceptions |
+| Personal Calendar | personal_events, personal_event_attendees, class_schedules |
+| Inventory and Shopping | inventory_items, shopping_items, inventory_activities |
+| Household Rules | rules, rule_votes, rule_revisions |
+| Resource Reservations | shared_resources, reservations |
+| Notifications | notifications, notification_preferences |
+| Activity History | household_activities |
 
+### Database Design and Integrity
+
+The database uses foreign keys, unique indexes, check constraints, exclusion constraints, and transactional operations to maintain data integrity.
+
+Important database safeguards include:
+
+- Unique user email addresses.
+- Unique household invitation codes.
+- Unique user-household membership combinations.
+- Valid household membership roles.
+- Unique chore completion records for each chore occurrence.
+- Unique chore assignment combinations.
+- Valid chore categories and recurrence frequencies.
+- Unique rule votes for each user and rule.
+- Valid event and reservation time ranges.
+- Unique resource names within each household.
+- PostgreSQL exclusion constraints preventing overlapping reservations for the same resource.
+- Unique notification deduplication keys.
+- Unique notification preference records for each user.
+- Valid inventory quantities and low-stock thresholds.
+- Unique names for open shopping items within a household.
+
+### Database Design Rationale
+
+Household memberships establish the relationship between users and shared households.
+
+Separate association tables support many-to-many relationships for chore assignments, expense participation, calendar attendance, and other collaborative workflows.
+
+Completion records, activity history, rule revisions, and notification records provide persistent information about actions and changes.
+
+Household-scoped foreign keys and application-level authorization work together to maintain household data boundaries.
+
+The complete database structure, including column definitions, indexes, constraints, and foreign keys, is maintained in [db/schema.rb](db/schema.rb).
+
+Database changes are managed through Rails migrations in [db/migrate](db/migrate).
 
 ### Class Diagram
 
