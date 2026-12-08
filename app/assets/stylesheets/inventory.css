@@ -82,6 +82,8 @@
 .shopping-list { display: grid; gap: 0.5rem; list-style: none; margin: 0; padding: 0; }
 .shopping-item { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0.65rem 0.75rem 0.65rem 1rem; border: 1px solid var(--dashboard-line); border-radius: 0.55rem; background: #fbfcfa; }
 .shopping-item form { margin: 0; }
+.shopping-buy-form { display: flex; align-items: center; gap: 0.5rem; }
+.shopping-buy-quantity { width: 4.5rem; min-height: 2.5rem; padding: 0.4rem 0.5rem; border: 1px solid #b8c9be; border-radius: 0.4rem; background: #fff; color: var(--dashboard-ink); font: inherit; }
 .shopping-item-info { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 0.5rem; min-width: 0; }
 .shopping-item-name { font-weight: 650; }
 .shopping-item-qty { color: var(--dashboard-muted); font-weight: 500; }

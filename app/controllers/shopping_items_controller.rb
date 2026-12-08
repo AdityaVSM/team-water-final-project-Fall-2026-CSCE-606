@@ -35,21 +35,27 @@ class ShoppingItemsController < ApplicationController
   end
 
   def purchase
-    @item.with_lock do
-      unless @item.purchased_at.present?
-        @item.purchase!(current_user)
-
-        HouseholdActivityLogger.log(
-          household: @household,
-          actor: current_user,
-          category: "inventory",
-          action: "purchased",
-          subject_name: @item.name,
-          description: "Purchased shopping item: #{@item.name}"
-        )
+    bought = ShoppingItem.transaction do
+      @item.purchase!(current_user, params.fetch(:quantity, @item.quantity)).tap do |ok|
+        if ok
+          HouseholdActivityLogger.log(
+            household: @household,
+            actor: current_user,
+            category: "inventory",
+            action: "purchased",
+            subject_name: @item.name,
+            description: "Purchased shopping item: #{@item.name}"
+          )
+        end
       end
     end
+    return already_gone unless bought
+
     redirect_to shopping_list_path
+  rescue ActiveRecord::RecordInvalid => e
+    redirect_to shopping_list_path, alert: e.record.errors.full_messages.to_sentence
+  rescue ActiveRecord::RecordNotFound
+    already_gone
   end
 
   def destroy
@@ -77,7 +83,11 @@ class ShoppingItemsController < ApplicationController
   def set_item
     @item = @household.shopping_items.to_buy.find(params[:id])
   rescue ActiveRecord::RecordNotFound
-    render file: Rails.public_path.join("404.html"), status: :not_found, layout: false
+    already_gone
+  end
+
+  def already_gone
+    redirect_to shopping_list_path, alert: "That item was already bought or removed by a roommate."
   end
 
   def item_params

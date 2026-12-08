@@ -34,6 +34,17 @@ Feature: Household shopping list
     Then "Dish soap" should have a count of 1
     And the shopping list should show "Bought by Alice"
 
+  Scenario: Record how many were actually bought
+    When I lower the count of "Dish soap" by one
+    And I add the suggested "Dish soap" to the shopping list
+    And I mark "Dish soap" as bought with quantity 3
+    Then "Dish soap" should have a count of 3
+    And the shopping list should show "Dish soap × 3"
+
+  Scenario: A typed item restocks the matching inventory item
+    When I add "dish soap" with quantity 2 and "normal" priority to the shopping list
+    Then the shopping list should show "Restocks Kitchen"
+
   Scenario: Remove an item from the shopping list
     Given "Milk" is on the shopping list
     When I remove "Milk" from the shopping list

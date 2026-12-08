@@ -56,10 +56,17 @@
                 </span>
               </div>
               <div class="inventory-item-controls">
-                <%= button_to "Bought", purchase_household_shopping_item_path(@household, item),
-                              method: :patch, params: { room: @room },
-                              class: "dashboard-button inventory-small-button",
-                              aria: { label: "Mark #{item.name} as bought" } %>
+                <%= form_with url: purchase_household_shopping_item_path(@household, item), method: :patch,
+                              class: "shopping-buy-form" do |form| %>
+                  <%= hidden_field_tag :room, @room, id: nil %>
+                  <%= form.label :quantity, "How many #{item.name} did you buy?", for: "bought_quantity_#{item.id}",
+                                 class: "sr-only" %>
+                  <%= form.number_field :quantity, value: item.quantity, id: "bought_quantity_#{item.id}",
+                                        min: 1, max: InventoryItem::MAX_QUANTITY, step: 1, required: true,
+                                        class: "shopping-buy-quantity" %>
+                  <%= form.submit "Bought", class: "dashboard-button inventory-small-button",
+                                  aria: { label: "Mark #{item.name} as bought" } %>
+                <% end %>
                 <%= button_to "Remove", household_shopping_item_path(@household, item),
                               method: :delete, params: { room: @room },
                               class: "dashboard-button dashboard-button-secondary inventory-small-button",
@@ -85,7 +92,8 @@
               </div>
               <%= button_to "Add to list", household_shopping_items_path(@household),
                             params: { room: @room,
-                                      shopping_item: { name: item.name, inventory_item_id: item.id, category: "Household" } },
+                                      shopping_item: { name: item.name, inventory_item_id: item.id, category: "Household",
+                                                       quantity: item.restock_amount } },
                             class: "dashboard-button dashboard-button-secondary inventory-small-button",
                             aria: { label: "Add #{item.name} to the shopping list" } %>
             </li>

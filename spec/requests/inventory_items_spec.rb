@@ -58,6 +58,13 @@ RSpec.describe "Household inventory", type: :request do
       get household_inventory_items_path(household, room: "kitchen", edit: item.id)
       expect(response.body).to include("edit_item_#{item.id}_name")
     end
+
+    it "shows not found when a record is missing outside an item action" do
+      allow_any_instance_of(Household).to receive(:ensure_default_inventory!).and_raise(ActiveRecord::RecordNotFound)
+
+      get kitchen_path
+      expect(response).to have_http_status(:not_found)
+    end
   end
 
   describe "POST /households/:household_id/inventory" do
