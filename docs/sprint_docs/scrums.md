@@ -555,3 +555,74 @@ A follow-up fix ([PR #93](https://github.com/tamu-edu-students/team-water-final-
 - Keep user-facing documentation, design diagrams, backlog, and quality reports synchronized with all merged increments.
 
 **Related PRs:** [#74](https://github.com/tamu-edu-students/team-water-final-project-Fall-2026-CSCE-606/pull/74), [#86](https://github.com/tamu-edu-students/team-water-final-project-Fall-2026-CSCE-606/pull/86), [#93](https://github.com/tamu-edu-students/team-water-final-project-Fall-2026-CSCE-606/pull/93)
+
+
+---
+
+## Final Sprint 4 Development Checkpoint — December 2–7, 2026
+
+**Sprint:** Sprint 4 — Final Integration, Quality Assurance, and Documentation
+
+**Format:** Asynchronous development and repository activity summary
+
+### Progress Since the Previous Checkpoint
+
+- Completed integration of shared resource reservations with booking conflict prevention and calendar support.
+- Integrated administrator-only household deletion.
+- Relocated email notification settings into the household notification panel.
+- Integrated centralized household activity history and household renaming.
+- Completed additional regression testing across household modules.
+- Resolved outstanding RuboCop formatting offenses.
+- Added five password recovery acceptance scenarios.
+- Updated the README, user guide, product backlog, user stories, testing documentation, system design, database diagrams, and architecture decision records.
+
+### Challenges and Resolutions
+
+| Challenge | Resolution |
+|---|---|
+| Integration conflicts | Coordinated feature integration and regression verification |
+| Cucumber coverage below 90% | Added password recovery acceptance scenarios |
+| 62 RuboCop offenses | Applied safe formatting autocorrections |
+| Outdated implementation statuses | Reconciled documentation with merged functionality |
+| Missing architectural documentation | Updated system diagrams and added architecture decision records |
+
+### Final Local Testing Results — December 7, 2026
+
+| Metric | Result |
+|---|---|
+| RSpec examples | 667 |
+| RSpec failures | 0 |
+| RSpec line coverage | 95.85% |
+| RSpec branch coverage | 83.04% |
+| Cucumber scenarios | 215 passed |
+| Cucumber steps | 1,107 passed |
+| Cucumber line coverage | 90.71% |
+| Cucumber branch coverage | 72.35% |
+| Combined line coverage | 97.46% |
+| Combined branch coverage | 86.68% |
+| RuboCop | 238 files inspected, 0 offenses |
+
+### Final Delivery Activities
+
+- [x] Integrate core application functionality.
+- [x] Complete final local regression testing.
+- [x] Meet RSpec and Cucumber line coverage requirements.
+- [x] Verify combined coverage exceeds 90%.
+- [x] Resolve RuboCop offenses.
+- [x] Update core technical and user-facing documentation.
+- [ ] Confirm the final production release and smoke-test results.
+- [ ] Complete final presentation and submission activities.
+
+### Related Pull Requests
+
+- [PR #94 — Resource Reservations](https://github.com/tamu-edu-students/team-water-final-project-Fall-2026-CSCE-606/pull/94)
+- [PR #95 — Household Deletion](https://github.com/tamu-edu-students/team-water-final-project-Fall-2026-CSCE-606/pull/95)
+- [PR #99 — Notification Settings Modal](https://github.com/tamu-edu-students/team-water-final-project-Fall-2026-CSCE-606/pull/99)
+- [PR #104 — Household Activity History and Renaming](https://github.com/tamu-edu-students/team-water-final-project-Fall-2026-CSCE-606/pull/104)
+
+### Outcome
+
+The final development checkpoint records the integration and quality assurance activities completed during the closing days of Sprint 4.
+
+The application achieved the documented local automated testing, coverage, and lint requirements and was prepared for final demonstration and submission.
+
