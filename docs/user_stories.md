@@ -30,8 +30,9 @@
 - Given a household is deleted, then its invitation code
   is no longer valid.
 
-**Implementation Status:** Implemented and tested locally on
-`feature/delete-household`. Pending pull request review and deployment.
+**Implementation Status:** Implemented and merged into `main` through [PR #95 — Admin-Only Household Deletion](https://github.com/tamu-edu-students/team-water-final-project-Fall-2026-CSCE-606/pull/95).
+
+The implementation includes administrator authorization, confirmation warnings, transactional deletion of household-specific records, and automated tests for preservation of unrelated household and user data.
 
 ---
 
@@ -75,7 +76,9 @@
 
 **Timeline:** Initially planned for Sprint 3; implemented in PR #83 (November 29, 2026).
 
-**Implementation Status:** Implemented and tested on `feature/chore-completion`. Awaiting PR review and merge into `main`.
+**Implementation Status:** Implemented and merged into `main` through [PR #83 — Chore Completion Tracking](https://github.com/tamu-edu-students/team-water-final-project-Fall-2026-CSCE-606/pull/83).
+
+The implementation supports completion tracking, recurring occurrence handling, completion history, duplicate prevention, authorization checks, and completion-aware dashboard and calendar integration.
 
 **Acceptance Criteria:**
 - Given a chore is assigned to me, when I mark its current occurrence as complete, then the completion is recorded and visible in the household's completion history.
@@ -110,6 +113,15 @@
 - Given a bill is due within the reminder window (e.g. 3 days), when the window begins, then roommates with unpaid shares are notified.
 - Given a bill is paid in full, when the reminder job runs, then no reminder is sent.
 
+**Implementation Status:** Bill tracking, outstanding payment status, notification preferences, and in-app reminder functionality are implemented in the main application.
+
+In-app notifications are integrated through [PR #81](https://github.com/tamu-edu-students/team-water-final-project-Fall-2026-CSCE-606/pull/81).
+
+The reminder service supports notifications for upcoming assigned chores and unpaid bills. Automatic scheduled reminder execution depends on production job configuration.
+
+Email notification preferences are accessible through the household notification panel following [PR #99](https://github.com/tamu-edu-students/team-water-final-project-Fall-2026-CSCE-606/pull/99).
+
+Final verification of scheduled reminder delivery must be performed against the production environment.
 ---
 
 ## US-08: Household dashboard
@@ -121,7 +133,15 @@
 - Given I log in, when the dashboard loads, then it shows my open chores, unpaid bills, low-stock alerts, and open votes.
 - Given I have nothing pending in a category, when the dashboard loads, then that section shows an empty-state message.
 
-**Implementation Status:** The core household dashboard has been implemented and merged. Some dashboard integrations require final verification against the acceptance criteria. Chore-completion-related dashboard improvements are included in PR #83 and are awaiting merge.
+**Implementation Status:** The household dashboard and associated module integrations are included in `main`.
+
+The dashboard provides summaries of household members, chores, expenses, outstanding balances, inventory alerts, and household rules.
+
+Chore completion integration was merged through [PR #83](https://github.com/tamu-edu-students/team-water-final-project-Fall-2026-CSCE-606/pull/83).
+
+House Hub integration provides access to household agreements, voting activity, and shared household information.
+
+Final production verification is tracked separately from source-code integration.
 
 ---
 
@@ -157,7 +177,26 @@
 - Given I request a slot that overlaps an existing reservation, when I submit, then the booking is rejected with a message naming the conflict.
 - Given I request an open slot, when I submit, then the reservation is created.
 
-**Implementation owner:** Bhaumik Patel. Implemented on `feature/resource-reservations`, pending verification/review; tracked in [issue #90](https://github.com/tamu-edu-students/team-water-final-project-Fall-2026-CSCE-606/issues/90). The scope includes resource setup by admins, household booking lists, owner/admin edit and cancellation, database-enforced overlap prevention, and calendar integration. See [US-10 details](resource-reservations.md). Story points will follow the team tracker.
+
+**Implementation Owner:** Bhaumik Patel.
+
+**Implementation Status:** Implemented and merged into `main` through [PR #94 — Shared Resource Reservations](https://github.com/tamu-edu-students/team-water-final-project-Fall-2026-CSCE-606/pull/94).
+
+The implementation includes:
+
+- Administrator-only resource creation.
+- Household resource reservation listings.
+- Booking creation and unavailable-slot feedback.
+- Owner and administrator reservation modification and cancellation.
+- Database-enforced overlap prevention.
+- Calendar integration and category filtering.
+- Automated model, request, concurrency, and acceptance tests.
+
+**Tracking Issue:** [Issue #90](https://github.com/tamu-edu-students/team-water-final-project-Fall-2026-CSCE-606/issues/90).
+
+**Technical Documentation:** [Resource Reservations](resource-reservations.md).
+
+Story points are maintained through the team's agreed project tracking process.
 
 ---
 
@@ -178,6 +217,7 @@
 - Color coding for different event types
 - Timezone handling for all members
 
+**Implementation Status:** Partially implemented. Roommate OS supports `.ics` schedule imports, privacy-preserving busy-time storage, calendar visibility controls, and day/week/month views. Full external calendar synchronization remains future work.
 ---
 
 ## US-012: Guest Management
@@ -206,6 +246,7 @@
 - Amendment process available
 - History of rule changes tracked
 
+**Implementation Status:** Covered by the implemented US-09 functionality, including rule proposals, majority voting, approved agreements, amendments, and revision history.
 ---
 
 ## US-014: Shared Document Storage
@@ -220,7 +261,26 @@
 - Access permissions by role
 - Maximum file size limits enforced
 
+**Implementation Status:** Future work. Roommate OS provides an Emergency Vault for shared household information, but general document uploads, document categorization, and document version management have not been implemented as part of this story.
 ---
+### Additional Integrated Enhancements
+
+The final application also includes enhancements introduced through usability feedback, development reviews, and subsequent backlog refinement:
+
+- Password recovery.
+- Household search by name.
+- Household administrator security and membership management.
+- Household renaming and deletion.
+- Predefined chore templates and duplicate detection.
+- Recurring expenses and expense analytics.
+- Calendar category filtering and schedule imports.
+- Inventory ownership and activity history.
+- In-app notifications and email preferences.
+- Centralized household activity history.
+- Profile avatars, responsive navigation, and light/dark themes.
+Detailed implementation evidence is maintained in the [Product Backlog](backlog.md), corresponding GitHub issues, and pull requests.
+
+**Last Updated:** December 7, 2026.
 
 ## Definition of Done (All Stories)
 
