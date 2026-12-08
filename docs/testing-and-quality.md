@@ -149,11 +149,18 @@ Code quality should be verified again after integrating feature branches into `m
 
 ### Latest RuboCop Verification
 
-On November 29, 2026, RuboCop was executed locally on `feature/chore-completion` after resolving the remaining formatting offenses.
+On December 7, 2026, RuboCop was executed locally after completing the final quality cleanup and password recovery acceptance testing improvements.
 
-**Result:** 168 files inspected, 0 offenses detected.
+```text
+Inspecting 238 files
+238 files inspected, no offenses detected
+```
 
-This satisfies the project's RuboCop requirement for the tested feature-branch revision. RuboCop must be rerun after final integration to verify continued compliance.
+All 62 previously reported formatting offenses were resolved using safe RuboCop autocorrections.
+
+The locally verified revision satisfies the project's code quality requirement of zero RuboCop offenses.
+
+Historical code quality results are retained in Section 8 for comparison and traceability.
 
 ## 5. Continuous Integration
 
@@ -322,32 +329,31 @@ The expanded tests include household security, personal events, chore completion
 
 ### 8.4 Quality Assessment and Remaining Verification
 
-The latest local testing results demonstrate that the `feature/chore-completion` revision meets all automated testing and code-quality requirements:
+Roommate OS has undergone continuous automated testing and quality verification throughout its development sprints.
 
-- All 382 RSpec examples passed.
-- All 150 Cucumber scenarios and 744 steps passed.
-- RSpec line coverage reached 94.87%.
-- Cucumber line coverage reached 91.68%.
-- Combined line coverage reached 97.10%.
-- RuboCop inspected 168 files and reported zero offenses.
+The final local quality cleanup achieved:
 
-The feature branch therefore meets the automated testing and static-analysis requirements locally.
+- 667 passing RSpec examples.
+- 215 passing Cucumber scenarios.
+- 1,107 passing Cucumber steps.
+- 95.85% RSpec line coverage.
+- 90.71% Cucumber line coverage.
+- 97.46% combined line coverage.
+- Zero RuboCop offenses across 238 inspected files.
 
-However, final project compliance still requires verification on the integrated and deployed application.
+These results demonstrate that the locally tested revision meets the project's documented automated testing and code quality requirements.
 
-Before final submission, the team must:
+The final release process requires:
 
-1. Merge the remaining reviewed and approved pull requests.
-2. Rerun both test suites on the final `main` revision.
-3. Confirm that RSpec, Cucumber, and combined line coverage remain at least 90%.
-4. Confirm RuboCop reports zero offenses.
-5. Verify that the latest changes are deployed successfully.
-6. Perform production smoke tests for the required user workflows.
-7. Update the final testing documentation with the integrated revision's results.
+1. Verification that the quality cleanup changes are integrated into `main`.
+2. Successful continuous integration execution on the final revision.
+3. Confirmation that the deployed Heroku release corresponds to the intended application revision.
+4. Production smoke testing of the major user-facing workflows.
+5. Synchronization of the README, user guide, system design, and Sprint 4 documentation with the final implementation.
 
-The GitHub Actions workflow currently executes RSpec and Cucumber. Combined coverage and RuboCop verification are performed separately.
+The GitHub Actions workflow executes RSpec and Cucumber automatically. Combined coverage and RuboCop verification are currently performed separately.
 
-The CI workflow remains unchanged for this documentation update.
+Detailed final local verification results are provided in Section 8.7.
 
 ### 8.5 Production Smoke Test
 
@@ -389,6 +395,116 @@ Executed locally on integrated `main` (`38a86d5`) after merging all Sprint 4 PRs
 | RuboCop | 237 files inspected, 62 offenses detected (34 autocorrectable) | Cleanup needed in newer files |
 
 *Note:* All 24 scenarios in `features/class_schedule.feature` and all specs for `IcsScheduleParser`, `ClassSchedule`, `ClassSchedulesController`, `RulesController`, `ProfilesController`, and theme toggling passed cleanly in this run. Global `main` Cucumber line coverage stands at 89.55% following later feature merges and needs ~12 more covered lines in Cucumber to re-cross the 90% threshold.
+
+### 8.7 Final Quality Cleanup and Password Recovery Acceptance Testing
+
+**Date:** December 7, 2026
+
+**Verification environment:** Local Ubuntu environment using Windows Subsystem for Linux (WSL).
+
+**Branch:** `fix/final-quality-cleanup`
+
+Following the integration of the final application features, the team identified two remaining quality concerns:
+
+- Cucumber line coverage was slightly below the required 90% threshold.
+- RuboCop reported 62 formatting-related offenses.
+
+To address these concerns, additional acceptance scenarios were implemented for password recovery, and safe RuboCop autocorrections were applied.
+
+#### Acceptance Testing Improvements
+
+Five additional Cucumber scenarios were introduced in:
+
+- `features/password_recovery.feature`
+- `features/step_definitions/password_recovery_steps.rb`
+
+The scenarios verify:
+
+1. Password reset email delivery to registered users.
+2. Privacy-preserving responses for unknown email addresses.
+3. Successful password resets and invalidation of used reset tokens.
+4. Rejection of mismatched passwords.
+5. Rejection of invalid password reset links.
+
+These scenarios strengthen acceptance coverage of account recovery, authentication security, and invalid-input handling.
+
+#### Code Quality Improvements
+
+The existing RuboCop offenses involved the following formatting rules:
+
+- `Layout/SpaceInsideArrayLiteralBrackets`
+- `Layout/TrailingEmptyLines`
+- `Layout/EmptyLinesAroundBlockBody`
+
+Safe autocorrections were applied using:
+
+```bash
+bundle exec rubocop -a
+```
+
+The corrections resolved all reported offenses without requiring changes to application business logic.
+
+#### Latest Local Regression Testing Results
+
+| Verification Metric | Result | Status |
+|---|---|---|
+| RSpec examples | 667 | Passed |
+| RSpec failures | 0 | Passed |
+| RSpec line coverage | 95.85% (2,497 / 2,605) | Meets requirement |
+| RSpec branch coverage | 83.04% (730 / 879) | Informational |
+| Cucumber scenarios | 215 | Passed |
+| Cucumber scenarios passed | 215 | Passed |
+| Cucumber steps | 1,107 | Passed |
+| Cucumber steps passed | 1,107 | Passed |
+| Cucumber line coverage | 90.71% (2,363 / 2,605) | Meets requirement |
+| Cucumber branch coverage | 72.35% (636 / 879) | Informational |
+| Combined line coverage | 97.46% (2,539 / 2,605) | Meets requirement |
+| Combined branch coverage | 86.68% (762 / 879) | Informational |
+| RuboCop files inspected | 238 | Passed |
+| RuboCop offenses | 0 | Meets requirement |
+
+#### Quality Improvement Comparison
+
+| Metric | Before Cleanup | After Cleanup |
+|---|---:|---:|
+| RSpec examples | 667 | 667 |
+| RSpec failures | 0 | 0 |
+| Cucumber scenarios | 210 | 215 |
+| Cucumber steps | 1,087 | 1,107 |
+| RSpec line coverage | 95.85% | 95.85% |
+| Cucumber line coverage | 89.55% | 90.71% |
+| Cucumber branch coverage | 71.55% | 72.35% |
+| Combined line coverage | 97.46% | 97.46% |
+| Combined branch coverage | 86.68% | 86.68% |
+| RuboCop offenses | 62 | 0 |
+
+The additional acceptance scenarios increased Cucumber line coverage by 1.16 percentage points and exercised 30 additional executable application lines.
+
+All automated tests passed, all three line coverage measurements exceeded the required 90% threshold, and no RuboCop offenses remained.
+
+#### Verification Commands
+
+The complete regression suite was executed using:
+
+```bash
+rm -rf coverage
+bundle exec rspec
+bundle exec cucumber --publish-quiet
+bundle exec ruby script/coverage_report.rb
+bundle exec rubocop
+```
+
+Coverage reports were generated at:
+
+- `coverage/rspec/index.html`
+- `coverage/cucumber/index.html`
+- `coverage/combined/index.html`
+
+#### Quality Assessment
+
+The locally tested cleanup branch satisfies all documented automated testing, line coverage, and RuboCop requirements.
+
+Final integration, peer review, GitHub Actions verification, and production deployment verification are tracked separately. These local results must not be interpreted as independent confirmation of production functionality.
 
 ## 9. Test Quality and Maintainability
 
