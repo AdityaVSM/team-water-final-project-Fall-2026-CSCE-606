@@ -11,3 +11,7 @@ format: title, status, context, decision, and consequences.
 | [0004](0004-recurrence-expanded-on-read.md) | Recurring chores and events expanded on read | Accepted |
 | [0005](0005-url-driven-shopping-list-popup.md) | Shopping list pop-up driven by the URL | Accepted |
 | [0006](0006-privacy-preserving-ics-schedules.md) | Privacy-preserving `.ics` schedule storage | Accepted |
+| [0007](0007-database-enforced-reservation-conflict-prevention.md) | Database-enforced reservation conflict prevention | Accepted |
+| [0008](0008-centralized-household-activity-history.md) | Centralized household activity history | Accepted |
+| [0009](0009-independent-notification-delivery.md) | Independent email and in-app notification delivery | Accepted |
+
